@@ -1,20 +1,17 @@
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import 'app/app.dart';
+import 'app/providers.dart';
 import 'core/ui.dart';
-import 'features/dev/gallery.dart';
+import 'platform/boot.dart';
 
-void main() => runApp(const _G());
-
-class _G extends StatefulWidget {
-  const _G();
-  @override
-  State<_G> createState() => _GState();
-}
-
-class _GState extends State<_G> {
-  bool dark = true;
-  @override
-  Widget build(BuildContext context) => MaterialApp(
-    theme: buildTheme(dark ? Brightness.dark : Brightness.light),
-    themeAnimationDuration: Motion.emphasized,
-    home: DesignGallery(onToggleTheme: () => setState(() => dark = !dark)),
-  );
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  I18n.load('en', await rootBundle.loadString('assets/i18n/en.json'));
+  final app = await openApp();
+  Feedbacks.hapticsOn = app.settings.current.flag('haptics');
+  Feedbacks.soundsOn = app.settings.current.flag('sounds');
+  DayKeeper(app);
+  runApp(ProviderScope(overrides: [appProvider.overrideWithValue(app)], child: const ApogeeApp()));
 }

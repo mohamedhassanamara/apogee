@@ -110,13 +110,23 @@ class AppIconButton extends StatelessWidget {
 }
 
 class AppChip extends StatelessWidget {
-  const AppChip(this.label, {super.key, this.icon, this.selected = false, this.onTap, this.onRemove, this.color, this.removeLabel});
+  const AppChip(
+    this.label, {
+    super.key,
+    this.icon,
+    this.selected = false,
+    this.onTap,
+    this.onRemove,
+    this.color,
+    this.removeLabel,
+    this.semanticLabel,
+  });
   final String label;
   final IconData? icon;
   final bool selected;
   final VoidCallback? onTap, onRemove;
   final Color? color;
-  final String? removeLabel;
+  final String? removeLabel, semanticLabel;
 
   @override
   Widget build(BuildContext context) {
@@ -173,6 +183,8 @@ class AppChip extends StatelessWidget {
         onTap!();
       },
       selected: selected,
+      semanticLabel: semanticLabel,
+      excludeChildSemantics: semanticLabel != null,
       child: padded,
     );
   }

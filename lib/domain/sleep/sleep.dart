@@ -22,7 +22,15 @@ class NightPlan {
   /// Clock minutes, 0..1439.
   final int wakeMin, bedMin, windDownMin;
   final int targetMin;
-  Map<String, Object?> toJson() => {'day': day, 'wakeMin': wakeMin, 'bedMin': bedMin, 'windDownMin': windDownMin, 'targetMin': targetMin};
+  Map<String, Object?> toJson() => {
+    'day': day,
+    'wakeMin': wakeMin,
+    'bedMin': bedMin,
+    'windDownMin': windDownMin,
+    'targetMin': targetMin,
+    'bedOffset': bedOffset,
+    'windDownOffset': windDownOffset,
+  };
 
   /// Offset of the bedtime from midnight of [day]: negative means the evening before.
   int get bedOffset => wakeMin - targetMin;

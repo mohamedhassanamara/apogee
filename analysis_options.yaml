@@ -13,5 +13,6 @@ analyzer:
 
 linter:
   rules:
+    curly_braces_in_flow_control_structures: false
     unawaited_futures: false
     prefer_single_quotes: true

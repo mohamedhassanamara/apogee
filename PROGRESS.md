@@ -6,8 +6,8 @@ Order of work from the brief, section 15. First unchecked item = where to resume
 - [x] 1. Project, CLAUDE.md, PROGRESS.md, tokens, motion system, Design Gallery
 - [x] 2. Domain engines and database, with tests
 - [x] 3. Server skeleton, pairing, WebSocket, minimal live dashboard
-- [ ] 4. Today, tasks, quick capture, goals
-- [ ] 5. Habits, routines and player, focus
+- [x] 4. Today, tasks, quick capture, goals
+- [x] 5. Habits, routines and player, focus
 - [ ] 6. Sleep, alarms, notification planner
 - [ ] 7. Reading, sport, work, Health import
 - [ ] 8. Game: ledger, streaks, quests, station, Juno, shop, celebrations

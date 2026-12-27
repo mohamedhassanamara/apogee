@@ -1,0 +1,31 @@
+import 'package:flutter/services.dart';
+
+/// Small things only iOS can do. Every call is safe where the native side is missing (tests, other platforms).
+abstract final class Device {
+  static const _ch = MethodChannel('apogee/device');
+
+  static Future<T?> call<T>(String m, [Object? args]) async {
+    try {
+      return await _ch.invokeMethod<T>(m, args);
+    } on MissingPluginException {
+      return null;
+    } on PlatformException {
+      return null;
+    }
+  }
+
+  static Future<void> keepAwake({required bool on}) => call('keepAwake', on);
+  static Future<void> speak(String text) => call('speak', text);
+  static Future<void> stopSpeaking() => call('stopSpeaking');
+
+  /// 0..1, null when unknown (simulator).
+  static Future<double?> battery() => call<double>('battery');
+  static Future<bool> charging() async => await call<bool>('charging') ?? false;
+  static Future<void> brightness(double? value) => call('brightness', value);
+  static Future<void> openSettings() => call('openSettings');
+
+  /// Starts or changes the soundscape. Null stops it with a short fade.
+  static Future<void> soundscape(String? name, {double volume = 0.6}) =>
+      call('soundscape', name == null ? null : {'name': name, 'volume': volume});
+  static Future<void> sfx(String name) => call('sfx', name);
+}

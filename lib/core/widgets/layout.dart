@@ -73,6 +73,7 @@ class AppPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final canPop = back && Navigator.of(context).canPop();
     return Scaffold(
+      bottomNavigationBar: bottom == null ? null : BottomActions(child: bottom!),
       body: Column(
         children: [
           Expanded(
@@ -124,12 +125,25 @@ class AppPage extends StatelessWidget {
               ),
             ),
           ),
-          if (bottom != null)
-            SafeArea(
-              top: false,
-              child: Padding(padding: const EdgeInsets.fromLTRB(Space.lg, Space.sm, Space.lg, Space.md), child: bottom),
-            ),
         ],
+      ),
+    );
+  }
+}
+
+/// Main actions of a page. Sits above the keyboard, and toasts float above it instead of covering it.
+class BottomActions extends StatelessWidget {
+  const BottomActions({super.key, required this.child});
+  final Widget child;
+  @override
+  Widget build(BuildContext context) {
+    final keyboard = MediaQuery.viewInsetsOf(context).bottom;
+    return Padding(
+      padding: EdgeInsets.only(bottom: keyboard),
+      child: SafeArea(
+        top: false,
+        bottom: keyboard == 0,
+        child: Padding(padding: const EdgeInsets.fromLTRB(Space.lg, Space.sm, Space.lg, Space.md), child: child),
       ),
     );
   }
