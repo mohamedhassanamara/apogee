@@ -12,6 +12,7 @@ final class DeviceChannel {
   init(messenger: FlutterBinaryMessenger) {
     channel = FlutterMethodChannel(name: "apogee/device", binaryMessenger: messenger)
     channel.setMethodCallHandler { [weak self] call, result in self?.handle(call, result) }
+    WidgetBridge.opened = { [weak self] in self?.channel.invokeMethod("opened", arguments: nil) }
     UIDevice.current.isBatteryMonitoringEnabled = true
   }
 
@@ -58,6 +59,21 @@ final class DeviceChannel {
     case "sfx":
       sound.effect(call.arguments as? String ?? "")
       result(nil)
+
+    case "widgetWrite":
+      WidgetStore.write(call.arguments as? String ?? "")
+      result(nil)
+    case "widgetTaps": result(WidgetBridge.taps)
+    case "widgetTapsDone":
+      WidgetStore.forget(call.arguments as? [String] ?? [])
+      result(nil)
+    case "liveFocus":
+      let state = call.arguments as? [String: Any]
+      Task { @MainActor in
+        await WidgetBridge.focus(state)
+        result(nil)
+      }
+    case "takeOpen": result(WidgetBridge.takeOpen())
 
     case "alarmKit": result(WakeAlarms.supported)
     case "alarmAccess": result(WakeAlarms.access)

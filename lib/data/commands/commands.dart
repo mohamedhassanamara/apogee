@@ -3,6 +3,7 @@ import 'dart:convert';
 
 import 'package:uuid/uuid.dart';
 
+import '../../domain/automation/rules.dart';
 import '../../domain/entities/entities.dart';
 import '../../domain/msg.dart';
 import '../../domain/time/day.dart';
@@ -16,6 +17,8 @@ import 'entity_commands.dart';
 import 'game_commands.dart';
 import 'habit_commands.dart';
 import 'import_commands.dart';
+import 'calendar_commands.dart';
+import 'rule_commands.dart';
 import 'screen_commands.dart';
 import 'server_commands.dart';
 import 'session_commands.dart';
@@ -77,6 +80,8 @@ class AppCommands {
       registerImport,
       registerServer,
       registerSetup,
+      registerRules,
+      registerCalendar,
     ]) {
       register(_specs);
     }
@@ -100,9 +105,35 @@ class AppCommands {
   /// Runs one command atomically. The same [opId] never applies twice: a retry returns the first result.
   Future<CommandResult> run(String name, [Map<String, Object?> args = const {}, String? opId, String origin = 'phone']) {
     // One at a time: a tap and a laptop edit can never interleave half-way.
-    final done = _queue.then((_) => _run(name, args, opId ?? newId(), origin));
+    final done = _queue.then((_) async {
+      final r = await _run(name, args, opId ?? newId(), origin);
+      if (!r.replayed) await _rules(name, r, const []);
+      return r;
+    });
     _queue = done.then<void>((_) {}, onError: (_) {});
     return done;
+  }
+
+  /// Runs the rules a finished command sets off. A failing rule is logged and never spoils the command itself.
+  Future<void> _rules(String name, CommandResult r, List<String> chain) async {
+    final moments = momentsOf(name, r.changes, r.events, clock.today);
+    if (moments.isEmpty) return;
+    for (final rule in await store.list<Rule>(where: 'enabled = 1', order: 'created_at')) {
+      if (!moments.any((m) => Rules.matches(rule, m))) continue;
+      Future<void> note(Msg why) => _run('rule.note', {'id': rule.id, 'message': why.toJson()}, 'note:${rule.id}:${r.opId}', 'rule');
+      try {
+        if (chain.contains(rule.id) || chain.length >= Rules.maxChain) {
+          await note(Rules.reasons.chain);
+          continue;
+        }
+        final next = await _run('rule.run', {'id': rule.id}, newId(), 'rule');
+        await _rules('rule.run', next, [...chain, rule.id]);
+      } on RuleSkipped catch (e) {
+        await note(e.why);
+      } on AppError catch (e) {
+        await note(Msg(e.message));
+      }
+    }
   }
 
   Future<CommandResult> _run(String name, Map<String, Object?> args, String opId, String origin) async {

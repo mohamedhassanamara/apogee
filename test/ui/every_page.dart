@@ -17,7 +17,7 @@ const mainPaths = [
   '/routine-new',
   '/mission',
   '/mission-tour',
-  '/review', '/insights', '/settings', '/data', '/archive',
+  '/review', '/insights', '/settings', '/data', '/automations', '/archive',
 ];
 const tabPaths = {'/today', '/plan', '/focus', '/station', '/me'};
 

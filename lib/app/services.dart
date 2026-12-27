@@ -4,6 +4,7 @@ import 'dart:convert';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/ui.dart';
+import '../domain/msg.dart';
 import '../platform/device.dart';
 import '../platform/health.dart';
 import '../platform/notifications.dart';
@@ -11,6 +12,7 @@ import '../platform/wake_service.dart';
 import 'providers.dart';
 import 'router.dart';
 import 'screen_service.dart';
+import 'widget_service.dart';
 
 final noteGatewayProvider = Provider<NoteGateway>((_) => IosNotes());
 final wakeServiceProvider = Provider((ref) {
@@ -39,6 +41,7 @@ class AppServices {
   final Ref ref;
   NoteScheduler? _notes;
   AppLifecycleListener? _life;
+  WidgetService? _widgets;
 
   Future<void> start() async {
     final app = ref.read(appProvider), wake = ref.read(wakeServiceProvider), gateway = ref.read(noteGatewayProvider);
@@ -56,11 +59,28 @@ class AppServices {
     await _notes!.refresh();
     final screen = ref.read(screenServiceProvider)..open = _open;
     await screen.start();
-    _life = AppLifecycleListener(onResume: () => unawaited(HealthImport.run(app)));
+    final widgets = _widgets = WidgetService(app);
+    _life = AppLifecycleListener(onResume: () => unawaited(HealthImport.run(app)), onInactive: () => unawaited(widgets.refresh()));
+    final rules = app.live.listen((u) {
+      for (final e in u.events.where((e) => e.kind == 'rule')) {
+        final m = Msg.fromJson((e.data['message']! as Map).cast<String, Object?>());
+        toast('${e.data['name']}: ${tr(m.text, m.args)}');
+      }
+    });
+    await widgets.start();
+    Future<void> opened() async {
+      final path = widgetPath(await Device.takeOpen());
+      if (path != null) _open(path);
+    }
+
+    Device.onOpen(() => unawaited(opened()));
+    await opened();
     await HealthImport.run(app);
     ref.onDispose(() {
       _notes?.dispose();
       _life?.dispose();
+      _widgets?.dispose();
+      unawaited(rules.cancel());
     });
   }
 

@@ -335,4 +335,28 @@ Future<void> seedDemo(AppCommands app, {int days = 60, int extraTasks = 0}) asyn
   await app.run('habit.log', {'id': move, 'value': 1}).then((_) {}, onError: (_) {});
   app.clock = real;
   await app.run('day.roll');
+  final open2 = [for (final m in await app.store.list<Milestone>(where: 'done_at IS NULL', order: 'sort_order')) m];
+  for (var i = 1; i < open2.length; i++) {
+    if (open2[i].goalId != open2[i - 1].goalId) continue;
+    await app.run('entity.update', {
+      'type': 'milestone',
+      'id': open2[i].id,
+      'patch': {
+        'dependsOn': [open2[i - 1].id],
+      },
+    });
+  }
+  await app.run('rule.save', {
+    'name': 'Deep work after the morning',
+    'trigger': 'routineDone',
+    'triggerArgs': {'routineId': morning},
+    'action': 'startFocus',
+    'actionArgs': {'plannedMin': 50},
+  });
+  await app.run('rule.save', {
+    'name': 'Plan the first step',
+    'trigger': 'landing',
+    'action': 'createTask',
+    'actionArgs': {'title': 'Lay out clothes for sport', 'inDays': 1},
+  });
 }

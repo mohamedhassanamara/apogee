@@ -17,7 +17,7 @@ Order of work from the brief, section 15. First unchecked item = where to resume
 - [x] 12. Core quality pass: tests, screenshots, performance, accessibility, security
 
 ## Plus
-- [ ] 13. Widgets, Live Activity, dashboard items 8 to 13
+- [x] 13. Widgets, Live Activity, dashboard items 8 to 13
 
 ## Finish
 - [ ] 14. Final pass, documentation, final report

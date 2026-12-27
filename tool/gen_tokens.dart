@@ -90,5 +90,29 @@ void main() {
   c.writeln('}');
   Directory('web_dashboard/src/theme').createSync(recursive: true);
   File('web_dashboard/src/theme/tokens.css').writeAsStringSync(c.toString());
+
+  // The widgets are drawn by iOS, so they need the colours in Swift.
+  final s = StringBuffer(head)
+    ..writeln('import SwiftUI\n')
+    ..writeln('enum Tokens {')
+    ..writeln('  private static func pair(_ dark: UInt32, _ light: UInt32) -> Color {')
+    ..writeln('    Color(UIColor { UIColor(rgb: \$0.userInterfaceStyle == .light ? light : dark) })\n  }');
+  String rgb(String n, String mode) => '0x${((colors[n] as Map)[mode] as String).substring(1).toUpperCase()}';
+  for (final n in names.where((n) => ((colors[n] as Map)['dark'] as String).length == 7)) {
+    s.writeln('  static let $n = pair(${rgb(n, 'dark')}, ${rgb(n, 'light')})');
+  }
+  s
+    ..writeln('  static let areas = [area1, area2, area3, area4, area5, area6, area7, area8]')
+    ..writeln('  /// The Lock Screen timer is a piece of night sky in both themes.')
+    ..writeln('  static let night = Color(UIColor(rgb: ${rgb('surface', 'dark')}))')
+    ..writeln('  static let nightText = Color(UIColor(rgb: ${rgb('text', 'dark')}))')
+    ..writeln('  static let nightMuted = Color(UIColor(rgb: ${rgb('textMuted', 'dark')}))\n}\n')
+    ..writeln('extension UIColor {')
+    ..writeln('  fileprivate convenience init(rgb: UInt32) {')
+    ..writeln(
+      '    self.init(red: CGFloat(rgb >> 16 & 0xFF) / 255, green: CGFloat(rgb >> 8 & 0xFF) / 255, blue: CGFloat(rgb & 0xFF) / 255, alpha: 1)',
+    )
+    ..writeln('  }\n}');
+  File('ios/ApogeeWidgets/Tokens.gen.swift').writeAsStringSync(s.toString());
   stdout.writeln('tokens: ${names.length} colours');
 }

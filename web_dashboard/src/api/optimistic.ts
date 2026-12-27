@@ -24,7 +24,7 @@ export const newTask = (id: string, d: Partial<Task>): Task => ({
 export function optimistic(name: string, a: Args, t: Tables, today: string): Change[] | null {
   switch (name) {
     case 'entity.update':
-      if (!['task', 'timeBlock', 'subtask', 'goal', 'project', 'milestone'].includes(a.type as string)) return null;
+      if (!['task', 'timeBlock', 'subtask', 'goal', 'project', 'milestone', 'rule'].includes(a.type as string)) return null;
       return merge(t, a.type as EntityName, a.id as string, a.patch as Args);
     case 'entity.updateMany':
       return (a.ids as string[]).flatMap((id) => merge(t, a.type as EntityName, id, a.patch as Args));

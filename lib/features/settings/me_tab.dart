@@ -69,6 +69,7 @@ class MeTab extends ConsumerWidget {
           children: [
             row(LucideIcons.settings, tr('Settings'), '/settings'),
             row(LucideIcons.bell, tr('Reminders'), '/notifications'),
+            row(LucideIcons.zap, tr('Automations'), '/automations'),
             row(LucideIcons.shieldCheck, tr('Privacy and data'), '/data'),
             row(LucideIcons.archive, tr('Archive'), '/archive'),
             if (kDebugMode) row(LucideIcons.wrench, 'Developer', '/dev'),

@@ -4,6 +4,7 @@ import { post, type ApiError } from '../api/client';
 import { importQueue, leave, toast, useApp, useOnline } from '../api/store';
 import { tr } from '../i18n';
 import { Card } from '../ui';
+import { CalendarFiles } from './Calendar';
 
 /** Files in and out. Anything that replaces data is confirmed on the phone. */
 export function Data() {
@@ -26,6 +27,7 @@ export function Data() {
         <p className="muted" style={{ marginBottom: 12 }}>{notes ? tr('The backup holds everything, including notes and journal.') : tr('Notes and journal are hidden from the laptop, so they are left out. Export on the phone for a complete backup.')}</p>
         <div className="row wrap">{file('backup', tr('Backup (JSON)'))}{file('tasks', tr('Tasks (CSV)'))}{file('habits', tr('Habits (CSV)'))}</div>
       </Card>
+      <CalendarFiles />
       <Card title={tr('This browser')}>
         <p className="muted" style={{ marginBottom: 12 }}>{browser?.trusted ? tr('{name} is trusted. It reconnects without a new code and may keep unsent changes.', { name: browser.name }) : tr('{name} is allowed until this window closes. Nothing is stored in it.', { name: browser?.name ?? '' })}</p>
         <div className="row wrap">

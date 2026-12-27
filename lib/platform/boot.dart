@@ -9,6 +9,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:timezone/data/latest.dart' as tzdata;
 import 'package:timezone/timezone.dart' as tz;
 
+import '../app/widget_service.dart' show applyWidgetTaps;
 import '../data/commands/commands.dart';
 import '../data/db/database.dart';
 import '../data/settings.dart';
@@ -50,7 +51,11 @@ Future<AppCommands> openApp({bool roll = true}) async {
     settings: settings,
     clock: LogicalClock(await _zone(), dayStartMin: settings.current.integer('dayStartMin')),
   );
-  if (roll) await app.run('day.roll');
+  if (roll) {
+    // Before the new day begins, so a habit kept on a widget last evening still counts for that day.
+    await applyWidgetTaps(app);
+    await app.run('day.roll');
+  }
   return app;
 }
 
@@ -79,6 +84,7 @@ class DayKeeper {
     final v = (await app.store.rows('PRAGMA data_version')).first['data_version'] as int?;
     if (_version != null && v != _version) await app.changedOutside();
     _version = v;
+    await applyWidgetTaps(app);
     await _roll();
   }
 

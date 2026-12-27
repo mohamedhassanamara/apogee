@@ -151,7 +151,7 @@ test('palette finds tasks and runs commands from the keyboard', async ({ page, p
 
 test('an AI plan is checked, trimmed and imported as one undoable step', async ({ page, phone }) => {
   await pair(page, phone);
-  await go(page, '6');
+  await page.getByRole('button', { name: 'AI plan import' }).click();
   const box = page.getByRole('textbox', { name: 'Answer of the assistant' });
   await box.fill('Here you go: {"tasks": [');
   await expect(page.locator('.problem')).toBeVisible();

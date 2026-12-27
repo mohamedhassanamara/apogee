@@ -111,7 +111,7 @@ class _FocusSetupState extends ConsumerState<FocusSetup> {
             children: [
               ProgressRing(
                 value: countUp ? 1 : minutes / 120,
-                size: 190,
+                size: 164,
                 stroke: 12,
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
@@ -170,7 +170,6 @@ class _FocusSetupState extends ConsumerState<FocusSetup> {
               chevron: true,
               onTap: choose,
             ),
-            const SoundscapeRow(),
           ],
         ),
         const SizedBox(height: Space.md),
@@ -199,6 +198,8 @@ class _FocusSetupState extends ConsumerState<FocusSetup> {
             if (r != null) await startChosenSoundscape(ref);
           },
         ),
+        const SizedBox(height: Space.lg),
+        const RowGroup(children: [SoundscapeRow()]),
         if (done.isNotEmpty) ...[
           SectionHeader(tr('Today'), trailing: Text(durationText(done.fold<int>(0, (s, x) => s + x.focusedMin)), style: context.t.label)),
           RowGroup(children: [for (final x in done) _SessionRow(x)]),

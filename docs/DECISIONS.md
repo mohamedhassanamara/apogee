@@ -42,3 +42,11 @@ Choices made where the brief was open, newest last.
 38. **Facts compare finished days only**, and morning energy only with sleep, because the rest of the day comes after it.
 39. **Quality is held by tests, not by one look:** every main screen is opened with double-size text, right to left, and checked for named 44 pt targets; text colours are checked for AA; 5,000 tasks have time limits. The narrow bars of the nights chart are the one exception, because "Log a night" reaches the same days with full-size buttons.
 40. **`e2e/simulator.spec.ts` drives the real app.** It needs somebody to allow the browser and to leave the app, so it is run by hand and not part of `check.sh`.
+41. **Rules react to things that happen in Apogee, never to a clock.** iOS wakes no app for a clock time, so a timed rule would be a promise Apogee cannot keep. A rule's action is an ordinary command with its own undo entry. Chains end after three rules, one rule runs ten times a day at most, and skipped runs are logged too.
+42. **Rules are built on the laptop and controlled on the phone.** Me, Automations lists them in plain words with a switch and the log.
+43. **Calendar files are copies.** Importing the same `.ics` twice adds nothing new. All-day entries are listed but not imported, because they would block a whole day of planning.
+44. **The printable week uses the print dialog of the browser**, which also saves a PDF. No PDF library is needed.
+45. **Widgets read a snapshot, they never open the database.** The app works out today and tomorrow ahead of time. A habit tapped on a widget waits in the App Group and becomes a normal command when the app next runs, for the day it was tapped, and never twice. After two days without the app, the widgets say so instead of showing old plans.
+46. **With the Face ID lock on, widgets and the Lock Screen timer show numbers, never titles.**
+47. **The Live Activity opens the timer, it has no buttons of its own.** iOS counts by itself and shows "Time is up" when the end has passed, so nothing has to run in the background.
+48. **The app icon comes from `design/icon.svg`** through `tool/gen_icon.mjs`, for the phone and the dashboard.

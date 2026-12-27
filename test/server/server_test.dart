@@ -244,10 +244,35 @@ void main() {
     });
     test('bodies: size, type and shape', () async {
       final c = await pair();
-      expect((await call('POST', '/api/v1/commands', cookie: c, body: Uint8List(maxBody + 1))).status, 413);
+      expect((await call('POST', '/api/v1/commands', cookie: c, body: Uint8List(maxCalendar + 1))).status, 413);
+      expect((await call('POST', '/api/v1/parse', cookie: c, body: Uint8List(maxBody + 1))).status, 413);
       expect((await call('POST', '/api/v1/commands', cookie: c, body: '{', type: 'application/json')).status, 400);
       expect((await call('POST', '/api/v1/commands', cookie: c, body: '{"name":"undo"}', type: 'text/plain')).status, 400);
       expect((await call('POST', '/api/v1/commands', cookie: c, body: '[1]')).status, 400);
+    });
+    test('calendar, rule and review helpers read without changing anything', () async {
+      final c = await pair();
+      const file =
+          'BEGIN:VCALENDAR\nBEGIN:VEVENT\nUID:1\nSUMMARY:Dentist\nDTSTART:20260716T080000\nDTEND:20260716T090000\nEND:VEVENT\nEND:VCALENDAR';
+      Future<Map<String, Object?>> json(String m, String p, [Object? b]) async {
+        final r = await call(m, '/api/v1/$p', cookie: c, body: b == null ? null : jsonEncode(b));
+        expect(r.status, 200, reason: '$p ${r.text}');
+        return r.json;
+      }
+
+      final p = await json('POST', 'calendar/preview', {'text': file});
+      expect((p['events']! as List).single, containsPair('known', false));
+      expect(await h.app.store.list<TimeBlock>(), isEmpty);
+      final d = await json('POST', 'rules/preview', {
+        'trigger': 'launch',
+        'action': 'startFocus',
+        'actionArgs': {'plannedMin': 25},
+      });
+      expect(d['days'], isEmpty);
+      expect((await call('POST', '/api/v1/rules/preview', cookie: c, body: '{"trigger":"midnight","action":"startFocus"}')).status, 400);
+      expect((await json('GET', 'review'))['sums'], isA<Map<String, Object?>>());
+      final ics = await call('GET', '/api/v1/export/calendar', cookie: c);
+      expect(ics.text, startsWith('BEGIN:VCALENDAR'));
     });
     test('too many wrong tokens', () async {
       var last = 0;

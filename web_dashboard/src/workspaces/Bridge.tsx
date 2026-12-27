@@ -98,7 +98,7 @@ function Goals() {
   const pace = useQuery({ queryKey: ['goals'], queryFn: () => get<{ goals: { id: string; pace: Pace }[] }>('goals').then((r) => Object.fromEntries(r.goals.map((g) => [g.id, g.pace]))) }).data;
   const chip = { ahead: ['good', tr('Ahead')], onPace: ['good', tr('On pace')], behind: ['warn', tr('Behind')], noDeadline: ['', tr('No deadline')], reached: ['good', tr('Reached')] } as const;
   return (
-    <Card title={tr('Goals')}>
+    <Card title={tr('Goals')} action={goals.length > 0 && <More to="goals" label={tr('Goal Map')} />}>
       {!goals.length && <Empty title={tr('No goals yet')} text={tr('Create one on the phone, or import a plan.')} action={<More to="import" label={tr('Import a plan')} />} />}
       <div className="col" style={{ gap: 14 }}>
         {goals.slice(0, 5).map((g) => {

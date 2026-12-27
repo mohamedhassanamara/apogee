@@ -202,7 +202,15 @@ export function resolveConflict(c: ConflictInfo, keep: 'mine' | 'theirs') {
   else void run('entity.update', { type: c.type, id: c.id, patch: Object.fromEntries(Object.entries(c.fields).map(([k, v]) => [k, v.wanted])) });
 }
 
-export async function undoLast(opId?: string) {
+/** One undo after the other. Sent side by side, two quick key presses could reach the phone in the wrong order. */
+let undoing: Promise<void> = Promise.resolve();
+export function undoLast(opId?: string): Promise<void> {
+  const next = undoing.then(() => undoOne(opId));
+  undoing = next.catch(() => undefined);
+  return next;
+}
+
+async function undoOne(opId?: string) {
   await flush();
   const id = opId ?? state().undo.at(-1);
   if (!id) return toast(tr('Nothing to undo.'));

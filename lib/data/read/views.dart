@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import '../../domain/content/world.dart';
+import '../../domain/automation/rules.dart';
 import '../../domain/entities/entities.dart';
 import '../../domain/game/achievements.dart';
 import '../../domain/game/economy.dart';
@@ -539,14 +540,17 @@ class Views {
   }
 
   /// Everything the weekly review looks back on. [week] is a Monday.
-  Future<WeekView> week(String week, {bool health = true}) async {
-    final to = Day.add(week, 6), before = Day.add(week, -7);
+  Future<WeekView> week(String week, {bool health = true}) => period(week, Day.add(week, 6), health: health);
+
+  /// The same for any stretch of days, compared with the equally long one before.
+  Future<WeekView> period(String week, String to, {bool health = true}) async {
+    final days = Day.diff(week, to) + 1, before = Day.add(week, -days);
     final s = await series(before, to, health: health);
     Map<String, double> sums(String a, String b) => {
       for (final k in const ['tasks', 'priorities', 'focus', 'habits', 'reading', 'movement', 'work'])
         k: s[k]!.entries.where((e) => e.key.compareTo(a) >= 0 && e.key.compareTo(b) <= 0).fold(0, (x, e) => x + e.value),
     };
-    final from = clock.at(week, clock.dayStartMin), until = clock.at(Day.add(week, 7), clock.dayStartMin);
+    final from = clock.at(week, clock.dayStartMin), until = clock.at(Day.add(to, 1), clock.dayStartMin);
     final wins = [
       for (final r in await store.rows(
         "SELECT title, 0 o, completed_at c FROM goals WHERE status = 'done' AND deleted_at IS NULL AND completed_at >= ?1 AND completed_at < ?2 "
@@ -572,6 +576,34 @@ class Views {
     );
   }
 
+  /// When a rule would have run lately. Nothing is changed.
+  Future<List<String>> ruleHistory(Rule r, {int days = 28}) async {
+    final from = Day.add(clock.today, 1 - days), a = r.triggerArgs ?? const {};
+    final (sql, arg) = switch (RuleTrigger.values.byName(r.trigger)) {
+      RuleTrigger.routineDone => (
+        "SELECT logical_day d FROM routine_runs WHERE status = 'done' AND logical_day >= ?1 AND (?2 IS NULL OR routine_id = ?2)",
+        a['routineId'],
+      ),
+      RuleTrigger.habitKept => (
+        "SELECT logical_day d FROM habit_logs WHERE level IN ('normal','minimum') AND logical_day >= ?1 AND (?2 IS NULL OR habit_id = ?2)",
+        a['habitId'],
+      ),
+      RuleTrigger.taskDone => (
+        "SELECT completed_day d FROM tasks WHERE status = 'done' AND completed_day >= ?1 AND (?2 IS NULL OR area_id = ?2)",
+        a['areaId'],
+      ),
+      RuleTrigger.focusDone => (
+        "SELECT logical_day d FROM focus_sessions WHERE status = 'done' AND logical_day >= ?1 AND ?2 IS NULL",
+        null,
+      ),
+      RuleTrigger.launch => ("SELECT logical_day d FROM check_ins WHERE kind = 'morning' AND logical_day >= ?1 AND ?2 IS NULL", null),
+      RuleTrigger.landing => ("SELECT logical_day d FROM check_ins WHERE kind = 'evening' AND logical_day >= ?1 AND ?2 IS NULL", null),
+    };
+    return [
+      for (final x in await store.rows('$sql AND deleted_at IS NULL ORDER BY 1', [from, arg])) x['d']! as String,
+    ];
+  }
+
   static double? _mean(List<double> l) => l.isEmpty ? null : l.reduce((a, b) => a + b) / l.length;
 
   /// Best current streak of one habit etc. are pure functions of its logs, see [HabitEngine].
@@ -590,6 +622,15 @@ class WeekView {
     required this.review,
   });
   final String week;
+  Map<String, Object?> toJson() => {
+    'from': week,
+    'sums': sums,
+    'before': before,
+    'sleepHours': sleepHours,
+    'areas': areas,
+    'reclaimedMin': reclaimedMin,
+    'wins': wins,
+  };
   final Map<String, double> sums, areas;
 
   /// The week before, null when the app was not used for all of it.

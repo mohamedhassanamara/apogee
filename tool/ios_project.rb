@@ -4,6 +4,7 @@
 # Two versions of the app from one target:
 #   Full  Screen Time with its four extensions, needs the Family Controls capability
 #   Lite  the same app without them: the extensions are neither signed nor embedded
+# The widgets belong to both.
 require 'xcodeproj'
 ROOT = File.expand_path('../ios', __dir__)
 project = Xcodeproj::Project.open(File.join(ROOT, 'Runner.xcodeproj'))
@@ -45,6 +46,7 @@ end
 
 shared = project.main_group['Shared'] || project.main_group.new_group('Shared', 'Shared')
 shared_file = add(runner, shared, 'ScreenShared.swift')
+widget_file = add(runner, shared, 'WidgetShared.swift')
 runner.build_configurations.each do |c|
   full = c.name.end_with?('-Full')
   s = c.build_settings
@@ -71,8 +73,9 @@ end
 plugins = phase(runner, 'Embed App Extensions', '13', '')
 kits = phase(runner, 'Embed ExtensionKit Extensions', '16', '$(EXTENSIONS_FOLDER_PATH)')
 
-%w[ScreenMonitor ShieldLook ShieldButtons ScreenReport].each do |name|
+%w[ScreenMonitor ShieldLook ShieldButtons ScreenReport ApogeeWidgets].each do |name|
   kit = name == 'ScreenReport'
+  widgets = name == 'ApogeeWidgets'
   target = project.targets.find { |t| t.name == name }
   unless target
     target = project.new_target(:app_extension, name, :ios, '17.0', nil, :swift)
@@ -84,7 +87,16 @@ kits = phase(runner, 'Embed ExtensionKit Extensions', '16', '$(EXTENSIONS_FOLDER
   end
   g = project.main_group[name] || project.main_group.new_group(name, name)
   add(target, g, "#{name}.swift")
-  target.source_build_phase.add_file_reference(shared_file) unless target.source_build_phase.files_references.include?(shared_file)
+  if widgets
+    add(target, g, 'Tokens.gen.swift')
+    %w[Bricolage-700 Figtree-500 Figtree-600].each do |font|
+      path = "../../assets/fonts/#{font}.ttf"
+      ref = g.files.find { |f| f.path == path } || g.new_reference(path)
+      target.resources_build_phase.add_file_reference(ref) unless target.resources_build_phase.files_references.include?(ref)
+    end
+  end
+  common = widgets ? widget_file : shared_file
+  target.source_build_phase.add_file_reference(common) unless target.source_build_phase.files_references.include?(common)
   %w[Debug Profile Release].product(['', '-Full', '-Lite']).each do |mode, flavor|
     c = target.build_configurations.find { |x| x.name == mode + flavor }
     unless c
@@ -104,7 +116,9 @@ kits = phase(runner, 'Embed ExtensionKit Extensions', '16', '$(EXTENSIONS_FOLDER
       'DEBUG_INFORMATION_FORMAT' => mode == 'Debug' ? 'dwarf' : 'dwarf-with-dsym',
     }
     c.build_settings['DEVELOPMENT_TEAM'] = team if team
-    if flavor == '-Full'
+    if widgets
+      c.build_settings['CODE_SIGN_ENTITLEMENTS'] = 'Shared/Group.entitlements'
+    elsif flavor == '-Full'
       c.build_settings['CODE_SIGN_ENTITLEMENTS'] = 'Shared/Screen.entitlements'
     else
       c.build_settings['CODE_SIGNING_ALLOWED'] = 'NO'

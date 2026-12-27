@@ -12,13 +12,18 @@
 		0A846112CF9F57F848B01E7C /* DeviceChannel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 39F46D5DF6EE8471B195BD32 /* DeviceChannel.swift */; };
 		104E630BFFC6CC1F25E949F9 /* ScreenShared.swift in Sources */ = {isa = PBXBuildFile; fileRef = 33EC06F2063B5563EB8B3805 /* ScreenShared.swift */; };
 		1498D2341E8E89220040F4C2 /* GeneratedPluginRegistrant.m in Sources */ = {isa = PBXBuildFile; fileRef = 1498D2331E8E89220040F4C2 /* GeneratedPluginRegistrant.m */; };
+		16F9B9636CC60D0FC8E6178F /* Bricolage-700.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 70183FBA92E0323D0178CBB7 /* Bricolage-700.ttf */; };
+		17B7F728D8120DECE50944CE /* WidgetShared.swift in Sources */ = {isa = PBXBuildFile; fileRef = CDD7775A5D4F1BD985F118D5 /* WidgetShared.swift */; };
 		199811F588CF31C90BADB3C7 /* ShieldLook.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8AD8DB545547ACB229CA4D3C /* ShieldLook.swift */; };
+		1BC75E89CFED7FECE9A8EA35 /* ApogeeWidgets.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7AF7989EC7AC4C14F3B59A5D /* ApogeeWidgets.swift */; };
 		331C808B294A63AB00263BE5 /* RunnerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 331C807B294A618700263BE5 /* RunnerTests.swift */; };
+		347FDD6EB921C3583BEF6762 /* Tokens.gen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 954AA87087665C543C45BAB6 /* Tokens.gen.swift */; };
 		3B3967161E833CAA004F5970 /* AppFrameworkInfo.plist in Resources */ = {isa = PBXBuildFile; fileRef = 3B3967151E833CAA004F5970 /* AppFrameworkInfo.plist */; };
 		446C5ED19F2EC0D1434AB536 /* ShieldButtons.swift in Sources */ = {isa = PBXBuildFile; fileRef = 44B6EC639F1EB18F9E7B2C1A /* ShieldButtons.swift */; };
 		4B3269F1646F7FB5DB80788A /* alarm.caf in Resources */ = {isa = PBXBuildFile; fileRef = 71C2F86B3FE6A64F8755654B /* alarm.caf */; };
 		4E3E840ADE8FE350D56E4060 /* ShieldLook.appex in Embed App Extensions */ = {isa = PBXBuildFile; fileRef = 639E90D3D939B66F86C6497A /* ShieldLook.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		59E3424A00689E7DEE499F12 /* ScreenReport.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00DFD0C2BADE0B5E3E81DF73 /* ScreenReport.swift */; };
+		5A652093B56A1321E07DA533 /* Figtree-500.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 87E8FA591AFB62B1F4568FF0 /* Figtree-500.ttf */; };
 		65385E5C8D569AF8DC7E57A6 /* ScreenMonitor.appex in Embed App Extensions */ = {isa = PBXBuildFile; fileRef = 3336D6AD9B9EDFAC8290D9BF /* ScreenMonitor.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		74858FAF1ED2DC5600515810 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 74858FAE1ED2DC5600515810 /* AppDelegate.swift */; };
 		7884E8682EC3CC0700C636F2 /* SceneDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7884E8672EC3CC0400C636F2 /* SceneDelegate.swift */; };
@@ -29,11 +34,15 @@
 		97C146FE1CF9000F007C117D /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 97C146FD1CF9000F007C117D /* Assets.xcassets */; };
 		97C147011CF9000F007C117D /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 97C146FF1CF9000F007C117D /* LaunchScreen.storyboard */; };
 		9D875741F1687B489EFA3941 /* ScreenShared.swift in Sources */ = {isa = PBXBuildFile; fileRef = 33EC06F2063B5563EB8B3805 /* ScreenShared.swift */; };
+		A6D3845851EE1D7CCFD01EDD /* WidgetShared.swift in Sources */ = {isa = PBXBuildFile; fileRef = CDD7775A5D4F1BD985F118D5 /* WidgetShared.swift */; };
 		B84E80665CE68C0B522AAB47 /* ScreenReport.appex in Embed ExtensionKit Extensions */ = {isa = PBXBuildFile; fileRef = 5D96B8D199312229415E0C51 /* ScreenReport.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		CE7215BAA03E23DD749A16BF /* Figtree-600.ttf in Resources */ = {isa = PBXBuildFile; fileRef = AEDBBF0D07F07259FCD62E89 /* Figtree-600.ttf */; };
+		D40681F3B0AA778F7666F1B3 /* ApogeeWidgets.appex in Embed App Extensions */ = {isa = PBXBuildFile; fileRef = DA749A9E9C1603B163A07C60 /* ApogeeWidgets.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		D4CCE709C8358749E6B77986 /* WakeAlarms.swift in Sources */ = {isa = PBXBuildFile; fileRef = F00EB3EDCF7C0AFAA3094BE5 /* WakeAlarms.swift */; };
 		E14DF1D9AC8B9302BB332D35 /* ScreenShared.swift in Sources */ = {isa = PBXBuildFile; fileRef = 33EC06F2063B5563EB8B3805 /* ScreenShared.swift */; };
 		E2F4B71A36ADC963547C5BBE /* ScreenShared.swift in Sources */ = {isa = PBXBuildFile; fileRef = 33EC06F2063B5563EB8B3805 /* ScreenShared.swift */; };
 		EFF0FC0C964367B711A0B58B /* HealthReader.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3663182753A187C4F565B87A /* HealthReader.swift */; };
+		F3B4ACB0C078B262A4AD3DEB /* WidgetBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = 48C03CE21019684E8DB7BCC6 /* WidgetBridge.swift */; };
 		F9579C02BEA64C6BE3C5D158 /* ScreenMonitor.swift in Sources */ = {isa = PBXBuildFile; fileRef = CA6E641DA64F3381AB9FDE60 /* ScreenMonitor.swift */; };
 /* End PBXBuildFile section */
 
@@ -44,6 +53,13 @@
 			proxyType = 1;
 			remoteGlobalIDString = 0D5E465B1DE769793B4C67F1;
 			remoteInfo = ScreenMonitor;
+		};
+		0EFD413EDD322CDEA57062B2 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 97C146E61CF9000F007C117D /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 84DBEE126E9DE42769B5277D;
+			remoteInfo = ApogeeWidgets;
 		};
 		32D8311A5C1CEC2B6E17BBF4 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
@@ -85,6 +101,7 @@
 				65385E5C8D569AF8DC7E57A6 /* ScreenMonitor.appex in Embed App Extensions */,
 				4E3E840ADE8FE350D56E4060 /* ShieldLook.appex in Embed App Extensions */,
 				967499CE0555B8700628DB1C /* ShieldButtons.appex in Embed App Extensions */,
+				D40681F3B0AA778F7666F1B3 /* ApogeeWidgets.appex in Embed App Extensions */,
 			);
 			name = "Embed App Extensions";
 			runOnlyForDeploymentPostprocessing = 0;
@@ -126,16 +143,21 @@
 		39F46D5DF6EE8471B195BD32 /* DeviceChannel.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = DeviceChannel.swift; sourceTree = "<group>"; };
 		3B3967151E833CAA004F5970 /* AppFrameworkInfo.plist */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; name = AppFrameworkInfo.plist; path = Flutter/AppFrameworkInfo.plist; sourceTree = "<group>"; };
 		44B6EC639F1EB18F9E7B2C1A /* ShieldButtons.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ShieldButtons.swift; sourceTree = "<group>"; };
+		48C03CE21019684E8DB7BCC6 /* WidgetBridge.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = WidgetBridge.swift; sourceTree = "<group>"; };
 		572BBC235C02063C4BAFE7CA /* ShieldButtons.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = ShieldButtons.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		5D96B8D199312229415E0C51 /* ScreenReport.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = ScreenReport.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		639E90D3D939B66F86C6497A /* ShieldLook.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = ShieldLook.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		70183FBA92E0323D0178CBB7 /* Bricolage-700.ttf */ = {isa = PBXFileReference; includeInIndex = 1; name = "Bricolage-700.ttf"; path = "../../assets/fonts/Bricolage-700.ttf"; sourceTree = "<group>"; };
 		71C2F86B3FE6A64F8755654B /* alarm.caf */ = {isa = PBXFileReference; includeInIndex = 1; name = alarm.caf; path = ../../assets/audio/alarm.caf; sourceTree = "<group>"; };
 		74858FAD1ED2DC5600515810 /* Runner-Bridging-Header.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "Runner-Bridging-Header.h"; sourceTree = "<group>"; };
 		74858FAE1ED2DC5600515810 /* AppDelegate.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
 		7884E8672EC3CC0400C636F2 /* SceneDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SceneDelegate.swift; sourceTree = "<group>"; };
 		78E0A7A72DC9AD7400C4905E /* FlutterGeneratedPluginSwiftPackage */ = {isa = PBXFileReference; lastKnownFileType = wrapper; name = FlutterGeneratedPluginSwiftPackage; path = Flutter/ephemeral/Packages/FlutterGeneratedPluginSwiftPackage; sourceTree = "<group>"; };
+		7AF7989EC7AC4C14F3B59A5D /* ApogeeWidgets.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ApogeeWidgets.swift; sourceTree = "<group>"; };
 		7AFA3C8E1D35360C0083082E /* Release.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; name = Release.xcconfig; path = Flutter/Release.xcconfig; sourceTree = "<group>"; };
+		87E8FA591AFB62B1F4568FF0 /* Figtree-500.ttf */ = {isa = PBXFileReference; includeInIndex = 1; name = "Figtree-500.ttf"; path = "../../assets/fonts/Figtree-500.ttf"; sourceTree = "<group>"; };
 		8AD8DB545547ACB229CA4D3C /* ShieldLook.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ShieldLook.swift; sourceTree = "<group>"; };
+		954AA87087665C543C45BAB6 /* Tokens.gen.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = Tokens.gen.swift; sourceTree = "<group>"; };
 		9740EEB21CF90195004384FC /* Debug.xcconfig */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.xcconfig; name = Debug.xcconfig; path = Flutter/Debug.xcconfig; sourceTree = "<group>"; };
 		9740EEB31CF90195004384FC /* Generated.xcconfig */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.xcconfig; name = Generated.xcconfig; path = Flutter/Generated.xcconfig; sourceTree = "<group>"; };
 		97C146EE1CF9000F007C117D /* Runner.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Runner.app; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -143,13 +165,23 @@
 		97C146FD1CF9000F007C117D /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		97C147001CF9000F007C117D /* Base */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; name = Base; path = Base.lproj/LaunchScreen.storyboard; sourceTree = "<group>"; };
 		97C147021CF9000F007C117D /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		AEDBBF0D07F07259FCD62E89 /* Figtree-600.ttf */ = {isa = PBXFileReference; includeInIndex = 1; name = "Figtree-600.ttf"; path = "../../assets/fonts/Figtree-600.ttf"; sourceTree = "<group>"; };
 		B947DD709C84985CCF5B6F7A /* ScreenTimeBridge.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ScreenTimeBridge.swift; sourceTree = "<group>"; };
 		CA6E641DA64F3381AB9FDE60 /* ScreenMonitor.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ScreenMonitor.swift; sourceTree = "<group>"; };
+		CDD7775A5D4F1BD985F118D5 /* WidgetShared.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = WidgetShared.swift; sourceTree = "<group>"; };
+		DA749A9E9C1603B163A07C60 /* ApogeeWidgets.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = ApogeeWidgets.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		F00EB3EDCF7C0AFAA3094BE5 /* WakeAlarms.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = WakeAlarms.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
 		1E966E560BC04231AD7AF873 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		2610C94F04463D8C03EAA31D /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -222,6 +254,19 @@
 			path = ScreenMonitor;
 			sourceTree = "<group>";
 		};
+		7DF580E24350E79CB6354442 /* ApogeeWidgets */ = {
+			isa = PBXGroup;
+			children = (
+				7AF7989EC7AC4C14F3B59A5D /* ApogeeWidgets.swift */,
+				954AA87087665C543C45BAB6 /* Tokens.gen.swift */,
+				70183FBA92E0323D0178CBB7 /* Bricolage-700.ttf */,
+				87E8FA591AFB62B1F4568FF0 /* Figtree-500.ttf */,
+				AEDBBF0D07F07259FCD62E89 /* Figtree-600.ttf */,
+			);
+			name = ApogeeWidgets;
+			path = ApogeeWidgets;
+			sourceTree = "<group>";
+		};
 		80A154C93C384B5032FEDF4F /* Native */ = {
 			isa = PBXGroup;
 			children = (
@@ -230,6 +275,7 @@
 				24C10EB8CB3008F0154CBA82 /* SoundPlayer.swift */,
 				F00EB3EDCF7C0AFAA3094BE5 /* WakeAlarms.swift */,
 				B947DD709C84985CCF5B6F7A /* ScreenTimeBridge.swift */,
+				48C03CE21019684E8DB7BCC6 /* WidgetBridge.swift */,
 			);
 			name = Native;
 			path = Native;
@@ -268,6 +314,7 @@
 				D8A434F22B52F162BE41F8E7 /* ShieldLook */,
 				23F3172DA57A0CEFF6F08003 /* ShieldButtons */,
 				E463E7012D0E8D9712EB317D /* ScreenReport */,
+				7DF580E24350E79CB6354442 /* ApogeeWidgets */,
 			);
 			sourceTree = "<group>";
 		};
@@ -280,6 +327,7 @@
 				639E90D3D939B66F86C6497A /* ShieldLook.appex */,
 				572BBC235C02063C4BAFE7CA /* ShieldButtons.appex */,
 				5D96B8D199312229415E0C51 /* ScreenReport.appex */,
+				DA749A9E9C1603B163A07C60 /* ApogeeWidgets.appex */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -324,6 +372,7 @@
 			isa = PBXGroup;
 			children = (
 				33EC06F2063B5563EB8B3805 /* ScreenShared.swift */,
+				CDD7775A5D4F1BD985F118D5 /* WidgetShared.swift */,
 			);
 			name = Shared;
 			path = Shared;
@@ -417,6 +466,23 @@
 			productReference = 572BBC235C02063C4BAFE7CA /* ShieldButtons.appex */;
 			productType = "com.apple.product-type.app-extension";
 		};
+		84DBEE126E9DE42769B5277D /* ApogeeWidgets */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = A4B51AED746D210DB6BA0370 /* Build configuration list for PBXNativeTarget "ApogeeWidgets" */;
+			buildPhases = (
+				3E2922B0D9D8BEB9C218ED75 /* Sources */,
+				2610C94F04463D8C03EAA31D /* Frameworks */,
+				330FAA7872AD9AF7AF8FDCB3 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = ApogeeWidgets;
+			productName = ApogeeWidgets;
+			productReference = DA749A9E9C1603B163A07C60 /* ApogeeWidgets.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
 		97C146ED1CF9000F007C117D /* Runner */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = 97C147051CF9000F007C117D /* Build configuration list for PBXNativeTarget "Runner" */;
@@ -437,6 +503,7 @@
 				A2AD1CCB8C0F766C95CA4197 /* PBXTargetDependency */,
 				0C6AF1A42F575A1E13BBE493 /* PBXTargetDependency */,
 				B5D959258AB3F86752364AAB /* PBXTargetDependency */,
+				4E3DF51B41E7BEA78D8CCF3A /* PBXTargetDependency */,
 			);
 			name = Runner;
 			packageProductDependencies = (
@@ -488,6 +555,7 @@
 				2939F0413F19A75E73FD9F3F /* ShieldLook */,
 				76CA37ED54112BC0E3D7756B /* ShieldButtons */,
 				2D10BF6719EAAC8CA4369E1B /* ScreenReport */,
+				84DBEE126E9DE42769B5277D /* ApogeeWidgets */,
 			);
 		};
 /* End PBXProject section */
@@ -497,6 +565,16 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		330FAA7872AD9AF7AF8FDCB3 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				16F9B9636CC60D0FC8E6178F /* Bricolage-700.ttf in Resources */,
+				5A652093B56A1321E07DA533 /* Figtree-500.ttf in Resources */,
+				CE7215BAA03E23DD749A16BF /* Figtree-600.ttf in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -594,6 +672,16 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		3E2922B0D9D8BEB9C218ED75 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				1BC75E89CFED7FECE9A8EA35 /* ApogeeWidgets.swift in Sources */,
+				347FDD6EB921C3583BEF6762 /* Tokens.gen.swift in Sources */,
+				A6D3845851EE1D7CCFD01EDD /* WidgetShared.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		4DEA7C03B4AEF319677AFCFE /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -625,6 +713,8 @@
 				D4CCE709C8358749E6B77986 /* WakeAlarms.swift in Sources */,
 				0157980F45A09691FEA02A47 /* ScreenTimeBridge.swift in Sources */,
 				9D875741F1687B489EFA3941 /* ScreenShared.swift in Sources */,
+				F3B4ACB0C078B262A4AD3DEB /* WidgetBridge.swift in Sources */,
+				17B7F728D8120DECE50944CE /* WidgetShared.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -656,6 +746,12 @@
 			isa = PBXTargetDependency;
 			target = 97C146ED1CF9000F007C117D /* Runner */;
 			targetProxy = 331C8085294A63A400263BE5 /* PBXContainerItemProxy */;
+		};
+		4E3DF51B41E7BEA78D8CCF3A /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			name = ApogeeWidgets;
+			target = 84DBEE126E9DE42769B5277D /* ApogeeWidgets */;
+			targetProxy = 0EFD413EDD322CDEA57062B2 /* PBXContainerItemProxy */;
 		};
 		A2AD1CCB8C0F766C95CA4197 /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
@@ -1248,6 +1344,62 @@
 			};
 			name = "Profile-Lite";
 		};
+		3788799B4A4EE02BB8F371D4 /* Debug-Lite */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 9740EEB21CF90195004384FC /* Debug.xcconfig */;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = Shared/Group.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				DEVELOPMENT_TEAM = QJ8YWCRWY5;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = ApogeeWidgets/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(APOGEE_ID).ApogeeWidgets";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = "Debug-Lite";
+		};
+		37EF4CDFF129057288FA6175 /* Release-Lite */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 7AFA3C8E1D35360C0083082E /* Release.xcconfig */;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = Shared/Group.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				DEVELOPMENT_TEAM = QJ8YWCRWY5;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = ApogeeWidgets/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				ONLY_ACTIVE_ARCH = NO;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(APOGEE_ID).ApogeeWidgets";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = "Release-Lite";
+		};
 		3D1831AAF3169E4B35020AA4 /* Release */ = {
 			isa = XCBuildConfiguration;
 			baseConfigurationReference = 7AFA3C8E1D35360C0083082E /* Release.xcconfig */;
@@ -1481,6 +1633,34 @@
 			};
 			name = "Release-Lite";
 		};
+		52A01D341AC592CE5E7387A4 /* Profile */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 7AFA3C8E1D35360C0083082E /* Release.xcconfig */;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = Shared/Group.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				DEVELOPMENT_TEAM = QJ8YWCRWY5;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = ApogeeWidgets/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				ONLY_ACTIVE_ARCH = NO;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(APOGEE_ID).ApogeeWidgets";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Profile;
+		};
 		53C563B61C7DE3A1BD5F81DE /* Release-Lite */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
@@ -1551,6 +1731,34 @@
 				TARGETED_DEVICE_FAMILY = 1;
 			};
 			name = Profile;
+		};
+		5B71D1879A4FAE00CF4B95FA /* Release */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 7AFA3C8E1D35360C0083082E /* Release.xcconfig */;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = Shared/Group.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				DEVELOPMENT_TEAM = QJ8YWCRWY5;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = ApogeeWidgets/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				ONLY_ACTIVE_ARCH = NO;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(APOGEE_ID).ApogeeWidgets";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
 		};
 		7277809411EC01B3BBA180A4 /* Profile */ = {
 			isa = XCBuildConfiguration;
@@ -1996,6 +2204,34 @@
 			};
 			name = "Profile-Full";
 		};
+		9E60C55D0E1503832B0ADF14 /* Profile-Full */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 7AFA3C8E1D35360C0083082E /* Release.xcconfig */;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = Shared/Group.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				DEVELOPMENT_TEAM = QJ8YWCRWY5;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = ApogeeWidgets/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				ONLY_ACTIVE_ARCH = NO;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(APOGEE_ID).ApogeeWidgets";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = "Profile-Full";
+		};
 		AC159A0D97FCC7F7728AB480 /* Profile-Full */ = {
 			isa = XCBuildConfiguration;
 			baseConfigurationReference = 7AFA3C8E1D35360C0083082E /* Release.xcconfig */;
@@ -2046,6 +2282,62 @@
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = 1;
 				VERSIONING_SYSTEM = "apple-generic";
+			};
+			name = "Debug-Full";
+		};
+		B249F6BB04DB17DA62EAA002 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 9740EEB21CF90195004384FC /* Debug.xcconfig */;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = Shared/Group.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				DEVELOPMENT_TEAM = QJ8YWCRWY5;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = ApogeeWidgets/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(APOGEE_ID).ApogeeWidgets";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		B3C448E212E760F728E22B8F /* Debug-Full */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 9740EEB21CF90195004384FC /* Debug.xcconfig */;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = Shared/Group.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				DEVELOPMENT_TEAM = QJ8YWCRWY5;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = ApogeeWidgets/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(APOGEE_ID).ApogeeWidgets";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
 			};
 			name = "Debug-Full";
 		};
@@ -2152,6 +2444,34 @@
 				);
 				ONLY_ACTIVE_ARCH = NO;
 				PRODUCT_BUNDLE_IDENTIFIER = "$(APOGEE_ID).ShieldLook";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = "Release-Full";
+		};
+		CE010840D7B85A6B45461500 /* Release-Full */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 7AFA3C8E1D35360C0083082E /* Release.xcconfig */;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = Shared/Group.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				DEVELOPMENT_TEAM = QJ8YWCRWY5;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = ApogeeWidgets/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				ONLY_ACTIVE_ARCH = NO;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(APOGEE_ID).ApogeeWidgets";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = iphoneos;
 				SKIP_INSTALL = YES;
@@ -2373,6 +2693,34 @@
 				TARGETED_DEVICE_FAMILY = 1;
 			};
 			name = "Release-Full";
+		};
+		E6F3A946AC40060F056E65DA /* Profile-Lite */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 7AFA3C8E1D35360C0083082E /* Release.xcconfig */;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = Shared/Group.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				DEVELOPMENT_TEAM = QJ8YWCRWY5;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = ApogeeWidgets/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				ONLY_ACTIVE_ARCH = NO;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(APOGEE_ID).ApogeeWidgets";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = "Profile-Lite";
 		};
 		F01A274A2FC1DEFC0218FDEB /* Release-Lite */ = {
 			isa = XCBuildConfiguration;
@@ -2680,6 +3028,22 @@
 				33B05C0872689F52B1CD84F4 /* Profile-Lite */,
 				D0953483DAC608DE79A8ADA0 /* Release-Full */,
 				4107BD944AFA81E3E4B28DE5 /* Release-Lite */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		A4B51AED746D210DB6BA0370 /* Build configuration list for PBXNativeTarget "ApogeeWidgets" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				5B71D1879A4FAE00CF4B95FA /* Release */,
+				B249F6BB04DB17DA62EAA002 /* Debug */,
+				52A01D341AC592CE5E7387A4 /* Profile */,
+				B3C448E212E760F728E22B8F /* Debug-Full */,
+				3788799B4A4EE02BB8F371D4 /* Debug-Lite */,
+				9E60C55D0E1503832B0ADF14 /* Profile-Full */,
+				E6F3A946AC40060F056E65DA /* Profile-Lite */,
+				CE010840D7B85A6B45461500 /* Release-Full */,
+				37EF4CDFF129057288FA6175 /* Release-Lite */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;

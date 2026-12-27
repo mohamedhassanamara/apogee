@@ -33,5 +33,11 @@ abstract final class Device {
   /// Starts or changes the soundscape. Null stops it with a short fade.
   static Future<void> soundscape(String? name, {double volume = 0.6}) =>
       call('soundscape', name == null ? null : {'name': name, 'volume': volume});
+
+  /// The page a tapped widget asks for, once.
+  static Future<String?> takeOpen() => call<String>('takeOpen');
+
+  /// Called when a widget was tapped while the app was already there.
+  static void onOpen(void Function() f) => _ch.setMethodCallHandler((c) async => c.method == 'opened' ? f() : null);
   static Future<void> sfx(String name) => call('sfx', name);
 }

@@ -28,6 +28,7 @@ import '../features/mission/tour_page.dart';
 import '../features/onboarding/welcome_page.dart';
 import '../features/review/review_page.dart';
 import '../features/settings/archive_page.dart';
+import '../features/settings/automations_page.dart';
 import '../features/settings/data_page.dart';
 import '../features/settings/settings_page.dart';
 import '../features/reading/reading_pages.dart';
@@ -108,6 +109,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       page('/insights', (_, _) => const InsightsPage()),
       page('/settings', (_, _) => const SettingsPage()),
       page('/data', (_, _) => const DataPage()),
+      page('/automations', (_, _) => const AutomationsPage()),
       page('/archive', (_, _) => const ArchivePage()),
       page('/launch', (_, _) => const LaunchPage()),
       page('/landing', (_, _) => const LandingPage()),

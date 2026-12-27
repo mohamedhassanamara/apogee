@@ -53,9 +53,9 @@ const editable = <String, Set<String>>{
   'workout': {'kind', 'minutes', 'effort', 'notes'},
   'workSession': {'projectId', 'kind', 'notes', 'startedAt', 'endedAt'},
   'savedView': {'name', 'config', 'sortOrder'},
-  'rule': {'name', 'enabled', 'trigger', 'triggerArgs', 'action', 'actionArgs'},
+  'rule': {'name', 'enabled'},
 };
-const _creatable = {'area', 'project', 'milestone', 'subtask', 'timeBlock', 'routineStep', 'bookNote', 'savedView', 'rule'};
+const _creatable = {'area', 'project', 'milestone', 'subtask', 'timeBlock', 'routineStep', 'bookNote', 'savedView'};
 const _deletable = {
   'area',
   'goal',
@@ -163,7 +163,7 @@ void registerEntities(Map<String, CommandSpec> r) {
       'routineStep' => await createEntity<RoutineStep>(tx, data, id: id),
       'bookNote' => await createEntity<BookNote>(tx, data, id: id),
       'savedView' => await createEntity<SavedView>(tx, data, id: id),
-      _ => await createEntity<Rule>(tx, data, id: id),
+      _ => throw InvalidInput('$type has its own way to be created', 'type'),
     };
     return e.toJson();
   });
@@ -173,6 +173,9 @@ void registerEntities(Map<String, CommandSpec> r) {
     final e = await patchEntity(tx, a.str('type'), a.str('id'), a.map('patch'), base: base, revision: a.optInt('revision'));
     if (e is TimeBlock && e.endMin <= e.startMin) throw const InvalidInput('A block must end after it starts', 'endMin');
     if (e is Task) await _checkTask(tx, e);
+    if (e is Milestone && e.dependsOn.isNotEmpty && await _milestoneWaits(tx, e)) {
+      throw const InvalidInput('These milestones would wait for each other', 'dependsOn');
+    }
     if (e is Goal && e.mode == GoalMode.manual && e.status == GoalStatus.active) {
       final reached = e.targetValue >= e.startValue ? e.currentValue >= e.targetValue : e.currentValue <= e.targetValue;
       if (reached && e.targetValue != e.startValue && (a.map('patch')).containsKey('currentValue')) {
@@ -259,6 +262,16 @@ Future<void> _checkTask(Tx tx, Task t) async {
   if (t.blockedBy.isNotEmpty && await _waitsFor(tx, t.blockedBy, t.id)) {
     throw const InvalidInput('These tasks would wait for each other', 'blockedBy');
   }
+}
+
+Future<bool> _milestoneWaits(Tx tx, Milestone m) async {
+  final seen = <String>{}, todo = [...m.dependsOn];
+  while (todo.isNotEmpty) {
+    final id = todo.removeLast();
+    if (id == m.id) return true;
+    if (seen.add(id)) todo.addAll((await tx.store.get<Milestone>(id))?.dependsOn ?? const []);
+  }
+  return false;
 }
 
 Future<void> checkTask(Tx tx, Task t) => _checkTask(tx, t);

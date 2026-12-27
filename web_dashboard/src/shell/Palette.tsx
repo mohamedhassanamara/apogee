@@ -51,7 +51,7 @@ export function Palette({ places }: { places: PlaceInfo[] }) {
     add('data', tr('Export, backup and this browser'), HardDriveDownload, () => go('data'));
     for (const p of places) add(`p-${p.id}`, p.title, p.icon, () => go(p.id), p.key, tr('Go to'));
     for (const t of tasks) add(t.id, t.title, CheckSquare, () => setUi({ task: t.id }), projects.find((p) => p.id === t.projectId)?.title, tr('Tasks'));
-    for (const g of goals) add(g.id, g.title, Flag, () => go('bridge'), undefined, tr('Goals'));
+    for (const g of goals) add(g.id, g.title, Flag, () => go('goals'), undefined, tr('Goals'));
     for (const r of routines) add(r.id, r.title, FolderOpen, () => go('routines'), undefined, tr('Routines'));
     return l;
   }, [tasks, projects, goals, habits, logs, focus, routines, current, places, today]);
@@ -82,9 +82,10 @@ export function Palette({ places }: { places: PlaceInfo[] }) {
 
 export function Keys() {
   const groups: [string, [string, string][]][] = [
-    [tr('Everywhere'), [['⌘K / Ctrl K', tr('Search and commands')], ['N', tr('New task')], ['⌘Z / Ctrl Z', tr('Undo, up to 20 steps')], ['1 – 6', tr('Switch workspace')], ['?', tr('This list')], ['Esc', tr('Close what is on top')]]],
+    [tr('Everywhere'), [['⌘K / Ctrl K', tr('Search and commands')], ['N', tr('New task')], ['⌘Z / Ctrl Z', tr('Undo, up to 20 steps')], ['1 – 9, 0', tr('Switch workspace')], ['?', tr('This list')], ['Esc', tr('Close what is on top')]]],
     [tr('Task Workbench'), [['J / K', tr('Next and previous task')], ['Shift J / K', tr('Extend the selection')], ['Space', tr('Select')], ['⌘A / Ctrl A', tr('Select all')], ['Enter', tr('Open details')], ['E', tr('Rename')], ['X', tr('Complete')], ['T', tr('Plan for today')], ['/', tr('Search')], ['⌘V / Ctrl V', tr('Paste a list of tasks')], ['Delete', tr('Move to trash')]]],
     [tr('Week Planner, on a selected item'), [['↑ ↓', tr('Move by 15 minutes')], ['← →', tr('Move to another day')], ['Shift ↑ ↓', tr('Shorter or longer')], ['D', tr('Duplicate')], ['L', tr('Lock or unlock')], ['X', tr('Complete')], ['Enter', tr('Open details')], ['Delete', tr('Back to the backlog')], [tr('Alt and drag'), tr('Copy')], [tr('Double click'), tr('New at this time')]]],
+    [tr('Goal Map, on a milestone'), [['← →', tr('Move by a day')], ['Shift ← →', tr('Move by a week')], ['Enter', tr('Open details')]]],
     [tr('Other'), [['Alt ↑ ↓', tr('Move a routine step')], ['← →', tr('Move a card on the board')]]],
   ];
   return (

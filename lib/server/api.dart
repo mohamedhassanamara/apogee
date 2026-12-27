@@ -5,11 +5,14 @@ import 'package:shelf/shelf.dart';
 import 'package:shelf_router/shelf_router.dart';
 
 import '../data/commands/commands.dart' hide Handler;
+import '../data/commands/calendar_commands.dart';
 import '../data/commands/import_commands.dart';
 import '../data/read/views.dart';
 import '../data/errors.dart';
 import '../data/settings.dart';
 import '../domain/automation/ai_plan.dart';
+
+import '../domain/automation/rules.dart';
 import '../domain/entities/entities.dart';
 import '../domain/insights/insights.dart';
 import '../domain/tasks/capture_parser.dart';
@@ -19,7 +22,7 @@ import 'mission_server.dart';
 
 const apiVersion = 1;
 const _json = {'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store'};
-const maxBody = 2 * 1024 * 1024, maxBackup = 40 * 1024 * 1024;
+const maxBody = 2 * 1024 * 1024, maxBackup = 40 * 1024 * 1024, maxCalendar = 6 * 1024 * 1024;
 
 Response ok(Object? data, {int status = 200, Map<String, String>? headers}) =>
     Response(status, body: jsonEncode(data), headers: {..._json, ...?headers});
@@ -175,7 +178,9 @@ List<ApiRoute> apiRoutes(MissionServer m) {
     if (!m.showNotes) {
       for (final part in [args, args['patch'], args['data'], args['base']]) {
         if (part is Map && part.keys.any(MissionServer.privateFields.contains)) {
-          throw const NotAllowed('Notes are hidden from the laptop. You can change this on the phone, in Me, Privacy.');
+          throw const NotAllowed(
+            'Notes are hidden from the laptop. You can change this on the phone, in Mission Control under What a laptop may see.',
+          );
         }
       }
     }
@@ -324,6 +329,11 @@ List<ApiRoute> apiRoutes(MissionServer m) {
       });
     }),
 
+    ApiRoute('GET', '$v/review', (r, _, _) async {
+      final (from, to) = span(r, max: 45, back: 6);
+      return ok({...(await views.period(from, to, health: m.showHealth)).toJson(), 'to': to});
+    }),
+
     // ---- helpers without side effects ---------------------------------------------------------
     ApiRoute('POST', '$v/autoplan', (r, _, _) async {
       final a = Args(await _body(r, maxBody));
@@ -347,11 +357,40 @@ List<ApiRoute> apiRoutes(MissionServer m) {
           ok(AiPlan.parse(Args(await _body(r, maxBody)).str('text', max: 500000, allowEmpty: true), today: app.clock.today).toJson()),
     ),
 
+    ApiRoute('POST', '$v/rules/preview', (r, _, _) async {
+      final a = Args(await _body(r, maxBody));
+      final rule = Rule(
+        id: a.optStr('id', max: 80) ?? 'preview',
+        name: '-',
+        trigger: a.choice('trigger', RuleTrigger.values).name,
+        triggerArgs: a.raw['triggerArgs'] == null ? null : a.map('triggerArgs'),
+        action: a.choice('action', RuleAction.values).name,
+        actionArgs: a.raw['actionArgs'] == null ? null : a.map('actionArgs'),
+      );
+      const back = 28;
+      return ok({
+        'back': back,
+        'days': await views.ruleHistory(rule, days: back),
+        'loops': Rules.loops(rule, await app.store.list<Rule>()),
+        'maxPerDay': Rules.maxPerDay,
+      });
+    }),
+    ApiRoute('POST', '$v/calendar/preview', (r, _, _) async {
+      final read = readCalendar(Args(await _body(r, maxCalendar)).str('text', max: 5000000, allowEmpty: true), app.clock);
+      final known = {for (final x in await app.store.list<TimeBlock>(where: "external_id LIKE 'ics:%'")) x.externalId};
+      return ok({
+        'events': [
+          for (final e in read.events) {...e.toJson(), 'known': known.contains(e.key)},
+        ],
+        'notes': [for (final n in read.notes) n.toJson()],
+      });
+    }, limit: maxCalendar),
+
     // ---- writing: always a command, always idempotent through opId -----------------------------
     ApiRoute('POST', '$v/commands', (r, s, _) async {
-      final a = Args(await _body(r, maxBody));
+      final a = Args(await _body(r, maxCalendar));
       return command(s!, a.str('name', max: 60), a.raw['args'] == null ? const {} : a.map('args'), a.optStr('opId', max: 80));
-    }),
+    }, limit: maxCalendar),
     ApiRoute('POST', '$v/entities/<type>', (r, s, p) async {
       final b = await _body(r, maxBody);
       return command(s!, 'entity.create', {'type': typeOf(p[0]), 'data': b['data'], 'id': ?b['id']}, b['opId'] as String?);
@@ -393,6 +432,11 @@ List<ApiRoute> apiRoutes(MissionServer m) {
       '$v/export/habits',
       (r, _, _) async => download('apogee-habits-${app.clock.today}.csv', 'text/csv; charset=utf-8', '\uFEFF${await habitsCsv(app)}'),
     ),
+
+    ApiRoute('GET', '$v/export/calendar', (r, _, _) async {
+      final (from, to) = span(r, max: 400, ahead: 27);
+      return download('apogee-calendar-$from.ics', 'text/calendar; charset=utf-8', await calendarFile(app, from, to));
+    }),
 
     // ---- only the phone can say yes -------------------------------------------------------------
     ApiRoute('POST', '$v/phone-requests', (r, s, _) async {

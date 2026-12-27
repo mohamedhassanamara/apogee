@@ -1,7 +1,7 @@
 import { pair, test } from './phone';
 
 /** Pictures of every workspace: SHOTS=folder npx playwright test shots */
-const places = ['bridge', 'planner', 'tasks', 'routines', 'insights', 'import', 'data'];
+const places = ['bridge', 'planner', 'tasks', 'routines', 'insights', 'goals', 'review', 'wall', 'station', 'rules', 'import', 'print', 'data'];
 test.skip(!process.env.SHOTS, 'only on request');
 test.use({ options: ['--demo'] });
 for (const [w, h] of [[1280, 800], [1920, 1080]] as const) {
@@ -16,6 +16,20 @@ for (const [w, h] of [[1280, 800], [1920, 1080]] as const) {
         await page.waitForTimeout(p === 'insights' ? 700 : 200);
         await shot(p);
       }
+      await page.goto(`http://localhost:${phone.port}/#/goals`);
+      await page.getByRole('button', { name: /^Milestone / }).last().focus();
+      await page.keyboard.press('Enter');
+      await shot('milestone');
+      await page.getByRole('button', { name: 'Tree', exact: true }).click();
+      await shot('goal-tree');
+      await page.goto(`http://localhost:${phone.port}/#/rules`);
+      await page.getByTestId('rules').getByRole('button', { name: /Deep work/ }).click();
+      await page.waitForTimeout(400);
+      await shot('rule-edit');
+      await phone.run('focus.start', { plannedMin: 50, intention: 'First draft of the outline' });
+      await page.goto(`http://localhost:${phone.port}/#/wall`);
+      await shot('wall-running');
+      await phone.run('focus.cancel');
       await page.goto(`http://localhost:${phone.port}/#/planner`);
       await page.getByRole('button', { name: 'Week after' }).click();
       await page.getByRole('button', { name: 'Auto-plan' }).click();

@@ -22,7 +22,8 @@ If your context was reset: read this file, then `PROGRESS.md`, then `docs/DECISI
 ## Generated files (do not edit by hand)
 | Source | Command | Output |
 |---|---|---|
-| `design/tokens.json` | `dart run tool/gen_tokens.dart` | `lib/core/design/tokens.gen.dart`, `web_dashboard/src/theme/tokens.css` |
+| `design/tokens.json` | `dart run tool/gen_tokens.dart` | `lib/core/design/tokens.gen.dart`, `web_dashboard/src/theme/tokens.css`, `ios/ApogeeWidgets/Tokens.gen.swift` |
+| `design/icon.svg` | `node tool/gen_icon.mjs` | app icon, `web_dashboard/public/icon.svg` |
 | `schema/schema.json` | `dart run tool/gen_schema.dart` | `lib/domain/entities/entities.gen.dart`, `lib/data/db/tables.gen.dart`, `web_dashboard/src/api/types.gen.ts` |
 | Drift | `dart run build_runner build` | `*.g.dart` |
 | strings | `dart run tool/i18n.dart` | `assets/i18n/en.json`, `web_dashboard/src/i18n/en.json` |
