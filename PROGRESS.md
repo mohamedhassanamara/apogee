@@ -1,0 +1,23 @@
+# Progress
+
+Order of work from the brief, section 15. First unchecked item = where to resume.
+
+## Core
+- [x] 1. Project, CLAUDE.md, PROGRESS.md, tokens, motion system, Design Gallery
+- [ ] 2. Domain engines and database, with tests
+- [ ] 3. Server skeleton, pairing, WebSocket, minimal live dashboard
+- [ ] 4. Today, tasks, quick capture, goals
+- [ ] 5. Habits, routines and player, focus
+- [ ] 6. Sleep, alarms, notification planner
+- [ ] 7. Reading, sport, work, Health import
+- [ ] 8. Game: ledger, streaks, quests, station, Juno, shop, celebrations
+- [ ] 9. Screen Time: interface, fake, manual, Swift extensions, both schemes
+- [ ] 10. Mission Control workspaces 1 to 7, offline queue
+- [ ] 11. Onboarding, reviews, insights, settings, export, privacy
+- [ ] 12. Core quality pass: tests, screenshots, performance, accessibility, security
+
+## Plus
+- [ ] 13. Widgets, Live Activity, dashboard items 8 to 13
+
+## Finish
+- [ ] 14. Final pass, documentation, final report

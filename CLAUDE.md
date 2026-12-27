@@ -1,0 +1,37 @@
+# Apogee: rules for whoever works here
+
+iPhone app (Flutter) that organises a life through a calm space-station game. **Mission Control** = the phone serves a
+desktop web workspace (`web_dashboard/`) on the local network. No cloud, no account, no analytics.
+
+If your context was reset: read this file, then `PROGRESS.md`, then `docs/DECISIONS.md`; continue at the first unchecked item.
+
+## Hard rules
+- Never push. Commit after each finished step with `tool/check.sh` passing. Update `PROGRESS.md` in the same commit.
+- Never fake success. Untestable things (real Screen Time, real alarms) are listed in the final report.
+- `lib/domain`, `lib/data`, `lib/server` must not import Flutter. `domain` imports nothing but `dart:` + `meta`/`collection`/`timezone`.
+- **Every mutation goes through `AppCommands` (`lib/data/commands/`)**, from phone UI and server alike. Never write tables directly from a feature or a route.
+- Rewards only via the ledger (`RewardService`), always with a stable `sourceKey`.
+- UTC epoch ms for instants, `YYYY-MM-DD` logical day strings for days, minutes from midnight for clock times.
+- No raw colours, durations or curves in widgets: use `context.c`, `Space`, `Motion`.
+- No raw user-facing strings: `tr('English source')`; catalogue in `assets/i18n/en.json`, regenerate with `dart run tool/i18n.dart`.
+- Directional insets/alignments only (RTL ready). 44 pt targets. Never colour alone.
+- Material lives in `package:material_ui/material_ui.dart`; `package:flutter/material.dart` is deprecated.
+- No visible control that does nothing. No shaming copy. No medical claims. Estimates are shown with "≈".
+- Personal data never in code. Demo data only in `lib/data/dev/seeder.dart`, debug builds only.
+
+## Generated files (do not edit by hand)
+| Source | Command | Output |
+|---|---|---|
+| `design/tokens.json` | `dart run tool/gen_tokens.dart` | `lib/core/design/tokens.g.dart`, `web_dashboard/src/theme/tokens.css` |
+| `schema/schema.json` | `dart run tool/gen_schema.dart` | `lib/domain/entities/entities.g.dart`, `lib/data/db/tables.g.dart`, `web_dashboard/src/api/types.g.ts` |
+| Drift | `dart run build_runner build` | `*.g.dart` |
+| strings | `dart run tool/i18n.dart` | `assets/i18n/en.json`, `web_dashboard/src/i18n/en.json` |
+| dashboard | `tool/build_dashboard.sh` | `assets/dashboard/` (committed) |
+
+## Commands
+- `tool/check.sh` : format check, analyze, tests, dashboard type-check
+- `flutter run --flavor Lite` (simulator, free signing) / `--flavor Full` (Screen Time)
+- `dart run tool/dev_server.dart` : whole backend on the Mac with auto-approval off by default (dashboard development, Playwright)
+
+## Simulator
+Only the iPhone 17 Pro simulator may be used (user instruction). Check other screen sizes with widget tests at those dimensions.

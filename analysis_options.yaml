@@ -1,0 +1,17 @@
+include: package:flutter_lints/flutter.yaml
+
+formatter:
+  page_width: 140
+
+analyzer:
+  exclude:
+    - build/**
+    - ios/**
+    - web_dashboard/**
+  language:
+    strict-casts: true
+
+linter:
+  rules:
+    unawaited_futures: false
+    prefer_single_quotes: true
