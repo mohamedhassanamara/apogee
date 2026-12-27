@@ -53,6 +53,7 @@ flutter:
   uses-material-design: true
   assets:
     - assets/i18n/
+    - assets/audio/
     - assets/dashboard/
     - assets/dashboard/assets/
     - assets/dashboard/fonts/

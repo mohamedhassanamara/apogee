@@ -8,8 +8,8 @@ Order of work from the brief, section 15. First unchecked item = where to resume
 - [x] 3. Server skeleton, pairing, WebSocket, minimal live dashboard
 - [x] 4. Today, tasks, quick capture, goals
 - [x] 5. Habits, routines and player, focus
-- [ ] 6. Sleep, alarms, notification planner
-- [ ] 7. Reading, sport, work, Health import
+- [x] 6. Sleep, alarms, notification planner
+- [x] 7. Reading, sport, work, Health import
 - [ ] 8. Game: ledger, streaks, quests, station, Juno, shop, celebrations
 - [ ] 9. Screen Time: interface, fake, manual, Swift extensions, both schemes
 - [ ] 10. Mission Control workspaces 1 to 7, offline queue

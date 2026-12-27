@@ -104,6 +104,7 @@ class AppSwitch extends StatelessWidget {
     }
 
     return Semantics(
+      enabled: onChanged != null,
       toggled: value,
       label: label,
       excludeSemantics: true,
@@ -155,12 +156,31 @@ class SwitchRow extends StatelessWidget {
   final ValueChanged<bool>? onChanged;
   final IconData? icon;
   @override
-  Widget build(BuildContext context) => ListRow(
-    title: title,
-    detail: detail,
-    icon: icon,
-    trailing: AppSwitch(value: value, onChanged: onChanged, label: title),
-  );
+  Widget build(BuildContext context) {
+    final flip = onChanged == null
+        ? null
+        : () {
+            Feedbacks.select();
+            onChanged!(!value);
+          };
+    // One element for VoiceOver: name, state and explanation together.
+    return Semantics(
+      container: true,
+      excludeSemantics: true,
+      enabled: flip != null,
+      toggled: value,
+      label: title,
+      hint: detail,
+      onTap: flip,
+      child: ListRow(
+        title: title,
+        detail: detail,
+        icon: icon,
+        onTap: flip,
+        trailing: AppSwitch(value: value, onChanged: onChanged, label: title),
+      ),
+    );
+  }
 }
 
 /// Minus, value, plus.

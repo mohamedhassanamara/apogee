@@ -9,6 +9,12 @@ void shootAll(String device, Size size, Brightness b) {
     'today': '/today', 'plan': '/plan', 'focus': '/focus', 'station': '/station', 'me': '/me', //
     'launch': '/launch',
     'landing': '/landing',
+    'sleep': '/sleep',
+    'wake': '/wake',
+    'books': '/books',
+    'sport': '/sport',
+    'work': '/work',
+    'notifications': '/notifications',
     'goal-edit': '/goal-edit',
     'habit-new': '/habit-new',
     'habit-edit': '/habit-edit',
@@ -31,6 +37,7 @@ void shootAll(String device, Size size, Brightness b) {
       ('project', '/project/${await first('projects')}'),
       ('goal', '/goal/${await first('goals')}'),
       ('habit', '/habit/${await first('habits')}'),
+      ('book', '/book/${await first('books', "status = 'reading'")}'),
       ('routine', '/routine/${await first('routines')}'),
     ]) {
       await u.go(path);

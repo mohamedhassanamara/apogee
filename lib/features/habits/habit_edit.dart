@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import '../../app/actions.dart';
 import '../../app/format.dart';
 import '../../app/providers.dart';
+import '../../app/services.dart';
 import '../../core/ui.dart';
 import '../../domain/content/templates.dart';
 import '../../domain/entities/entities.dart';
@@ -126,7 +127,11 @@ class _HabitEditPageState extends ConsumerState<HabitEditPage> {
     final r = old == null
         ? await ref.act('habit.create', {'data': data..removeWhere((_, v) => v == null)})
         : await ref.act('habit.update', {'id': old!.id, 'patch': data});
-    if (r != null) router.pop();
+    if (r == null) return;
+    if (reminder != null && reminder != old?.reminderMin && mounted) {
+      await ensureNotifications(context, ref, why: tr('Apogee can remind you of this habit.'));
+    }
+    router.pop();
   }
 
   @override

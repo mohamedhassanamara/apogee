@@ -16,3 +16,9 @@ Choices made where the brief was open, newest last.
 12. **Area colours never carry meaning alone in charts.** A check with a colour-blindness validator showed eight friendly hues cannot be told apart safely. Charts use two validated colours (`chart1`, `chart2`) and write area names next to bars.
 13. **Work and private time.** Auto-plan keeps tasks of a work area inside work hours and tasks of other areas outside. Tasks without an area may go anywhere.
 14. **A restored or wiped phone needs a tap on the phone**, asked from the laptop through `phone-requests`.
+15. **Alarms.** AlarmKit weekly alarms in a stable week, dated alarms for 14 days while a shift plan moves the time. Below iOS 26 or without permission the wake-up is a notification with a 28 second sound, and the screen says it can be silenced.
+16. **Wake check.** Stopping the alarm opens a small sum or the morning routine. Unanswered, it rings again after five minutes, twice at most, so it always ends.
+17. **Notification buttons work without opening the app.** They start a short background isolate that runs the same command on the same database. The app notices the foreign write on its return.
+18. **"Ignored" is measured by what happened.** iOS does not report swiped-away notifications, so a reminder counts as ignored when its habit, routine or check-in was not done that day.
+19. **Background audio** is declared only for the focus sounds the user switches on. It is not used to keep the server alive.
+20. **Portrait only** on the phone.

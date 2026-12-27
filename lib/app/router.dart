@@ -17,6 +17,12 @@ import '../features/tasks/plan_tab.dart';
 import '../features/tasks/task_page.dart';
 import '../features/today/launch.dart';
 import '../features/today/today_tab.dart';
+import '../features/reading/reading_pages.dart';
+import '../features/sleep/sleep_page.dart';
+import '../features/sleep/wake_page.dart';
+import '../features/training/sport_page.dart';
+import '../features/work/work_page.dart';
+import '../features/settings/notifications_page.dart';
 import 'shell.dart';
 
 final rootKey = GlobalKey<NavigatorState>(debugLabel: 'root');
@@ -61,6 +67,13 @@ final routerProvider = Provider<GoRouter>((ref) {
       page('/routine-new', (_, _) => const RoutineNewPage()),
       page('/routine-edit', (_, s) => RoutineEditPage(id: s.uri.queryParameters['id'], template: s.uri.queryParameters['template'])),
       page('/player', (_, _) => const PlayerPage()),
+      page('/sleep', (_, _) => const SleepPage()),
+      page('/wake', (_, _) => const WakePage()),
+      page('/books', (_, _) => const LibraryPage()),
+      page('/book/:id', id(BookPage.new)),
+      page('/sport', (_, _) => const SportPage()),
+      page('/work', (_, _) => const WorkPage()),
+      page('/notifications', (_, _) => const NotificationsPage()),
       page('/launch', (_, _) => const LaunchPage()),
       page('/landing', (_, _) => const LandingPage()),
       if (kDebugMode) page('/dev', (_, _) => const DevPage()),

@@ -38,7 +38,7 @@ Future<tz.Location> _zone() async {
 }
 
 /// Opens the database on a background isolate and prepares the day.
-Future<AppCommands> openApp() async {
+Future<AppCommands> openApp({bool roll = true}) async {
   tzdata.initializeTimeZones();
   final dir = await getApplicationSupportDirectory();
   await dir.create(recursive: true);
@@ -50,7 +50,7 @@ Future<AppCommands> openApp() async {
     settings: settings,
     clock: LogicalClock(await _zone(), dayStartMin: settings.current.integer('dayStartMin')),
   );
-  await app.run('day.roll');
+  if (roll) await app.run('day.roll');
   return app;
 }
 
@@ -61,6 +61,7 @@ class DayKeeper {
     _life = AppLifecycleListener(onResume: refresh);
     _timer = Timer.periodic(const Duration(minutes: 1), (_) => _rollIfNeeded());
     _day = app.clock.today;
+    unawaited(app.store.rows('PRAGMA data_version').then((r) => _version = r.first['data_version'] as int?));
   }
   final AppCommands app;
   late final StreamSubscription<LiveUpdate> _sub;
@@ -75,9 +76,13 @@ class DayKeeper {
 
   Future<void> refresh() async {
     app.clock = LogicalClock(await _zone(), dayStartMin: app.settings.current.integer('dayStartMin'), now: app.clock.now);
+    final v = (await app.store.rows('PRAGMA data_version')).first['data_version'] as int?;
+    if (_version != null && v != _version) await app.changedOutside();
+    _version = v;
     await _roll();
   }
 
+  int? _version;
   Future<void> _rollIfNeeded() async {
     if (app.clock.today != _day) await _roll();
   }

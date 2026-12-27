@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import '../../app/actions.dart';
 import '../../app/format.dart';
 import '../../app/providers.dart';
+import '../../app/services.dart';
 import '../../core/ui.dart';
 import '../../domain/content/templates.dart';
 import '../../domain/entities/entities.dart';
@@ -288,7 +289,9 @@ class _RoutineEditPageState extends ConsumerState<RoutineEditPage> {
             },
       ],
     });
-    if (r != null) router.pop();
+    if (r == null) return;
+    if (remind && mounted) await ensureNotifications(context, ref, why: tr('Apogee can tell you when this routine starts.'));
+    router.pop();
   }
 
   @override

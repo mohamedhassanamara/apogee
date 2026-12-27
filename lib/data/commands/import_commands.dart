@@ -109,7 +109,19 @@ void registerImport(Map<String, CommandSpec> r) {
 }
 
 /// Belongs to one device and never travels in a backup.
-const _deviceOnly = {'faceId', 'healthOn', 'healthToLaptop', 'notesToLaptop', 'screenOn', 'serverNoticeSeen', 'notifyOn'};
+const _deviceOnly = {
+  'faceId',
+  'healthOn',
+  'healthToLaptop',
+  'notesToLaptop',
+  'screenOn',
+  'serverNoticeSeen',
+  'notifyOn',
+  'notesPlanned',
+  'notesSent',
+  'healthSince',
+  'wakeCheckedDay',
+};
 
 Future<void> eraseAll(Tx tx, {bool browsers = false}) async {
   for (final s in entitySpecs.values) {

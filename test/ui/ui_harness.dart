@@ -9,6 +9,7 @@ import 'package:apogee/data/dev/seeder.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/harness.dart';
@@ -41,7 +42,8 @@ Future<void> loadFonts() => _fonts ??= () async {
 
 /// The real app on the real data layer, with a clock the test moves.
 class UiHarness {
-  UiHarness(this.tester, this.h);
+  UiHarness(this.tester, this.h, this.overrides);
+  final List<Override> overrides;
   final WidgetTester tester;
   final Harness h;
   final boundary = GlobalKey();
@@ -55,6 +57,7 @@ class UiHarness {
     String? at,
     double text = 1,
     bool onboarded = true,
+    List<Override> overrides = const [],
   }) async {
     tester.view
       ..physicalSize = size * 2
@@ -75,7 +78,7 @@ class UiHarness {
       } else if (onboarded) {
         await h.app.settings.set('onboarded', true);
       }
-      u = UiHarness(tester, h);
+      u = UiHarness(tester, h, overrides);
     });
     await u._mount();
     if (at != null) await u.go(at);
@@ -86,7 +89,7 @@ class UiHarness {
     await tester.pumpWidget(
       RepaintBoundary(
         key: boundary,
-        child: ProviderScope(overrides: [appProvider.overrideWithValue(h.app)], child: const ApogeeApp()),
+        child: ProviderScope(overrides: [appProvider.overrideWithValue(h.app), ...overrides], child: const ApogeeApp()),
       ),
     );
     await settle();
@@ -125,7 +128,18 @@ class UiHarness {
     await settle(2);
   }
 
+  /// Scrolls the visible page down until [f] is built.
+  Future<void> seek(Finder f) async {
+    for (var i = 0; i < 12 && f.evaluate().isEmpty; i++) {
+      final list = find.byWidgetPredicate((w) => w is Scrollable && w.axisDirection == AxisDirection.down).hitTestable();
+      if (list.evaluate().isEmpty) return;
+      await tester.drag(list.last, const Offset(0, -350));
+      await settle(1);
+    }
+  }
+
   Future<void> tap(Finder f) async {
+    await seek(f);
     if (f.evaluate().isEmpty) {
       fail('Nothing to tap: $f\nOn screen: ${find.byType(Text).evaluate().map((e) => (e.widget as Text).data).nonNulls.join(' | ')}');
     }

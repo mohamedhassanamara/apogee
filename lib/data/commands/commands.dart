@@ -159,5 +159,11 @@ class AppCommands {
     return result;
   }
 
+  /// Another connection (a notification button) changed the database: everything shown must be read again.
+  Future<void> changedOutside() async {
+    await settings.load();
+    _live.add(LiveUpdate('outside', 'system', const Msg(''), const [], const [GameEvent('newDay')]));
+  }
+
   Future<void> dispose() => _live.close();
 }

@@ -3,8 +3,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'app/app.dart';
 import 'app/providers.dart';
+import 'app/services.dart';
 import 'core/ui.dart';
 import 'platform/boot.dart';
+import 'platform/device.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -13,5 +15,8 @@ Future<void> main() async {
   Feedbacks.hapticsOn = app.settings.current.flag('haptics');
   Feedbacks.soundsOn = app.settings.current.flag('sounds');
   DayKeeper(app);
-  runApp(ProviderScope(overrides: [appProvider.overrideWithValue(app)], child: const ApogeeApp()));
+  Feedbacks.player = (s) => Device.sfx(s.name);
+  final container = ProviderContainer(overrides: [appProvider.overrideWithValue(app)]);
+  runApp(UncontrolledProviderScope(container: container, child: const ApogeeApp()));
+  await container.read(servicesProvider).start();
 }

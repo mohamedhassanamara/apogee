@@ -11,6 +11,7 @@ import '../../domain/entities/entities.dart';
 import '../../domain/time/day.dart';
 import '../habits/habits_view.dart';
 import '../routines/routine_pages.dart';
+import '../settings/notifications_page.dart';
 import '../tasks/capture.dart';
 import '../tasks/day_view.dart';
 import '../tasks/plan_tab.dart';
@@ -70,6 +71,7 @@ class TodayTab extends ConsumerWidget {
                 padding: const EdgeInsets.only(top: Space.md),
                 child: Notice(tr('Low-power day: minimum versions count in full for your streak.'), icon: LucideIcons.batteryLow),
               ),
+            const IgnoredReminder(),
             const Priorities(),
             if (plan != null) ...[
               SectionHeader(

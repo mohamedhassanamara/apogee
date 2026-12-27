@@ -172,6 +172,28 @@ final sleepLogsProvider = FutureProvider(
   (ref) =>
       ref.listOf<SleepLog>('sleepLog', where: 'logical_day > ?', args: [Day.add(ref.watch(todayProvider), -30)], order: 'logical_day DESC'),
 );
+final sleepStatsProvider = FutureProvider((ref) {
+  ref
+    ..watchTypes(['sleepLog', 'sleepPlan'])
+    ..watch(todayProvider);
+  return ref.watch(viewsProvider).sleepStats();
+});
+final readingSessionsProvider = FutureProvider((ref) => ref.listOf<ReadingSession>('readingSession', order: 'started_at DESC'));
+final bookNotesProvider = FutureProvider.autoDispose.family<List<BookNote>, String>(
+  (ref, id) => ref.listOf<BookNote>('bookNote', where: 'book_id = ?', args: [id], order: 'created_at DESC'),
+);
+final workoutsProvider = FutureProvider(
+  (ref) =>
+      ref.listOf<Workout>('workout', where: 'logical_day > ?', args: [Day.add(ref.watch(todayProvider), -120)], order: 'started_at DESC'),
+);
+final workSessionsProvider = FutureProvider(
+  (ref) => ref.listOf<WorkSession>(
+    'workSession',
+    where: 'logical_day > ?',
+    args: [Day.add(ref.watch(todayProvider), -70)],
+    order: 'started_at DESC',
+  ),
+);
 final booksProvider = FutureProvider((ref) => ref.listOf<Book>('book', order: 'sort_order, created_at DESC'));
 
 // ---- game ---------------------------------------------------------------------------------------

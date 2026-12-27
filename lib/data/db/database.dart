@@ -66,6 +66,9 @@ class AppDatabase extends _$AppDatabase {
     beforeOpen: (_) async {
       await customStatement('PRAGMA foreign_keys = OFF');
       await customStatement('PRAGMA synchronous = NORMAL');
+      // A notification action may write from a second connection.
+      await customStatement('PRAGMA journal_mode = WAL');
+      await customStatement('PRAGMA busy_timeout = 4000');
     },
   );
 
