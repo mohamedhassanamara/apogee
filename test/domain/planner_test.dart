@@ -40,8 +40,9 @@ void main() {
           expect(p.end + 10 <= b.start || p.start >= b.end + 10 || p.end <= b.start, isTrue);
         }
         for (final q in r.placed) {
-          if (p != q && p.day == q.day)
+          if (p != q && p.day == q.day) {
             expect(p.end + 10 <= q.start || q.end + 10 <= p.start, isTrue, reason: '${p.toJson()} ${q.toJson()}');
+          }
         }
       }
       expect(r.unplaced, isNotEmpty);

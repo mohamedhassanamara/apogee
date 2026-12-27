@@ -9,3 +9,10 @@ Choices made where the brief was open, newest last.
 5. **Localisation is source-string based** (`tr('Save')`) with a generated catalogue, ICU plurals and a test that fails on missing entries. Same approach on the phone and the dashboard, so one format serves both.
 6. **Method channels, no Pigeon.** The native surface is small and each channel has one Dart wrapper with a fake.
 7. **Only the iPhone 17 Pro simulator is used**, as instructed. Small and large iPhone layouts are checked with rendered widget tests at those sizes instead of extra simulators.
+8. **Pairing codes are compared, not typed.** Both screens show the same six digits and the phone decides. Nothing has to be entered, and a code read over a shoulder is worthless without a tap on the phone.
+9. **`localhost` counts as an allowed host.** It can only reach the server from the same device. It is what the simulator and tests use.
+10. **One offline mechanism.** Every edit of the dashboard goes through a queue that is normally flushed at once. Task and plan edits may wait for a sleeping phone; anything else asks to wake it.
+11. **Health switch hides records, not consequences.** With the switch off, imported nights and workouts never leave the phone. A habit that was completed by one is still shown as completed, because the habit is the user's own.
+12. **Area colours never carry meaning alone in charts.** A check with a colour-blindness validator showed eight friendly hues cannot be told apart safely. Charts use two validated colours (`chart1`, `chart2`) and write area names next to bars.
+13. **Work and private time.** Auto-plan keeps tasks of a work area inside work hours and tasks of other areas outside. Tasks without an area may go anywhere.
+14. **A restored or wiped phone needs a tap on the phone**, asked from the laptop through `phone-requests`.

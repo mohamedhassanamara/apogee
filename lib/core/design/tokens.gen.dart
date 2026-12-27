@@ -43,6 +43,8 @@ class AppColors extends ThemeExtension<AppColors> {
     required this.area6,
     required this.area7,
     required this.area8,
+    required this.chart1,
+    required this.chart2,
     required this.skyTop,
     required this.skyBottom,
     required this.planet,
@@ -96,6 +98,8 @@ class AppColors extends ThemeExtension<AppColors> {
   final Color area6;
   final Color area7;
   final Color area8;
+  final Color chart1;
+  final Color chart2;
   final Color skyTop;
   final Color skyBottom;
   final Color planet;
@@ -149,6 +153,8 @@ class AppColors extends ThemeExtension<AppColors> {
     area6: Color(0xFFA99BD8),
     area7: Color(0xFF63BFC9),
     area8: Color(0xFFC7AE8B),
+    chart1: Color(0xFFC96A35),
+    chart2: Color(0xFF5F8FCB),
     skyTop: Color(0xFF0F1422),
     skyBottom: Color(0xFF25304C),
     planet: Color(0xFF35507A),
@@ -203,6 +209,8 @@ class AppColors extends ThemeExtension<AppColors> {
     area6: Color(0xFF7C6BB8),
     area7: Color(0xFF2B8E9A),
     area8: Color(0xFF96774D),
+    chart1: Color(0xFFE96F2E),
+    chart2: Color(0xFF4F83BF),
     skyTop: Color(0xFFCFE0EE),
     skyBottom: Color(0xFFF9E7D6),
     planet: Color(0xFF7FA8D9),
@@ -260,6 +268,8 @@ class AppColors extends ThemeExtension<AppColors> {
     Color? area6,
     Color? area7,
     Color? area8,
+    Color? chart1,
+    Color? chart2,
     Color? skyTop,
     Color? skyBottom,
     Color? planet,
@@ -312,6 +322,8 @@ class AppColors extends ThemeExtension<AppColors> {
     area6: area6 ?? this.area6,
     area7: area7 ?? this.area7,
     area8: area8 ?? this.area8,
+    chart1: chart1 ?? this.chart1,
+    chart2: chart2 ?? this.chart2,
     skyTop: skyTop ?? this.skyTop,
     skyBottom: skyBottom ?? this.skyBottom,
     planet: planet ?? this.planet,
@@ -369,6 +381,8 @@ class AppColors extends ThemeExtension<AppColors> {
       area6: Color.lerp(area6, other.area6, t)!,
       area7: Color.lerp(area7, other.area7, t)!,
       area8: Color.lerp(area8, other.area8, t)!,
+      chart1: Color.lerp(chart1, other.chart1, t)!,
+      chart2: Color.lerp(chart2, other.chart2, t)!,
       skyTop: Color.lerp(skyTop, other.skyTop, t)!,
       skyBottom: Color.lerp(skyBottom, other.skyBottom, t)!,
       planet: Color.lerp(planet, other.planet, t)!,

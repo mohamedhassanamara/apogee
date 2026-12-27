@@ -125,7 +125,7 @@ Future<Map<String, Object?>> exportBackup(AppCommands app, {bool includePrivate 
   'exportedAt': app.clock.now(),
   if (!includePrivate) 'withoutNotes': true,
   'settings': app.settings.current.toJson(),
-  'entities': {
+  'entities': <String, Object?>{
     for (final s in entitySpecs.values)
       if (!s.internal)
         s.name: [

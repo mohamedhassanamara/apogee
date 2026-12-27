@@ -246,6 +246,19 @@ void registerTasks(Map<String, CommandSpec> r) {
   r['task.schedule'] = CommandSpec((tx, a) async {
     final ids = a.raw['ids'] != null ? a.strings('ids') : [a.str('id')];
     final day = a.optDay('day'), min = a.optInt('min', min: 0, max: 1439);
+    // The dashboard sends what it saw, so a plan changed on both sides is noticed.
+    final base = a.raw['base'] is Map ? a.map('base') : null;
+    if (base != null) {
+      final t = await tx.need<Task>(ids.first);
+      final keep = a.flag('keepTime');
+      if ((t.scheduledDay != base['scheduledDay'] || t.scheduledMin != base['scheduledMin']) &&
+          (t.scheduledDay != day || (!keep && t.scheduledMin != min))) {
+        throw Conflict('task', t.id, t.revision, {
+          'scheduledDay': (current: t.scheduledDay, wanted: day),
+          'scheduledMin': (current: t.scheduledMin, wanted: keep ? t.scheduledMin : min),
+        });
+      }
+    }
     for (final id in ids) {
       var t = await scheduleTask(tx, await tx.need<Task>(id), day, min: min, clearTime: !a.flag('keepTime'));
       if (a.raw['estimateMin'] != null) t = await tx.put(t.copyWith(estimateMin: a.integer('estimateMin', min: 5, max: 1440)));
@@ -259,7 +272,7 @@ void registerTasks(Map<String, CommandSpec> r) {
     final data = {for (final k in editable['task']!) k: t.toJson()[k]}..remove('blockedBy');
     if (a.raw['day'] != null) data['scheduledDay'] = a.day('day');
     if (a.raw['min'] != null) data['scheduledMin'] = a.integer('min', min: 0, max: 1439);
-    final n = await createTask(tx, data..removeWhere((_, v) => v == null));
+    final n = await createTask(tx, data..removeWhere((_, v) => v == null), id: a.optStr('newId'));
     for (final s in await tx.store.list<Subtask>(where: 'task_id = ?', args: [t.id])) {
       await tx.put(Subtask(id: tx.newId(), taskId: n.id, title: s.title, sortOrder: s.sortOrder));
     }

@@ -52,6 +52,9 @@ class PlanDay {
   final Span? workHours;
 }
 
+/// Tasks of a work area belong inside work hours, tasks of other areas outside. Tasks without an area go anywhere.
+enum PlanWhere { anywhere, work, personal }
+
 class PlanTask {
   const PlanTask({
     required this.id,
@@ -64,7 +67,9 @@ class PlanTask {
     this.notBefore,
     this.blockedBy = const [],
     this.order = 0,
+    this.where = PlanWhere.anywhere,
   });
+  final PlanWhere where;
   final String id, title;
   final int minutes, priority;
   final Energy? energy;
@@ -179,6 +184,7 @@ class AutoPlanner {
         for (final slot in free[d.day]!) {
           final from = _up(d.day == afterDay ? math.max(slot.start, afterMin) : slot.start);
           for (var s = from; s + t.minutes <= slot.end; s += 15) {
+            if (!_allowed(t, d, s)) continue;
             hasRoomSomewhere = true;
             final e = energyAt(d, s + t.minutes ~/ 2);
             var cost = i * 100.0 + (s - d.window.start) * 0.02;
@@ -220,6 +226,13 @@ class AutoPlanner {
     }
     final list = placed.values.toList()..sort((a, b) => a.day == b.day ? a.start.compareTo(b.start) : a.day.compareTo(b.day));
     return PlanResult(list, unplaced);
+  }
+
+  static bool _allowed(PlanTask t, PlanDay d, int s) {
+    final w = d.workHours;
+    if (w == null || t.where == PlanWhere.anywhere) return true;
+    final e = s + t.minutes;
+    return t.where == PlanWhere.work ? s >= w.start && e <= w.end : e <= w.start || s >= w.end;
   }
 
   int _up(int m) => (m / grid).ceil() * grid;

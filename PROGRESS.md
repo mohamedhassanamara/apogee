@@ -5,7 +5,7 @@ Order of work from the brief, section 15. First unchecked item = where to resume
 ## Core
 - [x] 1. Project, CLAUDE.md, PROGRESS.md, tokens, motion system, Design Gallery
 - [x] 2. Domain engines and database, with tests
-- [ ] 3. Server skeleton, pairing, WebSocket, minimal live dashboard
+- [x] 3. Server skeleton, pairing, WebSocket, minimal live dashboard
 - [ ] 4. Today, tasks, quick capture, goals
 - [ ] 5. Habits, routines and player, focus
 - [ ] 6. Sleep, alarms, notification planner

@@ -17,6 +17,7 @@ import 'game_commands.dart';
 import 'habit_commands.dart';
 import 'import_commands.dart';
 import 'screen_commands.dart';
+import 'server_commands.dart';
 import 'session_commands.dart';
 import 'task_commands.dart';
 import 'tx.dart';
@@ -73,6 +74,7 @@ class AppCommands {
       registerScreen,
       registerGame,
       registerImport,
+      registerServer,
     ]) {
       register(_specs);
     }
