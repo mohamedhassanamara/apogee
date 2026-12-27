@@ -59,11 +59,10 @@ class Settings {
     'blockFocus': true,
     'habitTipDay': null,
     'lastExportAt': null,
-    'accent': 'signal',
   };
 
   /// Settings the laptop may read and change. Everything else belongs to the phone.
-  static const laptop = {'peak', 'workStart', 'workEnd', 'workDays', 'bufferMin', 'dayStartMin', 'accent'};
+  static const laptop = {'peak', 'workStart', 'workEnd', 'workDays', 'bufferMin', 'dayStartMin'};
 
   Object? operator [](String k) => _v.containsKey(k) ? _v[k] : defaults[k];
   Map<String, Object?> toJson() => {for (final k in defaults.keys) k: this[k]};

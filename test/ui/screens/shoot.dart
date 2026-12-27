@@ -1,4 +1,10 @@
+import 'dart:io';
+import 'dart:ui' as ui;
+
 import 'package:apogee/core/ui.dart';
+import 'package:apogee/features/game/celebration_plan.dart';
+import 'package:apogee/features/game/stage.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../ui_harness.dart';
@@ -15,6 +21,9 @@ void shootAll(String device, Size size, Brightness b) {
     'sport': '/sport',
     'work': '/work',
     'notifications': '/notifications',
+    'shop': '/shop',
+    'achievements': '/achievements',
+    'arrange': '/arrange',
     'goal-edit': '/goal-edit',
     'habit-new': '/habit-new',
     'habit-edit': '/habit-edit',
@@ -69,3 +78,59 @@ void shootAll(String device, Size size, Brightness b) {
     await u.end();
   });
 }
+
+/// Film strips of every big sequence.
+void shootStages(Brightness b) => testWidgets('stages ${b.name}', (tester) async {
+  await tester.runAsync(loadFonts);
+  tester.view
+    ..physicalSize = const Size(402 * 8, 874 * 7) / 2
+    ..devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
+  final key = GlobalKey();
+  await tester.pumpWidget(
+    MaterialApp(
+      theme: buildTheme(b),
+      home: RepaintBoundary(
+        key: key,
+        child: Builder(
+          builder: (context) => Column(
+            children: [
+              for (final (show, args) in <(Show, Map<String, Object?>)>[
+                (Show.day, {'days': 12}),
+                (Show.level, {'level': 7}),
+                (Show.rank, {'rank': 3}),
+                (Show.module, {'module': 'workDeck', 'level': 3}),
+                (Show.boss, {'title': 'The Drift'}),
+                (Show.goal, {}),
+                (Show.dock, {}),
+              ])
+                Expanded(
+                  child: Row(
+                    children: [
+                      for (final t in const [0.12, 0.26, 0.38, 0.48, 0.56, 0.66, 0.8, 1.0])
+                        Expanded(
+                          child: ColoredBox(
+                            color: context.c.skyTop,
+                            child: ClipRect(
+                              child: CustomPaint(painter: StagePainter(show, t, args, context.c, context.t), size: Size.infinite),
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ),
+    ),
+  );
+  await tester.pump(const Duration(seconds: 1));
+  await tester.runAsync(() async {
+    final image = await (key.currentContext!.findRenderObject()! as RenderRepaintBoundary).toImage();
+    final data = await image.toByteData(format: ui.ImageByteFormat.png);
+    final f = File('${Platform.environment['SHOTS'] ?? 'docs/screenshots'}/stages-${b.name}.png');
+    await f.create(recursive: true);
+    await f.writeAsBytes(data!.buffer.asUint8List());
+  });
+});

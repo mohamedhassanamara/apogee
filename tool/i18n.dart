@@ -21,6 +21,13 @@ Set<String> _scan(Directory d, Set<String> ext, void Function(String, Set<String
   return out;
 }
 
+/// Juno's lines sit in plain lists.
+void _juno(Set<String> out) => out.addAll(
+  _any
+      .allMatches(File('lib/domain/content/juno.dart').readAsStringSync().split('junoLines = ').last.split('\n};').first)
+      .map((m) => _un(m[1]!)),
+);
+
 void main(List<String> args) {
   final phone = _scan(Directory('lib'), {'.dart'}, (s, out) {
     out.addAll(_dart.allMatches(s).map((m) => _un(m[1]!)));
@@ -36,6 +43,8 @@ void main(List<String> args) {
   // Texts produced by the phone also appear on the laptop.
   web.addAll(_scan(Directory('lib/domain'), {'.dart'}, (s, out) => out.addAll(_dart.allMatches(s).map((m) => _un(m[1]!)))));
   web.addAll(_scan(Directory('lib/data'), {'.dart'}, (s, out) => out.addAll(_dart.allMatches(s).map((m) => _un(m[1]!)))));
+  _juno(phone);
+  _juno(web);
   var stale = false;
   void write(String path, Set<String> keys) {
     final list = keys.where((k) => k.trim().isNotEmpty).toList()..sort();

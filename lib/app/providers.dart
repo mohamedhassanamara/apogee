@@ -205,6 +205,18 @@ final stationProvider = FutureProvider((ref) {
   return ref.watch(viewsProvider).station();
 });
 
+/// Everything in the shop, own rewards first.
+final shopProvider = FutureProvider((ref) => ref.listOf<ShopItem>('shopItem', order: 'custom DESC, price'));
+
+/// Key of the theme in use, null for the one the app comes with.
+final accentProvider = FutureProvider(
+  (ref) async => (await ref.listOf<ShopItem>('shopItem', where: "kind = 'theme' AND equipped = 1")).firstOrNull?.key.split('.').last,
+);
+final achievementsProvider = FutureProvider((ref) {
+  ref.watchTypes(['achievement', 'ledgerEntry']);
+  return ref.watch(viewsProvider).achievementList();
+});
+
 // ---- screen time --------------------------------------------------------------------------------
 
 class GroupUse {

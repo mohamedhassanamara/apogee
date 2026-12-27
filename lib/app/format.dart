@@ -81,3 +81,6 @@ const iconMap = <String, IconData>{
   'sprout': LucideIcons.sprout,
 };
 IconData iconOf(String key) => iconMap[key] ?? LucideIcons.circle;
+
+/// 12,480 in the way of the language.
+String grouped(num v) => NumberFormat.decimalPattern(I18n.locale).format(v);

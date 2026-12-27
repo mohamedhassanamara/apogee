@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/ui.dart';
+import '../features/game/celebrations.dart';
 import 'providers.dart';
 import 'router.dart';
 
@@ -9,7 +10,7 @@ class ApogeeApp extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = ref.watch(settingsProvider.select((s) => s.text('theme')));
-    final accent = ref.watch(settingsProvider.select((s) => s.text('accent')));
+    final accent = ref.watch(accentProvider).value;
     ref.listen(settingsProvider, (_, s) {
       Feedbacks.hapticsOn = s.flag('haptics');
       Feedbacks.soundsOn = s.flag('sounds');
@@ -25,6 +26,7 @@ class ApogeeApp extends ConsumerWidget {
       localizationsDelegates: GlobalMaterialLocalizations.delegates,
       supportedLocales: const [Locale('en'), Locale('fr'), Locale('ar')],
       locale: const Locale('en'),
+      builder: (_, child) => CelebrationLayer(child: child!),
       routerConfig: ref.watch(routerProvider),
     );
   }

@@ -5,6 +5,9 @@ import 'package:go_router/go_router.dart';
 
 import '../features/dev/dev_page.dart';
 import '../features/focus/focus_tab.dart';
+import '../features/game/achievements_page.dart';
+import '../features/game/arrange_page.dart';
+import '../features/game/shop_page.dart';
 import '../features/game/station_tab.dart';
 import '../features/goals/goal_page.dart';
 import '../features/goals/project_page.dart';
@@ -74,6 +77,9 @@ final routerProvider = Provider<GoRouter>((ref) {
       page('/sport', (_, _) => const SportPage()),
       page('/work', (_, _) => const WorkPage()),
       page('/notifications', (_, _) => const NotificationsPage()),
+      page('/shop', (_, _) => const ShopPage()),
+      page('/achievements', (_, _) => const AchievementsPage()),
+      page('/arrange', (_, _) => const ArrangePage()),
       page('/launch', (_, _) => const LaunchPage()),
       page('/landing', (_, _) => const LandingPage()),
       if (kDebugMode) page('/dev', (_, _) => const DevPage()),

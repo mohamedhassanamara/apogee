@@ -9,6 +9,7 @@ import '../../data/commands/task_commands.dart' show maxPriorities;
 import '../../data/read/now.dart';
 import '../../domain/entities/entities.dart';
 import '../../domain/time/day.dart';
+import '../game/juno.dart';
 import '../habits/habits_view.dart';
 import '../routines/routine_pages.dart';
 import '../settings/notifications_page.dart';
@@ -66,6 +67,7 @@ class TodayTab extends ConsumerWidget {
             ),
             const SizedBox(height: Space.lg),
             const NowCard(),
+            const JunoCard(),
             if (low)
               Padding(
                 padding: const EdgeInsets.only(top: Space.md),

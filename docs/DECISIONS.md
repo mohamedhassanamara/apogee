@@ -22,3 +22,6 @@ Choices made where the brief was open, newest last.
 18. **"Ignored" is measured by what happened.** iOS does not report swiped-away notifications, so a reminder counts as ignored when its habit, routine or check-in was not done that day.
 19. **Background audio** is declared only for the focus sounds the user switches on. It is not used to keep the server alive.
 20. **Portrait only** on the phone.
+21. **All drawings are code.** `tool/gen_art.py` holds every shape once and writes it for the phone (`art.gen.dart`) and the dashboard (`art.gen.json`).
+22. **One celebration per moment.** Events within 280 ms are combined. The biggest one gets the full-screen sequence (1.8 s, a tap skips it), the rest follow in a small banner that does not block anything. Nothing plays over a running routine, the wake check, launch or landing.
+23. **The theme in use is the equipped shop item**, not a separate setting, so undo and backup keep them together.

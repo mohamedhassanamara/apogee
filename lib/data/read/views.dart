@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import '../../domain/content/world.dart';
 import '../../domain/entities/entities.dart';
+import '../../domain/game/achievements.dart';
 import '../../domain/game/economy.dart';
 import '../../domain/game/quests.dart';
 import '../../domain/game/streak.dart';
@@ -68,6 +69,27 @@ class DayPlan {
     'night': night.toJson(),
     'slots': [for (final s in slots) s.toJson()],
     'capacity': capacity.toJson(),
+  };
+}
+
+class AchievementView {
+  const AchievementView(this.def, this.unlockedDay, this.value);
+  final AchievementDef def;
+  final String? unlockedDay;
+  final double value;
+  double get progress => unlockedDay != null ? 1 : (value / def.threshold).clamp(0, 1).toDouble();
+
+  /// Hidden ones keep their secret until they are reached, on the laptop as well.
+  bool get secret => def.hidden && unlockedDay == null;
+  Map<String, Object?> toJson() => {
+    'key': def.key,
+    'title': secret ? null : def.title.text,
+    'detail': secret ? null : def.detail.text,
+    'metric': secret ? null : def.metric.name,
+    'threshold': secret ? null : def.threshold,
+    'value': secret ? null : value,
+    'progress': secret ? 0 : progress,
+    'unlockedDay': unlockedDay,
   };
 }
 
@@ -360,6 +382,13 @@ class Views {
       quests: await store.list<Quest>(where: "end_day >= ? AND status <> 'expired'", args: [today], order: 'kind, id'),
       today: today,
     );
+  }
+
+  Future<List<AchievementView>> achievementList() async {
+    final have = {for (final a in await store.list<Achievement>()) a.key: a.unlockedDay};
+    final wanted = {for (final a in achievements) a.metric}.toList();
+    final v = await app.metrics.values([for (final m in wanted) (m, '0000-01-01', '9999-12-31', null)]);
+    return [for (final a in achievements) AchievementView(a, have[a.key], v[wanted.indexOf(a.metric)].toDouble())];
   }
 
   // ---- habits ---------------------------------------------------------------------------------

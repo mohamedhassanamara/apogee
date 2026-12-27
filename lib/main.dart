@@ -17,6 +17,8 @@ Future<void> main() async {
   DayKeeper(app);
   Feedbacks.player = (s) => Device.sfx(s.name);
   final container = ProviderContainer(overrides: [appProvider.overrideWithValue(app)]);
+  // The bought theme is there from the first frame.
+  await container.read(accentProvider.future);
   runApp(UncontrolledProviderScope(container: container, child: const ApogeeApp()));
   await container.read(servicesProvider).start();
 }
