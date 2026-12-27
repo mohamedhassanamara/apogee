@@ -50,3 +50,5 @@ Choices made where the brief was open, newest last.
 46. **With the Face ID lock on, widgets and the Lock Screen timer show numbers, never titles.**
 47. **The Live Activity opens the timer, it has no buttons of its own.** iOS counts by itself and shows "Time is up" when the end has passed, so nothing has to run in the background.
 48. **The app icon comes from `design/icon.svg`** through `tool/gen_icon.mjs`, for the phone and the dashboard.
+49. **The website is plain files without a build step.** It uses the app's own drawings and tokens, so both always look the same. Scrolling is the climb: every module docks when its feature is told, and the altitude counts the same 100 to 2,800 km as the app.
+50. **The website promises only what exists.** It says that Apogee is not in the App Store and that Mission Control is not encrypted. The link to the source appears only when the repository is public.

@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0F1422"/><stop offset="1" stop-color="#2A3757"/></linearGradient>
+    <clipPath id="world"><circle cx="430" cy="1290" r="620"/></clipPath>
+  </defs>
+  <rect width="1024" height="1024" fill="url(#sky)"/>
+  <g fill="#DCE4F5"><circle cx="176" cy="188" r="11"/><circle cx="372" cy="118" r="8"/><circle cx="860" cy="640" r="9"/><circle cx="118" cy="420" r="8"/><circle cx="902" cy="140" r="9"/></g>
+  <circle cx="430" cy="1290" r="690" fill="#35507A" opacity=".35"/>
+  <circle cx="430" cy="1290" r="620" fill="#35507A"/>
+  <g clip-path="url(#world)">
+    <rect x="-120" y="760" width="544" height="88" rx="44" fill="#477A78"/><rect x="-120" y="830" width="350" height="96" rx="48" fill="#477A78"/>
+    <rect x="560" y="850" width="330" height="80" rx="40" fill="#477A78"/>
+  </g>
+  <path d="M92 690C250 420 560 210 930 236" fill="none" stroke="#FF8A4C" stroke-width="26" stroke-linecap="round" opacity=".95"/>
+  <g transform="translate(560 366) rotate(-27)">
+    <rect x="-300" y="-20" width="600" height="40" rx="12" fill="#5B6480"/>
+    <g fill="#4A74AD" stroke="#0F1422" stroke-width="10"><rect x="-330" y="-86" width="172" height="172" rx="20"/><rect x="158" y="-86" width="172" height="172" rx="20"/></g>
+    <g stroke="#0F1422" stroke-width="8"><path d="M-244-82V82M244-82V82M-326 0H-162M162 0H326"/></g>
+    <rect x="-134" y="-104" width="268" height="208" rx="92" fill="#E9E4D9"/>
+    <path d="M-134 14v-2h268v0a92 92 0 0 1-92 92H-42a92 92 0 0 1-92-90z" fill="#B9B6B3"/>
+    <circle r="58" fill="#5B6480"/><circle r="42" fill="#FFD58A"/>
+  </g>
+</svg>

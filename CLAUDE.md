@@ -27,6 +27,7 @@ If your context was reset: read this file, then `PROGRESS.md`, then `docs/DECISI
 | `schema/schema.json` | `dart run tool/gen_schema.dart` | `lib/domain/entities/entities.gen.dart`, `lib/data/db/tables.gen.dart`, `web_dashboard/src/api/types.gen.ts` |
 | Drift | `dart run build_runner build` | `*.g.dart` |
 | strings | `dart run tool/i18n.dart` | `assets/i18n/en.json`, `web_dashboard/src/i18n/en.json` |
+| website art | `node tool/gen_website.mjs` | drawings inside `website/index.html`, `website/tokens.css`, fonts, icon |
 | dashboard | `tool/build_dashboard.sh` | `assets/dashboard/` (committed) |
 
 ## Commands
