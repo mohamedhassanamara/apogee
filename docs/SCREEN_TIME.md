@@ -10,7 +10,8 @@
 | Needs | Family Controls capability | nothing special |
 
 Both come from the same target. The build configurations ending in `-Full` compile with the flag `FULL`, use `Runner/Full.entitlements`
-and embed four extensions. In every other configuration the extensions are neither signed nor embedded.
+and embed four more extensions. In every other configuration these four are neither signed nor embedded.
+The widgets (`ApogeeWidgets`) belong to both versions.
 In the simulator the Full version uses a stand-in (`FakeScreenTime`), because iOS does not measure there.
 
 ## What you need for the Full version on your iPhone
@@ -18,7 +19,7 @@ In the simulator the Full version uses a stand-in (`FakeScreenTime`), because iO
 1. A paid Apple Developer membership. Free accounts cannot be relied on for the Family Controls capability.
 2. Your own identifier in `ios/Flutter/Identity.xcconfig` (one line). App, extensions and App Group follow from it.
 3. In Xcode, open `ios/Runner.xcworkspace`, pick the scheme **Full**, and choose your team under *Signing & Capabilities* for `Runner`,
-   `ScreenMonitor`, `ShieldLook`, `ShieldButtons` and `ScreenReport`. Xcode registers the identifiers, the App Group and
+   `ApogeeWidgets`, `ScreenMonitor`, `ShieldLook`, `ShieldButtons` and `ScreenReport`. Xcode registers the identifiers, the App Group and
    Family Controls (Development).
 
 ### Before TestFlight or the App Store

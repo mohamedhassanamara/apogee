@@ -1,3 +1,6 @@
+import 'dart:ui' show CheckedState, SemanticsAction, Tristate;
+
+import 'package:flutter/semantics.dart' show SemanticsNode;
 import 'package:flutter_test/flutter_test.dart';
 
 import 'every_page.dart';
@@ -19,6 +22,16 @@ void main() {
           bad.add('$p $name: ${m[1] ?? m[3]} ${m[2] ?? ''}');
         }
       }
+      // iOS announces a check box or switch as disabled unless it says that it is enabled.
+      bool look(SemanticsNode n) {
+        final d = n.getSemanticsData(), f = d.flagsCollection;
+        final state = f.isChecked != CheckedState.none || f.isToggled != Tristate.none;
+        if (state && d.hasAction(SemanticsAction.tap) && f.isEnabled != Tristate.isTrue) bad.add('$p says disabled: ${d.label}');
+        n.visitChildren(look);
+        return true;
+      }
+
+      look(t.binding.renderViews.first.owner!.semanticsOwner!.rootSemanticsNode!);
       if (!tabPaths.contains(p)) await u.back();
     }
     handle.dispose();

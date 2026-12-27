@@ -8,6 +8,8 @@ const add = (phone: Phone, data: Record<string, unknown>) => phone.run('task.cre
 
 /** Where a time sits on screen in today's column. */
 async function at(page: Page, min: number) {
+  // A workspace slides in by 8 px. Measured during that, a drop lands a quarter of an hour off.
+  await page.evaluate(() => Promise.all(document.getAnimations().filter((a) => a.effect?.getComputedTiming().iterations !== Infinity).map((a) => a.finished.catch(() => undefined))));
   await page.locator('.gridwrap').evaluate((e) => { e.scrollTop = 500; });
   const b = (await page.getByTestId(`day-${today()}`).boundingBox())!;
   return { x: b.x + b.width / 2, y: b.y + min * 0.85 + 2 };

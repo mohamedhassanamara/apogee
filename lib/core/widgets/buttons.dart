@@ -285,6 +285,7 @@ class _CheckCircleState extends State<CheckCircle> with SingleTickerProviderStat
   @override
   Widget build(BuildContext context) => Semantics(
     checked: widget.done,
+    enabled: widget.onTap != null, // iOS reads a check box without this as disabled.
     label: widget.label,
     button: true,
     excludeSemantics: true,

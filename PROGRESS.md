@@ -20,4 +20,4 @@ Order of work from the brief, section 15. First unchecked item = where to resume
 - [x] 13. Widgets, Live Activity, dashboard items 8 to 13
 
 ## Finish
-- [ ] 14. Final pass, documentation, final report
+- [x] 14. Final pass, documentation, final report
