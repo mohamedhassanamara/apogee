@@ -84,14 +84,14 @@ void registerHabits(Map<String, CommandSpec> r) {
       id: a.optStr('id'),
       extra: {'startDay'},
     );
-    _check(h);
+    checkHabit(h);
     tx.say('Habit added');
     return h.toJson();
   });
 
   r['habit.update'] = CommandSpec((tx, a) async {
     final h = await patchEntity(tx, 'habit', a.str('id'), a.map('patch'), revision: a.optInt('revision')) as Habit;
-    _check(h);
+    checkHabit(h);
     await refreshStrength(tx, h);
     tx.say('Habit updated');
     return null;
@@ -146,7 +146,7 @@ void registerHabits(Map<String, CommandSpec> r) {
   });
 }
 
-void _check(Habit h) {
+void checkHabit(Habit h) {
   if (h.target <= 0 || h.minTarget <= 0 || h.minTarget > h.target) {
     throw const InvalidInput('The minimum must be above zero and not above the target', 'minTarget');
   }

@@ -247,13 +247,13 @@ class _FocusRunningState extends ConsumerState<FocusRunning> {
   void initState() {
     super.initState();
     timer.isActive;
-    unawaited(Device.keepAwake(on: true));
+    unawaited(Device.keepAwake(on: true, by: 'focus'));
   }
 
   @override
   void dispose() {
     timer.cancel();
-    unawaited(Device.keepAwake(on: false));
+    unawaited(Device.keepAwake(on: false, by: 'focus'));
     super.dispose();
   }
 

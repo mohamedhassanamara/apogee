@@ -25,7 +25,7 @@ class _PlayerPageState extends ConsumerState<PlayerPage> {
   @override
   void initState() {
     super.initState();
-    unawaited(Device.keepAwake(on: true));
+    unawaited(Device.keepAwake(on: true, by: 'player'));
     timer = Timer.periodic(const Duration(milliseconds: 250), (_) {
       if (mounted && last?.status == RunStatus.running) setState(() {});
     });
@@ -34,7 +34,7 @@ class _PlayerPageState extends ConsumerState<PlayerPage> {
   @override
   void dispose() {
     timer.cancel();
-    unawaited(Device.keepAwake(on: false));
+    unawaited(Device.keepAwake(on: false, by: 'player'));
     unawaited(Device.stopSpeaking());
     super.dispose();
   }

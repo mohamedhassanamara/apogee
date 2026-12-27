@@ -269,7 +269,11 @@ class MissionServer {
 
   Future<void> revoke(String sessionId) async {
     final s = _sessions.values.where((s) => s.id == sessionId).firstOrNull;
-    if (s == null) return;
+    // While Mission Control is off only the database knows the browser.
+    if (s == null) {
+      await app.run('browser.revoke', {'id': sessionId});
+      return;
+    }
     _sessions.remove(s.hash);
     for (final c in s.sockets.toList()) {
       c.sink.add(jsonEncode({'t': 'bye', 'reason': 'revoked'}));
@@ -287,18 +291,28 @@ class MissionServer {
     var ok = accept;
     if (accept) {
       try {
-        await app.run(r.kind == 'wipe' ? 'data.wipe' : 'data.import', r.kind == 'wipe' ? const {} : {'backup': r.backup});
-        await app.run('day.roll');
+        if (r.kind == 'wipe') {
+          await wipeAll(app);
+        } else {
+          await app.run('data.import', {'backup': r.backup});
+          await app.run('day.roll');
+        }
       } catch (_) {
         ok = false;
       }
     }
     sendAll({'t': 'phoneRequest', 'id': id, 'state': !accept ? 'denied' : (ok ? 'done' : 'failed')});
     if (accept && ok && r.kind == 'wipe') {
-      for (final s in _sessions.values.toList()) {
-        await revoke(s.id);
-      }
+      await forget();
     }
+  }
+
+  /// After "Delete everything": no browser is known any more, and nothing is served.
+  Future<void> forget() async {
+    for (final s in _sessions.values.toList()) {
+      await revoke(s.id);
+    }
+    await stop();
   }
 
   // ---- used by the API ------------------------------------------------------------------------

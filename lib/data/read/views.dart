@@ -8,6 +8,7 @@ import '../../domain/game/quests.dart';
 import '../../domain/game/streak.dart';
 import '../../domain/goals/pace.dart';
 import '../../domain/habits/habits.dart';
+import '../../domain/insights/facts.dart';
 import '../../domain/msg.dart';
 import '../../domain/routines/player.dart';
 import '../../domain/sleep/sleep.dart';
@@ -530,6 +531,73 @@ class Views {
     ], safeTarget((await sleepPlan()).targetMin, prefs.age));
   }
 
+  /// Facts about finished days only.
+  Future<({List<Fact> facts, int days})> facts({bool health = true}) async {
+    final to = Day.add(clock.today, -1), s = await series(Day.add(to, -179), to, health: health);
+    final target = safeTarget((await sleepPlan()).targetMin, prefs.age);
+    return (facts: factsFrom(s, sleepHours: math.min(target, minimumSleepMin(prefs.age)) / 60), days: s['tasks']!.length);
+  }
+
+  /// Everything the weekly review looks back on. [week] is a Monday.
+  Future<WeekView> week(String week, {bool health = true}) async {
+    final to = Day.add(week, 6), before = Day.add(week, -7);
+    final s = await series(before, to, health: health);
+    Map<String, double> sums(String a, String b) => {
+      for (final k in const ['tasks', 'priorities', 'focus', 'habits', 'reading', 'movement', 'work'])
+        k: s[k]!.entries.where((e) => e.key.compareTo(a) >= 0 && e.key.compareTo(b) <= 0).fold(0, (x, e) => x + e.value),
+    };
+    final from = clock.at(week, clock.dayStartMin), until = clock.at(Day.add(week, 7), clock.dayStartMin);
+    final wins = [
+      for (final r in await store.rows(
+        "SELECT title, 0 o, completed_at c FROM goals WHERE status = 'done' AND deleted_at IS NULL AND completed_at >= ?1 AND completed_at < ?2 "
+        'UNION ALL SELECT title, 1, done_at FROM milestones WHERE deleted_at IS NULL AND done_at >= ?1 AND done_at < ?2 '
+        "UNION ALL SELECT title, 2, completed_at FROM tasks WHERE status = 'done' AND deleted_at IS NULL AND focus_day IS NOT NULL AND completed_at >= ?1 AND completed_at < ?2 "
+        'ORDER BY 2, 3 DESC LIMIT 8',
+        [from, until],
+      ))
+        r['title']! as String,
+    ];
+    return WeekView(
+      week: week,
+      sums: sums(week, to),
+      before: (prefs.text('firstDay') ?? clock.today).compareTo(before) <= 0 ? sums(before, Day.add(week, -1)) : null,
+      sleepHours: _mean([
+        for (final e in s['sleep']!.entries)
+          if (e.key.compareTo(week) >= 0) e.value,
+      ]),
+      areas: await timeByArea(week, to, health: health),
+      reclaimedMin: await reclaimedMinutes(week, to),
+      wins: wins,
+      review: (await store.list<Review>(where: 'week_start = ?', args: [week])).firstOrNull,
+    );
+  }
+
+  static double? _mean(List<double> l) => l.isEmpty ? null : l.reduce((a, b) => a + b) / l.length;
+
   /// Best current streak of one habit etc. are pure functions of its logs, see [HabitEngine].
   Future<double> reclaimedMinutes(String from, String to) => app.metrics.value(Metric.reclaimedMin, from: from, to: to);
+}
+
+class WeekView {
+  const WeekView({
+    required this.week,
+    required this.sums,
+    required this.before,
+    required this.sleepHours,
+    required this.areas,
+    required this.reclaimedMin,
+    required this.wins,
+    required this.review,
+  });
+  final String week;
+  final Map<String, double> sums, areas;
+
+  /// The week before, null when the app was not used for all of it.
+  final Map<String, double>? before;
+  final double? sleepHours;
+  final double reclaimedMin;
+
+  /// Titles of reached goals, milestones and priorities.
+  final List<String> wins;
+  final Review? review;
 }

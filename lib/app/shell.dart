@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../core/ui.dart';
+import '../features/mission/mission_page.dart';
 import '../features/tasks/capture.dart';
 
 /// Five tabs and the plus that is always there.
@@ -39,34 +40,40 @@ class AppShell extends ConsumerWidget {
           child: Icon(LucideIcons.plus, color: c.onPrimary, size: 26),
         ),
       ),
-      bottomNavigationBar: DecoratedBox(
-        decoration: BoxDecoration(
-          color: c.surface,
-          border: Border(top: BorderSide(color: c.line)),
-        ),
-        child: SafeArea(
-          top: false,
-          child: SizedBox(
-            height: 58,
-            child: Row(
-              children: [
-                for (final (i, t) in tabs.indexed)
-                  Expanded(
-                    child: Pressable(
-                      semanticLabel: t.$2,
-                      excludeChildSemantics: true,
-                      selected: shell.currentIndex == i,
-                      onTap: () {
-                        if (shell.currentIndex != i) Feedbacks.select();
-                        shell.goBranch(i, initialLocation: i == shell.currentIndex);
-                      },
-                      child: _Tab(icon: t.$1, label: t.$2, on: shell.currentIndex == i),
-                    ),
-                  ),
-              ],
+      bottomNavigationBar: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          MissionStrip(onTap: () => context.push('/mission')),
+          DecoratedBox(
+            decoration: BoxDecoration(
+              color: c.surface,
+              border: Border(top: BorderSide(color: c.line)),
+            ),
+            child: SafeArea(
+              top: false,
+              child: SizedBox(
+                height: 58,
+                child: Row(
+                  children: [
+                    for (final (i, t) in tabs.indexed)
+                      Expanded(
+                        child: Pressable(
+                          semanticLabel: t.$2,
+                          excludeChildSemantics: true,
+                          selected: shell.currentIndex == i,
+                          onTap: () {
+                            if (shell.currentIndex != i) Feedbacks.select();
+                            shell.goBranch(i, initialLocation: i == shell.currentIndex);
+                          },
+                          child: _Tab(icon: t.$1, label: t.$2, on: shell.currentIndex == i),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
             ),
           ),
-        ),
+        ],
       ),
     );
   }

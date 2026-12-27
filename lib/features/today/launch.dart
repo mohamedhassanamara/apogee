@@ -26,7 +26,13 @@ class RitualPage extends StatelessWidget {
     required this.child,
     required this.actions,
     required this.onBack,
+    this.trailing,
+    this.close = true,
   });
+  final Widget? trailing;
+
+  /// False when there is nothing behind the first step.
+  final bool close;
   final int step, steps;
   final String title;
   final String? subtitle;
@@ -50,15 +56,17 @@ class RitualPage extends StatelessWidget {
             padding: const EdgeInsets.fromLTRB(Space.sm, Space.xs, Space.lg, 0),
             child: Row(
               children: [
-                AppIconButton(
-                  step == 0 ? LucideIcons.x : LucideIcons.arrowLeft,
-                  label: step == 0 ? tr('Close') : tr('Back'),
-                  onTap: onBack,
-                ),
+                if (step > 0 || close)
+                  AppIconButton(
+                    step == 0 ? LucideIcons.x : LucideIcons.arrowLeft,
+                    label: step == 0 ? tr('Close') : tr('Back'),
+                    onTap: onBack,
+                  ),
                 const SizedBox(width: Space.sm),
                 Expanded(
                   child: ProgressLine(value: (step + 1) / steps, label: tr('Step {a} of {b}', {'a': step + 1, 'b': steps})),
                 ),
+                if (trailing != null) ...[const SizedBox(width: Space.sm), trailing!],
               ],
             ),
           ),

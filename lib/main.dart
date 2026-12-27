@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -13,6 +14,9 @@ import 'platform/screen_time.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   I18n.load('en', await rootBundle.loadString('assets/i18n/en.json'));
+  LicenseRegistry.addLicense(() async* {
+    yield LicenseEntryWithLineBreaks(const ['Figtree', 'Bricolage Grotesque'], await rootBundle.loadString('assets/licenses/fonts.txt'));
+  });
   final app = await openApp();
   Feedbacks.hapticsOn = app.settings.current.flag('haptics');
   Feedbacks.soundsOn = app.settings.current.flag('sounds');

@@ -47,7 +47,7 @@ class Settings {
     'serverPort': 8090,
     'serverIdleMin': 30,
     'serverNoticeSeen': false,
-    'missionTourSeen': false,
+    'introSeen': <String>[],
     'juno': <String, Object?>{},
     'estimateFactors': <String, Object?>{},
     'sleepHintShown': false,
@@ -78,7 +78,6 @@ class Settings {
 
   AgeBand get age => AgeBand.values.byName(text('ageBand')!);
   PeakTime get peak => PeakTime.values.byName(text('peak')!);
-  bool get lowPowerCapable => true;
 
   static bool valid(String k, Object? v) {
     if (!defaults.containsKey(k)) return false;

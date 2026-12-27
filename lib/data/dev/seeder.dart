@@ -23,6 +23,7 @@ Future<void> seedDemo(AppCommands app, {int days = 60, int extraTasks = 0}) asyn
   await app.settings.set('lastRolledDay', first);
   await app.settings.set('onboarded', true);
   await app.settings.set('showEverything', true);
+  await app.settings.set('introSeen', ['mission']);
 
   final work = await make('area', {'name': 'Work', 'icon': 'briefcase', 'color': 1, 'module': 'workDeck'});
   final health = await make('area', {'name': 'Health', 'icon': 'heart', 'color': 3, 'module': 'gymBay'});

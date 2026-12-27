@@ -14,7 +14,13 @@ abstract final class Device {
     }
   }
 
-  static Future<void> keepAwake({required bool on}) => call('keepAwake', on);
+  /// Several screens can need this at once. The display may sleep again when the last one is done.
+  static Future<void> keepAwake({required bool on, required String by}) {
+    on ? _awake.add(by) : _awake.remove(by);
+    return call('keepAwake', _awake.isNotEmpty);
+  }
+
+  static final _awake = <String>{};
   static Future<void> speak(String text) => call('speak', text);
   static Future<void> stopSpeaking() => call('stopSpeaking');
 

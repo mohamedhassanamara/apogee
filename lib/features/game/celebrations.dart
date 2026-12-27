@@ -19,7 +19,7 @@ class Celebrations extends Notifier<Celebration?> {
   final _events = <GameEvent>[];
   final _queue = <Celebration>[];
   Timer? _collect;
-  static const _quiet = {'/player', '/wake', '/launch', '/landing'};
+  static const _quiet = {'/player', '/wake', '/launch', '/landing', '/welcome', '/review', '/mission-tour'};
 
   @override
   Celebration? build() {

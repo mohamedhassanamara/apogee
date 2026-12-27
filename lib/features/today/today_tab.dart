@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../app/actions.dart';
 import '../../app/format.dart';
+import '../../app/introduction.dart';
 import '../../app/providers.dart';
 import '../../core/ui.dart';
 import '../../data/commands/task_commands.dart' show maxPriorities;
@@ -68,6 +69,8 @@ class TodayTab extends ConsumerWidget {
             const SizedBox(height: Space.lg),
             const NowCard(),
             const JunoCard(),
+            const HeavyWeekCard(),
+            const IntroductionCard(),
             if (low)
               Padding(
                 padding: const EdgeInsets.only(top: Space.md),

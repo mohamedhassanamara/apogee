@@ -33,3 +33,10 @@ Choices made where the brief was open, newest last.
 29. **Auto-plan on the laptop leaves the inbox alone**, exactly like on the phone. Unsorted ideas are not commitments. The planner says so when nothing can be placed.
 30. **Routines are edited as a draft with Save**, everything else on the laptop applies at once. A half-moved routine would otherwise change tomorrow morning's plan on the phone.
 31. **The chart library loads only with the Insights Lab**, so the first page stays small on a phone-served connection.
+32. **The welcome writes everything in one command** at the end (`setup.finish`), then shows the real plan of tomorrow, not a mock-up. Going back undoes that command, so changed answers never leave doubles.
+33. **Skipping the welcome still asks for the age**, because sleep limits depend on it. Everything else gets a default.
+34. **Gradual introduction** hides rows on the Me tab until their day, never a feature somebody asked for in the welcome. Direct links always work, and one switch shows everything.
+35. **Mission Control dims itself** after 40 seconds without touch and moves its text every 30 seconds, so an OLED screen can stay on for hours. A pairing request wakes it.
+36. **"Delete everything" also ends Mission Control**, forgets every browser and compacts the database file, so deleted rows do not remain in free pages.
+37. **Face ID always falls back to the passcode**, and a phone whose passcode was removed opens the app, so nobody is ever locked out. A short look at the control centre covers the content but does not lock.
+38. **Facts compare finished days only**, and morning energy only with sleep, because the rest of the day comes after it.

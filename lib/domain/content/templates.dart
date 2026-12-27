@@ -21,7 +21,51 @@ class RoutineTemplate {
   final int triggerMin;
   final List<int> days;
   final List<StepTemplate> steps;
+
+  /// [say] translates the texts before they become the user's own data.
+  Map<String, Object?> toData(String Function(Msg) say) => {
+    'title': say(title),
+    'kind': kind.name,
+    'trigger': trigger.name,
+    'triggerMin': triggerMin,
+    'days': days,
+    'steps': [
+      for (final s in steps) {...s.toJson(), 'title': say(s.title)},
+    ],
+  };
 }
+
+/// Life areas everyone starts with. They can be renamed or deleted.
+const starterAreas = <(Msg, String, int, ModuleKey?)>[
+  (Msg('Work'), 'briefcase', 1, ModuleKey.workDeck),
+  (Msg('Health'), 'heart', 3, ModuleKey.gymBay),
+  (Msg('Learning'), 'book', 2, ModuleKey.library),
+  (Msg('Home'), 'house', 5, null),
+];
+
+/// What people want to change. Decides which habits and goals the welcome suggests.
+class Intent {
+  const Intent(this.key, this.title, this.icon, this.habits, this.goals);
+  final String key, icon;
+  final Msg title;
+
+  /// Kit and position inside it.
+  final List<(String, int)> habits;
+  final List<Msg> goals;
+}
+
+const intents = <Intent>[
+  Intent('sleep', Msg('Sleep better'), 'moon', [('mind', 2), ('reading', 0)], [Msg('Feel rested most mornings')]),
+  Intent('phone', Msg('Less time on my phone'), 'phoneOff', [('mind', 2), ('reading', 1)], [Msg('Have my evenings back')]),
+  Intent('work', Msg('Focused work'), 'briefcase', [('work', 0), ('work', 1)], [Msg('Finish one project that matters')]),
+  Intent('sport', Msg('Move more'), 'dumbbell', [('sport', 0), ('sport', 1)], [Msg('Run 5 km without stopping'), Msg('Feel strong again')]),
+  Intent('study', Msg('Study steadily'), 'graduation', [('study', 0), ('study', 1)], [Msg('Pass my next exam calmly')]),
+  Intent('reading', Msg('Read more'), 'book', [('reading', 0)], [Msg('Read 12 books this year')]),
+  Intent('home', Msg('A tidy home'), 'house', [('tidy', 0), ('tidy', 1)], [Msg('Get every room in order')]),
+  Intent('calm', Msg('More calm'), 'leaf', [('mind', 0), ('mind', 1)], [Msg('Have one slow hour every day')]),
+];
+
+HabitTemplate habitTemplate((String, int) at) => habitKits.firstWhere((k) => k.key == at.$1).habits[at.$2];
 
 const _workdays = [1, 2, 3, 4, 5];
 

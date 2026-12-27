@@ -349,6 +349,9 @@ void main() {
       await call('POST', '/api/v1/phone-requests', cookie: c, body: {'kind': 'wipe'});
       await m.answerPhoneRequest(m.state.phoneRequest!.id, accept: true);
       expect(await h.app.store.list<Task>(), isEmpty);
+      expect(m.state.status, MissionStatus.off, reason: 'nothing is served after a wipe');
+      await m.start();
+      base = 'http://127.0.0.1:${m.state.port}';
       expect((await call('GET', '/api/v1/state', cookie: c)).status, 401);
     });
     test('all reading routes answer', () async {

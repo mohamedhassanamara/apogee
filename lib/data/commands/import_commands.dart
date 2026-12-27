@@ -108,6 +108,15 @@ void registerImport(Map<String, CommandSpec> r) {
   }, laptop: false);
 }
 
+/// Really everything: rows, settings and the free pages of the database file they were written on.
+/// What lives outside the database (alarms, reminders, shields, App Group) follows the 'wiped' event.
+Future<void> wipeAll(AppCommands app) async {
+  await app.run('data.wipe');
+  await app.run('day.roll');
+  await app.store.db.customStatement('VACUUM');
+  await app.store.db.customStatement('PRAGMA wal_checkpoint(TRUNCATE)');
+}
+
 /// Belongs to one device and never travels in a backup.
 const _deviceOnly = {
   'faceId',

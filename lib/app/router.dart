@@ -22,12 +22,21 @@ import '../features/tasks/plan_tab.dart';
 import '../features/tasks/task_page.dart';
 import '../features/today/launch.dart';
 import '../features/today/today_tab.dart';
+import '../features/insights/insights_page.dart';
+import '../features/mission/mission_page.dart';
+import '../features/mission/tour_page.dart';
+import '../features/onboarding/welcome_page.dart';
+import '../features/review/review_page.dart';
+import '../features/settings/archive_page.dart';
+import '../features/settings/data_page.dart';
+import '../features/settings/settings_page.dart';
 import '../features/reading/reading_pages.dart';
 import '../features/sleep/sleep_page.dart';
 import '../features/sleep/wake_page.dart';
 import '../features/training/sport_page.dart';
 import '../features/work/work_page.dart';
 import '../features/settings/notifications_page.dart';
+import 'providers.dart';
 import 'shell.dart';
 
 final rootKey = GlobalKey<NavigatorState>(debugLabel: 'root');
@@ -39,7 +48,15 @@ final routerProvider = Provider<GoRouter>((ref) {
   StatefulShellBranch tab(String path, Widget Function(GoRouterState) b) => StatefulShellBranch(
     routes: [GoRoute(path: path, builder: (_, s) => b(s))],
   );
+  final app = ref.watch(appProvider);
+  // The welcome comes first, also after everything was deleted, from here or from the laptop.
+  final entry = ValueNotifier(app.settings.current.flag('onboarded'));
+  ref
+    ..listen(settingsProvider, (_, s) => entry.value = s.flag('onboarded'))
+    ..onDispose(entry.dispose);
   final router = GoRouter(
+    refreshListenable: entry,
+    redirect: (_, s) => app.settings.current.flag('onboarded') || s.uri.path == '/welcome' ? null : '/welcome',
     navigatorKey: rootKey,
     initialLocation: '/today',
     routes: [
@@ -84,6 +101,14 @@ final routerProvider = Provider<GoRouter>((ref) {
       page('/arrange', (_, _) => const ArrangePage()),
       page('/screentime', (_, _) => const ScreenTimePage()),
       page('/pass', (_, s) => PassPage(s.uri.queryParameters['group'] ?? '')),
+      page('/mission', (_, _) => const MissionPage()),
+      page('/mission-tour', (_, _) => const MissionTourPage()),
+      page('/welcome', (_, _) => const WelcomePage()),
+      page('/review', (_, s) => ReviewPage(week: s.uri.queryParameters['week'])),
+      page('/insights', (_, _) => const InsightsPage()),
+      page('/settings', (_, _) => const SettingsPage()),
+      page('/data', (_, _) => const DataPage()),
+      page('/archive', (_, _) => const ArchivePage()),
       page('/launch', (_, _) => const LaunchPage()),
       page('/landing', (_, _) => const LandingPage()),
       if (kDebugMode) page('/dev', (_, _) => const DevPage()),

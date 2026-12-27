@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/ui.dart';
 import '../features/game/celebrations.dart';
+import 'lock.dart';
 import 'providers.dart';
 import 'router.dart';
 
@@ -26,7 +27,7 @@ class ApogeeApp extends ConsumerWidget {
       localizationsDelegates: GlobalMaterialLocalizations.delegates,
       supportedLocales: const [Locale('en'), Locale('fr'), Locale('ar')],
       locale: const Locale('en'),
-      builder: (_, child) => CelebrationLayer(child: child!),
+      builder: (_, child) => LockLayer(child: CelebrationLayer(child: child!)),
       routerConfig: ref.watch(routerProvider),
     );
   }
