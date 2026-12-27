@@ -22,8 +22,8 @@ If your context was reset: read this file, then `PROGRESS.md`, then `docs/DECISI
 ## Generated files (do not edit by hand)
 | Source | Command | Output |
 |---|---|---|
-| `design/tokens.json` | `dart run tool/gen_tokens.dart` | `lib/core/design/tokens.g.dart`, `web_dashboard/src/theme/tokens.css` |
-| `schema/schema.json` | `dart run tool/gen_schema.dart` | `lib/domain/entities/entities.g.dart`, `lib/data/db/tables.g.dart`, `web_dashboard/src/api/types.g.ts` |
+| `design/tokens.json` | `dart run tool/gen_tokens.dart` | `lib/core/design/tokens.gen.dart`, `web_dashboard/src/theme/tokens.css` |
+| `schema/schema.json` | `dart run tool/gen_schema.dart` | `lib/domain/entities/entities.gen.dart`, `lib/data/db/tables.gen.dart`, `web_dashboard/src/api/types.gen.ts` |
 | Drift | `dart run build_runner build` | `*.g.dart` |
 | strings | `dart run tool/i18n.dart` | `assets/i18n/en.json`, `web_dashboard/src/i18n/en.json` |
 | dashboard | `tool/build_dashboard.sh` | `assets/dashboard/` (committed) |

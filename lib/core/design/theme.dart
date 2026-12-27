@@ -1,9 +1,9 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'tokens.g.dart';
+import 'tokens.gen.dart';
 
-export 'tokens.g.dart';
+export 'tokens.gen.dart';
 
 extension ThemeX on BuildContext {
   AppColors get c => Theme.of(this).extension<AppColors>()!;

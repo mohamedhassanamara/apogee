@@ -1,0 +1,129 @@
+{
+  "enums": {
+    "TaskStatus": ["inbox", "todo", "someday", "done", "dropped"],
+    "Energy": ["low", "medium", "high"],
+    "GoalStatus": ["active", "paused", "done", "dropped"],
+    "GoalMode": ["manual", "milestones", "tasks"],
+    "ProjectStatus": ["active", "paused", "done"],
+    "BlockKind": ["task", "event", "work", "focus", "personal"],
+    "HabitType": ["yesNo", "count", "duration", "avoid"],
+    "HabitSchedule": ["daily", "days", "perWeek"],
+    "HabitSource": ["manual", "workout", "reading", "focus", "work", "sleep"],
+    "LogLevel": ["normal", "minimum", "partial", "skipped"],
+    "RoutineKind": ["morning", "evening", "workStart", "workShutdown", "custom"],
+    "RoutineTrigger": ["clock", "afterWake", "beforeBed", "manual"],
+    "RunVersion": ["full", "short"],
+    "RunStatus": ["running", "paused", "done", "abandoned"],
+    "WakeCheck": ["none", "puzzle", "routine"],
+    "DataSource": ["manual", "health", "ladder", "simulated"],
+    "FocusOutcome": ["done", "partly", "notDone"],
+    "BookStatus": ["want", "reading", "finished", "dropped"],
+    "BookMode": ["pages", "percent"],
+    "BookNoteKind": ["note", "quote"],
+    "WorkKind": ["deep", "shallow"],
+    "CheckInKind": ["morning", "evening"],
+    "QuestKind": ["daily", "weekly", "boss", "comeback"],
+    "QuestStatus": ["active", "done", "expired"],
+    "LedgerKind": ["xp", "coin", "streak", "shield", "altitude"],
+    "ShopKind": ["theme", "decoration", "outfit", "soundscape", "boost", "reward"],
+    "ModuleKey": ["sleepPod", "gymBay", "library", "workDeck", "focusDome", "commsTower", "greenhouse"]
+  },
+  "entities": {
+    "area": {"table": "areas", "fields": {
+      "name": "string!120", "icon": "string=circle", "color": "int=1", "module": "ModuleKey?", "sortOrder": "double=0"}},
+    "goal": {"table": "goals", "fields": {
+      "areaId": "ref?area", "title": "string!200", "why": "string=", "unit": "string=", "mode": "GoalMode=manual",
+      "startValue": "double=0", "targetValue": "double=1", "currentValue": "double=0", "startDay": "day", "deadline": "day?",
+      "status": "GoalStatus=active", "completedAt": "ts?", "sortOrder": "double=0"}},
+    "milestone": {"table": "milestones", "fields": {
+      "goalId": "ref!goal", "title": "string!200", "dueDay": "day?", "doneAt": "ts?", "dependsOn": "strings", "sortOrder": "double=0"}},
+    "project": {"table": "projects", "fields": {
+      "areaId": "ref?area", "goalId": "ref?goal", "title": "string!200", "notes": "string=", "color": "int=2",
+      "status": "ProjectStatus=active", "sortOrder": "double=0"}},
+    "task": {"table": "tasks", "index": ["status", "scheduledDay", "completedDay", "projectId"], "fields": {
+      "title": "string!500", "notes": "string=", "areaId": "ref?area", "projectId": "ref?project", "goalId": "ref?goal",
+      "status": "TaskStatus=inbox", "priority": "int=0", "estimateMin": "int?", "actualMin": "int=0", "energy": "Energy?",
+      "dueDay": "day?", "scheduledDay": "day?", "scheduledMin": "int?", "locked": "bool=false",
+      "recurrence": "json?", "seriesId": "string?", "tags": "strings", "blockedBy": "strings",
+      "focusDay": "day?", "postponeCount": "int=0", "stuckHandledAt": "int=0",
+      "completedAt": "ts?", "completedDay": "day?", "sortOrder": "double=0"}},
+    "subtask": {"table": "subtasks", "index": ["taskId"], "fields": {
+      "taskId": "ref!task", "title": "string!500", "done": "bool=false", "sortOrder": "double=0"}},
+    "timeBlock": {"table": "time_blocks", "index": ["day"], "fields": {
+      "day": "day", "startMin": "int", "endMin": "int", "title": "string=", "kind": "BlockKind=event", "taskId": "ref?task",
+      "locked": "bool=true", "externalId": "string?", "color": "int?"}},
+    "habit": {"table": "habits", "fields": {
+      "areaId": "ref?area", "goalId": "ref?goal", "title": "string!200", "icon": "string=sprout", "color": "int=3", "type": "HabitType=yesNo",
+      "schedule": "HabitSchedule=daily", "days": "ints", "perWeek": "int=3", "cue": "string=", "unit": "string=",
+      "target": "double=1", "minTarget": "double=1", "minLabel": "string=", "source": "HabitSource=manual",
+      "strength": "double=0", "reminderMin": "int?", "startDay": "day", "archivedAt": "ts?", "sortOrder": "double=0"}},
+    "habitLog": {"table": "habit_logs", "index": ["habitId", "logicalDay"], "unique": ["habitId", "logicalDay"], "fields": {
+      "habitId": "ref!habit", "logicalDay": "day", "value": "double=0", "level": "LogLevel=partial", "source": "HabitSource=manual"}},
+    "routine": {"table": "routines", "fields": {
+      "title": "string!200", "kind": "RoutineKind=custom", "trigger": "RoutineTrigger=manual", "triggerMin": "int=0",
+      "days": "ints", "enabled": "bool=true", "remind": "bool=false", "sortOrder": "double=0"}},
+    "routineStep": {"table": "routine_steps", "index": ["routineId"], "fields": {
+      "routineId": "ref!routine", "title": "string!200", "durationSec": "int=300", "shortSec": "int?", "hasTimer": "bool=true",
+      "optional": "bool=false", "habitId": "ref?habit", "sortOrder": "double=0"}},
+    "routineRun": {"table": "routine_runs", "index": ["logicalDay"], "fields": {
+      "routineId": "ref!routine", "logicalDay": "day", "version": "RunVersion=full", "status": "RunStatus=running",
+      "startedAt": "ts", "endedAt": "ts?", "stepIndex": "int=0", "stepStartedAt": "ts", "stepExtraSec": "int=0",
+      "pausedAt": "ts?", "pausedMs": "int=0", "doneSteps": "strings", "skippedSteps": "strings"}},
+    "sleepPlan": {"table": "sleep_plans", "fields": {
+      "wakeMin": "int=420", "freeWakeMin": "int=450", "freeDays": "ints", "targetMin": "int=480", "windDownMin": "int=45",
+      "alarmOn": "bool=false", "wakeCheck": "WakeCheck=none",
+      "shiftFromMin": "int?", "shiftToMin": "int?", "shiftStartDay": "day?", "shiftHeldDays": "int=0"}},
+    "sleepLog": {"table": "sleep_logs", "index": ["logicalDay"], "fields": {
+      "logicalDay": "day", "bedAt": "ts", "wakeAt": "ts", "asleepMin": "int", "source": "DataSource=manual", "externalId": "string?", "quality": "int?"}},
+    "focusSession": {"table": "focus_sessions", "index": ["logicalDay"], "fields": {
+      "logicalDay": "day", "taskId": "ref?task", "bookId": "ref?book", "projectId": "ref?project",
+      "countUp": "bool=false", "plannedMin": "int=25", "breakMin": "int=5", "intention": "string=", "deep": "bool=true",
+      "status": "RunStatus=running", "startedAt": "ts", "endedAt": "ts?", "pausedAt": "ts?", "pausedMs": "int=0",
+      "focusedMin": "int=0", "outcome": "FocusOutcome?", "distractions": "int=0"}},
+    "screenGroup": {"table": "screen_groups", "fields": {
+      "name": "string!60", "color": "int=5", "limitMin": "int?", "goalMin": "int=30", "baselineMin": "double?",
+      "baselineStart": "day", "shieldOn": "bool=false", "hasSelection": "bool=false", "sortOrder": "double=0"}},
+    "screenSample": {"table": "screen_samples", "index": ["logicalDay", "groupId"], "fields": {
+      "groupId": "ref!screenGroup", "logicalDay": "day", "minutes": "int", "at": "ts", "source": "DataSource=ladder", "accepted": "bool=true"}},
+    "screenPass": {"table": "screen_passes", "fields": {
+      "groupId": "ref!screenGroup", "logicalDay": "day", "minutes": "int", "reason": "string=", "grantedAt": "ts"}},
+    "book": {"table": "books", "fields": {
+      "title": "string!300", "author": "string=", "status": "BookStatus=want", "mode": "BookMode=pages", "totalPages": "int=0",
+      "position": "double=0", "color": "int=2", "startedDay": "day?", "finishedDay": "day?", "sortOrder": "double=0"}},
+    "bookNote": {"table": "book_notes", "index": ["bookId"], "fields": {
+      "bookId": "ref!book", "kind": "BookNoteKind=note", "body": "string!5000", "position": "double?"}},
+    "readingSession": {"table": "reading_sessions", "index": ["logicalDay"], "fields": {
+      "bookId": "ref!book", "logicalDay": "day", "startedAt": "ts", "endedAt": "ts?", "minutes": "int=0", "fromPosition": "double=0", "toPosition": "double=0"}},
+    "workout": {"table": "workouts", "index": ["logicalDay"], "fields": {
+      "logicalDay": "day", "kind": "string=workout", "startedAt": "ts", "endedAt": "ts", "minutes": "int", "effort": "int?",
+      "notes": "string=", "source": "DataSource=manual", "externalId": "string?"}},
+    "workSession": {"table": "work_sessions", "index": ["logicalDay"], "fields": {
+      "logicalDay": "day", "projectId": "ref?project", "kind": "WorkKind=deep", "startedAt": "ts", "endedAt": "ts?", "notes": "string="}},
+    "checkIn": {"table": "check_ins", "unique": ["logicalDay", "kind"], "fields": {
+      "logicalDay": "day", "kind": "CheckInKind", "energy": "int?", "note": "private=", "nextTaskId": "ref?task"}},
+    "review": {"table": "reviews", "unique": ["weekStart"], "fields": {
+      "weekStart": "day", "wins": "private=", "misses": "private=", "change": "private=", "nextFocus": "string=", "completedAt": "ts?"}},
+    "quest": {"table": "quests", "index": ["periodDay"], "fields": {
+      "kind": "QuestKind", "template": "string", "periodDay": "day", "endDay": "day", "title": "string", "args": "json?", "target": "double=1",
+      "progress": "double=0", "status": "QuestStatus=active", "xp": "int=0", "coins": "int=0", "refId": "string?"}},
+    "stationModule": {"table": "station_modules", "unique": ["key"], "fields": {
+      "key": "ModuleKey", "points": "double=0", "lastActiveDay": "day?", "slot": "int=0", "decorations": "strings"}},
+    "shopItem": {"table": "shop_items", "unique": ["key"], "fields": {
+      "key": "string", "kind": "ShopKind", "title": "string!120", "price": "int", "owned": "bool=false", "equipped": "bool=false",
+      "custom": "bool=false", "timesBought": "int=0", "lastBoughtDay": "day?"}},
+    "achievement": {"table": "achievements", "unique": ["key"], "fields": {"key": "string", "unlockedDay": "day"}},
+    "daySummary": {"table": "day_summaries", "unique": ["logicalDay"], "fields": {
+      "logicalDay": "day", "closed": "bool=false", "qualified": "bool=false", "shieldUsed": "bool=false", "lowPower": "bool=false",
+      "commitments": "int=0", "kept": "int=0", "streakAfter": "int=0"}},
+    "savedView": {"table": "saved_views", "fields": {"name": "string!80", "config": "json?", "sortOrder": "double=0"}},
+    "rule": {"table": "rules", "fields": {
+      "name": "string!120", "enabled": "bool=true", "trigger": "string", "triggerArgs": "json?", "action": "string", "actionArgs": "json?", "lastRunAt": "ts?"}},
+    "ruleRun": {"table": "rule_runs", "fields": {"ruleId": "ref!rule", "at": "ts", "ok": "bool=true", "message": "string="}},
+    "ledgerEntry": {"table": "ledger", "readonly": true, "unique": ["sourceKey"], "index": ["kind", "logicalDay", "baseKey"], "fields": {
+      "sourceKey": "string", "baseKey": "string", "kind": "LedgerKind", "amount": "int", "logicalDay": "day", "at": "ts", "reason": "string=", "refId": "string?", "reverses": "string?"}},
+    "pairedBrowser": {"table": "paired_browsers", "internal": true, "fields": {
+      "name": "string", "tokenHash": "string", "trusted": "bool=false", "lastSeenAt": "ts", "revokedAt": "ts?"}},
+    "appliedOperation": {"table": "applied_operations", "internal": true, "fields": {
+      "command": "string", "label": "string=", "origin": "string=phone", "at": "ts", "undoable": "bool=true", "undoneAt": "ts?", "changes": "string=[]", "result": "string=null"}}
+  }
+}

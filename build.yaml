@@ -1,0 +1,13 @@
+targets:
+  $default:
+    sources: [lib/data/db/**, lib/domain/entities/**, lib/$lib$, pubspec.yaml, $package$]
+    builders:
+      drift_dev:
+        generate_for: [lib/data/db/**]
+        options:
+          databases:
+            default: lib/data/db/database.dart
+          schema_dir: schema/drift/
+          test_dir: test/data/generated/
+      source_gen:combining_builder:
+        generate_for: [lib/data/db/**]
