@@ -207,15 +207,14 @@ class GroupCard extends ConsumerWidget {
               AppIconButton(LucideIcons.slidersHorizontal, label: tr('Edit {name}', {'name': x.name}), onTap: () => editGroup(context, x)),
             ],
           ),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.baseline,
-            textBaseline: TextBaseline.alphabetic,
+          Wrap(
+            crossAxisAlignment: WrapCrossAlignment.end,
+            spacing: Space.sm,
             children: [
               if (used == null)
                 Text(tr('Nothing yet today'), style: t.bodyStrong.copyWith(color: c.textMuted))
               else
                 AnimatedNumber(used, format: (v) => '≈ ${durationText(v.round())}', style: t.number(28)),
-              const SizedBox(width: Space.sm),
               if (limit != null) Text(tr('of {time}', {'time': durationText(limit)}), style: t.secondary),
             ],
           ),

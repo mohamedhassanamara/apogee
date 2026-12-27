@@ -8,6 +8,7 @@ import '../../core/ui.dart';
 import '../../domain/entities/entities.dart';
 import '../../domain/reading/reading.dart';
 import '../../domain/time/day.dart';
+import '../goals/goals_view.dart' show ColorPicker;
 
 double bookEnd(Book b) => b.mode == BookMode.percent ? 100 : b.totalPages.toDouble();
 double bookShare(Book b) => bookEnd(b) <= 0 ? 0 : (b.position / bookEnd(b)).clamp(0, 1);
@@ -431,30 +432,7 @@ Future<void> editBook(BuildContext context, WidgetRef ref, [Book? old]) {
             ),
           ),
           const SizedBox(height: Space.lg),
-          Wrap(
-            spacing: Space.sm,
-            children: [
-              for (var i = 1; i <= 8; i++)
-                Pressable(
-                  semanticLabel: tr('Colour {n}', {'n': i}),
-                  selected: color == i,
-                  onTap: () => set(() => color = i),
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 6),
-                    child: AnimatedContainer(
-                      duration: Motion.of(context, Motion.quick),
-                      width: 32,
-                      height: 32,
-                      decoration: BoxDecoration(
-                        color: areaColor(context, i),
-                        shape: BoxShape.circle,
-                        border: Border.all(color: color == i ? context.c.text : areaColor(context, i), width: 3),
-                      ),
-                    ),
-                  ),
-                ),
-            ],
-          ),
+          ColorPicker(value: color, onChanged: (v) => set(() => color = v)),
           if (old == null) ...[
             const SizedBox(height: Space.lg),
             RowGroup(

@@ -166,8 +166,7 @@ class ColorPicker extends StatelessWidget {
   final int value;
   final ValueChanged<int> onChanged;
   @override
-  Widget build(BuildContext context) => Row(
-    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+  Widget build(BuildContext context) => Wrap(
     children: [
       for (var i = 1; i <= 8; i++)
         Pressable(
@@ -175,7 +174,7 @@ class ColorPicker extends StatelessWidget {
           selected: i == value,
           onTap: () => onChanged(i),
           child: SizedBox(
-            width: 40,
+            width: 44,
             height: 44,
             child: Center(
               child: AnimatedContainer(

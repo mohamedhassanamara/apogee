@@ -14,7 +14,7 @@ Order of work from the brief, section 15. First unchecked item = where to resume
 - [x] 9. Screen Time: interface, fake, manual, Swift extensions, both schemes
 - [x] 10. Mission Control workspaces 1 to 7, offline queue
 - [x] 11. Onboarding, reviews, insights, settings, export, privacy
-- [ ] 12. Core quality pass: tests, screenshots, performance, accessibility, security
+- [x] 12. Core quality pass: tests, screenshots, performance, accessibility, security
 
 ## Plus
 - [ ] 13. Widgets, Live Activity, dashboard items 8 to 13

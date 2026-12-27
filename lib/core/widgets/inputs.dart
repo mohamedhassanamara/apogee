@@ -52,7 +52,9 @@ class AppField extends StatelessWidget {
             padding: const EdgeInsetsDirectional.only(start: 4, bottom: 6),
             child: ExcludeSemantics(child: Text(label!, style: context.t.caption)),
           ),
+        // A node of its own, otherwise it takes in the text around it.
         Semantics(
+          container: true,
           label: label,
           child: TextField(
             controller: controller,

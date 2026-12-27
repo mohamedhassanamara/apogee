@@ -24,7 +24,11 @@ class MissionPage extends ConsumerWidget {
       duration: Motion.of(context, Motion.emphasized),
       child: live
           // Always dark: it stays on for hours.
-          ? Theme(key: const ValueKey('live'), data: buildTheme(Brightness.dark), child: const _Live())
+          ? AnnotatedRegion(
+              key: const ValueKey('live'),
+              value: SystemUiOverlayStyle.light,
+              child: Theme(data: buildTheme(Brightness.dark), child: const _Live()),
+            )
           : const _Hangar(key: ValueKey('off')),
     );
   }
@@ -287,7 +291,12 @@ class _LiveState extends ConsumerState<_Live> {
                     spacing: Space.sm,
                     children: [
                       for (final (i, x) in m.addresses.indexed)
-                        AppChip(networkName(x.kind), selected: i == _address, onTap: () => setState(() => _address = i)),
+                        AppChip(
+                          // Two networks of one kind are told apart by their address.
+                          m.addresses.where((y) => y.kind == x.kind).length > 1 ? x.ip : networkName(x.kind),
+                          selected: i == _address,
+                          onTap: () => setState(() => _address = i),
+                        ),
                     ],
                   ),
                 ],

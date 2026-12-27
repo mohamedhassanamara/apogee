@@ -371,8 +371,7 @@ class AlarmSection extends ConsumerWidget {
   }
 }
 
-Future<void> editNight(BuildContext context, WidgetRef ref, String day) =>
-    showAppSheet<void>(context, title: dayName(day, ref.read(todayProvider)), builder: (_) => _NightEditor(day));
+Future<void> editNight(BuildContext context, WidgetRef ref, String day) => showAppSheet<void>(context, builder: (_) => _NightEditor(day));
 
 class _NightEditor extends ConsumerStatefulWidget {
   const _NightEditor(this.day);
@@ -382,13 +381,18 @@ class _NightEditor extends ConsumerStatefulWidget {
 }
 
 class _NightEditorState extends ConsumerState<_NightEditor> {
+  late String day = widget.day;
   late int bed, wake;
   int? quality;
   @override
   void initState() {
     super.initState();
-    final l = ref.read(sleepLogsProvider).value?.where((l) => l.logicalDay == widget.day).firstOrNull, c = ref.app.clock;
-    final n = SleepEngine.nightFor(ref.read(sleepPlanProvider).value!, widget.day, ref.read(settingsProvider).age);
+    _load();
+  }
+
+  void _load() {
+    final l = ref.read(sleepLogsProvider).value?.where((l) => l.logicalDay == day).firstOrNull, c = ref.app.clock;
+    final n = SleepEngine.nightFor(ref.read(sleepPlanProvider).value!, day, ref.read(settingsProvider).age);
     bed = l == null ? n.bedMin : c.minuteOf(l.bedAt);
     wake = l == null ? n.wakeMin : c.minuteOf(l.wakeAt);
     quality = l?.quality;
@@ -396,7 +400,18 @@ class _NightEditorState extends ConsumerState<_NightEditor> {
 
   @override
   Widget build(BuildContext context) {
-    final asleep = (wake - bed) % 1440;
+    final asleep = (wake - bed) % 1440, today = ref.watch(todayProvider), ago = Day.diff(day, today);
+    Widget step(IconData i, String label, int by, bool on) => AppIconButton(
+      i,
+      label: label,
+      color: on ? null : context.c.textFaint,
+      onTap: on
+          ? () => setState(() {
+              day = Day.add(day, by);
+              _load();
+            })
+          : null,
+    );
     Widget row(IconData i, String t, int v, ValueChanged<int> set) => ListRow(
       icon: i,
       title: t,
@@ -409,6 +424,16 @@ class _NightEditorState extends ConsumerState<_NightEditor> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        Row(
+          children: [
+            step(LucideIcons.chevronLeft, tr('Night before'), -1, ago < 13),
+            Expanded(
+              child: Text(dayName(day, today), style: context.t.headline, textAlign: TextAlign.center),
+            ),
+            step(LucideIcons.chevronRight, tr('Night after'), 1, ago > 0),
+          ],
+        ),
+        const SizedBox(height: Space.md),
         RowGroup(
           children: [
             row(LucideIcons.moon, tr('Fell asleep'), bed, (v) => bed = v),
@@ -434,8 +459,8 @@ class _NightEditorState extends ConsumerState<_NightEditor> {
           onTap: () async {
             final c = ref.app.clock, nav = Navigator.of(context);
             final ok = await ref.act('sleep.log', {
-              'bedAt': instantAt(c, widget.day, wake - asleep),
-              'wakeAt': c.at(widget.day, wake),
+              'bedAt': instantAt(c, day, wake - asleep),
+              'wakeAt': c.at(day, wake),
               'quality': ?quality,
             });
             if (ok != null) nav.pop();

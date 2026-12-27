@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/ui.dart';
@@ -5,6 +6,9 @@ import '../features/game/celebrations.dart';
 import 'lock.dart';
 import 'providers.dart';
 import 'router.dart';
+
+/// English for now. Tests use Arabic to check the mirrored layout.
+final localeProvider = Provider((_) => 'en');
 
 class ApogeeApp extends ConsumerWidget {
   const ApogeeApp({super.key});
@@ -26,8 +30,12 @@ class ApogeeApp extends ConsumerWidget {
       themeAnimationDuration: Motion.emphasized,
       localizationsDelegates: GlobalMaterialLocalizations.delegates,
       supportedLocales: const [Locale('en'), Locale('fr'), Locale('ar')],
-      locale: const Locale('en'),
-      builder: (_, child) => LockLayer(child: CelebrationLayer(child: child!)),
+      locale: Locale(ref.watch(localeProvider)),
+      builder: (context, child) => AnnotatedRegion(
+        // Follows the theme of the app, which may differ from the one of the system.
+        value: Theme.of(context).brightness == Brightness.dark ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark,
+        child: LockLayer(child: CelebrationLayer(child: child!)),
+      ),
       routerConfig: ref.watch(routerProvider),
     );
   }

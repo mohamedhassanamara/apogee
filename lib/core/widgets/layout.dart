@@ -176,14 +176,14 @@ class SectionHeader extends StatelessWidget {
       child: Row(
         children: [
           Expanded(
-            child: Semantics(header: true, child: Text(title, style: context.t.section)),
+            child: Semantics(container: true, header: true, child: Text(title, style: context.t.section)),
           ),
           ?trailing,
           if (action != null)
             Pressable(
               onTap: onAction,
               child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: 11, horizontal: 8),
+                padding: const EdgeInsets.symmetric(vertical: 13, horizontal: 8),
                 child: Text(action!, style: context.t.label.copyWith(color: context.c.primaryText)),
               ),
             ),
@@ -270,7 +270,9 @@ class ListRow extends StatelessWidget {
         ),
       ),
     );
-    return onTap == null && onLongPress == null ? row : Pressable(onTap: onTap, onLongPress: onLongPress, scale: 0.985, child: row);
+    return onTap == null && onLongPress == null
+        ? Semantics(container: true, child: row)
+        : Pressable(onTap: onTap, onLongPress: onLongPress, scale: 0.985, child: row);
   }
 }
 

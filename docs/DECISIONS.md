@@ -40,3 +40,5 @@ Choices made where the brief was open, newest last.
 36. **"Delete everything" also ends Mission Control**, forgets every browser and compacts the database file, so deleted rows do not remain in free pages.
 37. **Face ID always falls back to the passcode**, and a phone whose passcode was removed opens the app, so nobody is ever locked out. A short look at the control centre covers the content but does not lock.
 38. **Facts compare finished days only**, and morning energy only with sleep, because the rest of the day comes after it.
+39. **Quality is held by tests, not by one look:** every main screen is opened with double-size text, right to left, and checked for named 44 pt targets; text colours are checked for AA; 5,000 tasks have time limits. The narrow bars of the nights chart are the one exception, because "Log a night" reaches the same days with full-size buttons.
+40. **`e2e/simulator.spec.ts` drives the real app.** It needs somebody to allow the browser and to leave the app, so it is run by hand and not part of `check.sh`.
