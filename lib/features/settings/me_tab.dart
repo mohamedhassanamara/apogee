@@ -28,6 +28,7 @@ class MeTab extends ConsumerWidget {
             ),
             row(LucideIcons.bookOpen, tr('Reading'), '/books', tr('Library, pace and notes')),
             row(LucideIcons.dumbbell, tr('Sport'), '/sport', tr('Workouts and weekly target')),
+            row(LucideIcons.smartphone, tr('Screen time'), '/screentime', tr('Budgets, blocks and time won back')),
             row(LucideIcons.briefcase, tr('Work'), '/work', tr('Sessions, hours and shutdown')),
           ],
         ),

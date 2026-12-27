@@ -61,6 +61,8 @@ void registerScreen(Map<String, CommandSpec> r) {
     if (a.raw.containsKey('limitMin')) {
       if (g.baselineMin == null) throw const NotAllowed('Limits start after the observation week.');
       g = g.copyWith(limitMin: a.optInt('limitMin', min: 5, max: 600));
+      // Remembers when the last step was taken, or refused, so the next one is offered a week later.
+      await tx.settings.set('limitSteps', {...tx.prefs.map('limitSteps'), g.id: tx.today});
     }
     tx.say('Group saved');
     return (await tx.put(g)).toJson();

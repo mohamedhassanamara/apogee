@@ -21,6 +21,7 @@ void shootAll(String device, Size size, Brightness b) {
     'sport': '/sport',
     'work': '/work',
     'notifications': '/notifications',
+    'screentime': '/screentime',
     'shop': '/shop',
     'achievements': '/achievements',
     'arrange': '/arrange',

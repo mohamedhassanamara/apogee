@@ -15,6 +15,8 @@ import '../features/habits/habit_edit.dart';
 import '../features/habits/habit_page.dart';
 import '../features/routines/player_page.dart';
 import '../features/routines/routine_pages.dart';
+import '../features/screentime/pass_page.dart';
+import '../features/screentime/screentime_page.dart';
 import '../features/settings/me_tab.dart';
 import '../features/tasks/plan_tab.dart';
 import '../features/tasks/task_page.dart';
@@ -80,6 +82,8 @@ final routerProvider = Provider<GoRouter>((ref) {
       page('/shop', (_, _) => const ShopPage()),
       page('/achievements', (_, _) => const AchievementsPage()),
       page('/arrange', (_, _) => const ArrangePage()),
+      page('/screentime', (_, _) => const ScreenTimePage()),
+      page('/pass', (_, s) => PassPage(s.uri.queryParameters['group'] ?? '')),
       page('/launch', (_, _) => const LaunchPage()),
       page('/landing', (_, _) => const LandingPage()),
       if (kDebugMode) page('/dev', (_, _) => const DevPage()),

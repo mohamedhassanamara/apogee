@@ -1,0 +1,3 @@
+// The only place to change when you sign with your own team: use an identifier nobody else has.
+APOGEE_ID = app.apogee.apogee
+APOGEE_GROUP = group.$(APOGEE_ID)

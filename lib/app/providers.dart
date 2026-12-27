@@ -238,6 +238,17 @@ final screenProvider = FutureProvider((ref) async {
       GroupUse(g, samples.where((s) => s.groupId == g.id).lastOrNull?.minutes, samples.where((s) => s.groupId == g.id).lastOrNull?.source),
   ];
 });
+
+/// Minutes of all groups per day, and what was won back against the first week.
+final screenSeriesProvider = FutureProvider((ref) async {
+  ref.watchTypes(['screenGroup', 'screenSample']);
+  final today = ref.watch(todayProvider);
+  final s = await ref.watch(viewsProvider).series(Day.add(today, -27), today);
+  return (social: s['social'] ?? const <String, double>{}, reclaimed: s['reclaimed'] ?? const <String, double>{});
+});
+final passesTodayProvider = FutureProvider(
+  (ref) => ref.listOf<ScreenPass>('screenPass', where: 'logical_day = ?', args: [ref.watch(todayProvider)]),
+);
 const maxScreenGroups = ScreenTimeEngine.maxGroups;
 
 // ---- what now -----------------------------------------------------------------------------------

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 import 'dart:ui' as ui;
 
@@ -119,8 +120,32 @@ class UiHarness {
   }
 
   Future<void> run(String n, [Map<String, Object?> a = const {}]) async {
-    await tester.runAsync(() => h.run(n, a));
+    await real(() => h.run(n, a));
     await settle(3);
+  }
+
+  /// Runs [f] in real time while the app keeps moving. Waiting for it inside runAsync would block forever when the app
+  /// itself has a write in the queue that was started on the test clock.
+  Future<T> real<T>(Future<T> Function() f) async {
+    T? value;
+    (Object, StackTrace)? error;
+    var done = false;
+    Future<void> go() async {
+      try {
+        value = await f();
+      } catch (e, s) {
+        error = (e, s);
+      }
+      done = true;
+    }
+
+    await tester.runAsync(() async => unawaited(go()));
+    for (var i = 0; i < 100 && !done; i++) {
+      await settle(1);
+    }
+    if (error case final e?) Error.throwWithStackTrace(e.$1, e.$2);
+    if (!done) fail('Still not finished after 100 rounds');
+    return value as T;
   }
 
   Future<void> back() async {

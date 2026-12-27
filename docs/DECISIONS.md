@@ -25,3 +25,8 @@ Choices made where the brief was open, newest last.
 21. **All drawings are code.** `tool/gen_art.py` holds every shape once and writes it for the phone (`art.gen.dart`) and the dashboard (`art.gen.json`).
 22. **One celebration per moment.** Events within 280 ms are combined. The biggest one gets the full-screen sequence (1.8 s, a tap skips it), the rest follow in a small banner that does not block anything. Nothing plays over a running routine, the wake check, launch or landing.
 23. **The theme in use is the equipped shop item**, not a separate setting, so undo and backup keep them together.
+24. **One target, two versions.** `Full` and `Lite` are build configurations of the same Runner target. Lite is the default (`flutter run`), because it signs with any account. The extensions are left out of Lite by excluding their products from embedding.
+25. **Notices at 50% and 80% come from the extension**, outside the daily reminder maximum, because the app is not running then. They are sent only when reminders are on.
+26. **A pass counts use, not the clock**, inside one hour at most. Three a day over all groups.
+27. **Limits start after the first seven days and move one step a week.** "Stay here" is an equal choice and asks again a week later.
+28. **"Remove all blocks now" also switches the blocks off**, so nothing closes again a minute later. Measuring goes on.

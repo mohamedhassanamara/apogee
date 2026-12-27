@@ -20,6 +20,9 @@ import flutter_local_notifications
       GeneratedPluginRegistrant.register(with: registry)
     }
     GeneratedPluginRegistrant.register(with: engineBridge.pluginRegistry)
+    #if FULL
+      engineBridge.applicationRegistrar.register(ExactPanelFactory(), withId: "apogee/exact")
+    #endif
     device = DeviceChannel(messenger: engineBridge.applicationRegistrar.messenger())
   }
 }

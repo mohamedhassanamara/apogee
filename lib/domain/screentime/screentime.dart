@@ -5,6 +5,20 @@ class UsageSample {
   final int minutes, at;
 }
 
+/// One event as the monitor wrote it. [fresh] marks events right after monitoring was set up again:
+/// iOS then reports every threshold already passed at once.
+class RawSample {
+  const RawSample(this.groupId, this.minutes, this.at, {this.fresh = false});
+  final String groupId;
+  final int minutes, at;
+  final bool fresh;
+  static RawSample? parse(Object? j) {
+    if (j is! Map) return null;
+    final (g, m, a) = (j['groupId'], j['minutes'], j['at']);
+    return g is String && m is int && a is int ? RawSample(g, m, a, fresh: j['fresh'] == true) : null;
+  }
+}
+
 abstract final class ScreenTimeEngine {
   static const maxGroups = 4, baselineDays = 7, passesPerDay = 3, passMinutes = [5, 10, 15];
 
@@ -31,6 +45,35 @@ abstract final class ScreenTimeEngine {
       if (dt > 5 && dm < 0) return false;
     }
     return true;
+  }
+
+  /// Of the burst after a new registration only the highest threshold says something.
+  static List<RawSample> collapse(Iterable<RawSample> raw) {
+    final out = <RawSample>[], burst = <String, RawSample>{};
+    void close(String g) {
+      final b = burst.remove(g);
+      if (b != null) out.add(b);
+    }
+
+    for (final s in raw.toList()..sort((a, b) => a.at.compareTo(b.at))) {
+      final b = burst[s.groupId];
+      if (s.fresh && (b == null || s.at - b.at < 120000)) {
+        if (b == null || s.minutes > b.minutes) burst[s.groupId] = s;
+      } else {
+        close(s.groupId);
+        out.add(s);
+      }
+    }
+    burst.keys.toList().forEach(close);
+    return out;
+  }
+
+  /// The next step to propose, or null when it is too early or the goal is reached.
+  static int? proposal({required double? baseline, required int? limit, required int goal, required int? daysSinceStep}) {
+    if (baseline == null) return null;
+    if (limit == null) return nextLimit(baseline, goal).clamp(5, 600);
+    if (limit <= goal || daysSinceStep == null || daysSinceStep < 7) return null;
+    return nextLimit(limit.toDouble(), goal).clamp(5, 600);
   }
 
   static int estimate(Iterable<UsageSample> accepted) => accepted.fold(0, (m, s) => math.max(m, s.minutes));

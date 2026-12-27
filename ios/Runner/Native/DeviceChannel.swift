@@ -74,7 +74,12 @@ final class DeviceChannel {
     case "healthWorkouts": answer { await HealthReader.shared.workouts(since: Self.date(call.arguments)) }
     case "healthSteps": answer { await HealthReader.shared.steps(since: Self.date(call.arguments)) }
 
-    default: result(FlutterMethodNotImplemented)
+    default:
+      if call.method.hasPrefix("screen") {
+        MainActor.assumeIsolated { ScreenCalls.handle(call, map, result) }
+      } else {
+        result(FlutterMethodNotImplemented)
+      }
     }
   }
 

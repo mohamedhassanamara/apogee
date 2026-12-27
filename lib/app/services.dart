@@ -10,6 +10,7 @@ import '../platform/notifications.dart';
 import '../platform/wake_service.dart';
 import 'providers.dart';
 import 'router.dart';
+import 'screen_service.dart';
 
 final noteGatewayProvider = Provider<NoteGateway>((_) => IosNotes());
 final wakeServiceProvider = Provider((ref) {
@@ -53,6 +54,8 @@ class AppServices {
     _notes = NoteScheduler(app, gateway, wakeNotes: wake.usesNotes);
     await wake.start();
     await _notes!.refresh();
+    final screen = ref.read(screenServiceProvider)..open = _open;
+    await screen.start();
     _life = AppLifecycleListener(onResume: () => unawaited(HealthImport.run(app)));
     await HealthImport.run(app);
     ref.onDispose(() {

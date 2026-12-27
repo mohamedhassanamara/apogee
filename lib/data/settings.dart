@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import '../domain/sleep/sleep.dart';
 import '../domain/tasks/planner.dart';
+import '../domain/screentime/shield_plan.dart';
 import 'db/database.dart';
 
 /// User preferences with their defaults. Unknown keys are refused, so a typo can never create a silent setting.
@@ -57,6 +58,8 @@ class Settings {
     'blockWindDown': false,
     'blockMorning': false,
     'blockFocus': true,
+    'blockCustom': <Object?>[],
+    'limitSteps': <String, Object?>{},
     'habitTipDay': null,
     'lastExportAt': null,
   };
@@ -91,6 +94,7 @@ class Settings {
       'serverPort' => v is int && v >= 1024 && v <= 65000,
       'serverIdleMin' => v is int && v >= 5 && v <= 480,
       'bufferMin' => v is int && v >= 0 && v <= 60,
+      'blockCustom' => v is List && v.length <= ShieldPlanner.maxCustom && v.every((e) => BlockPeriod.parse(e) != null),
       'workDays' => v is List && v.every((e) => e is int && e >= 1 && e <= 7),
       _ => switch (d) {
         null => v == null || v is String || v is int,
