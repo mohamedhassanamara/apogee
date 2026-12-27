@@ -30,3 +30,6 @@ Choices made where the brief was open, newest last.
 26. **A pass counts use, not the clock**, inside one hour at most. Three a day over all groups.
 27. **Limits start after the first seven days and move one step a week.** "Stay here" is an equal choice and asks again a week later.
 28. **"Remove all blocks now" also switches the blocks off**, so nothing closes again a minute later. Measuring goes on.
+29. **Auto-plan on the laptop leaves the inbox alone**, exactly like on the phone. Unsorted ideas are not commitments. The planner says so when nothing can be placed.
+30. **Routines are edited as a draft with Save**, everything else on the laptop applies at once. A half-moved routine would otherwise change tomorrow morning's plan on the phone.
+31. **The chart library loads only with the Insights Lab**, so the first page stays small on a phone-served connection.

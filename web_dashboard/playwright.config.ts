@@ -16,5 +16,5 @@ export default defineConfig({
   workers: 4,
   fullyParallel: true,
   reporter: 'line',
-  use: { viewport: { width: 1280, height: 800 }, trace: 'retain-on-failure', launchOptions: { executablePath: browser() } },
+  use: { viewport: { width: 1280, height: 800 }, trace: 'retain-on-failure', actionTimeout: 5000, launchOptions: { executablePath: browser() } },
 });

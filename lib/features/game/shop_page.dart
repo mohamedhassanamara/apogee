@@ -364,6 +364,8 @@ class _RewardFormState extends ConsumerState<_RewardForm> {
         onChanged: (_) => setState(() {}),
       ),
       const SizedBox(height: Space.lg),
+      Text(tr('Price in coins'), style: context.t.secondary),
+      const SizedBox(height: Space.xs),
       NumberStepper(value: price, min: 10, max: 5000, step: 10, label: tr('Price in coins'), onChanged: (v) => setState(() => price = v)),
       const SizedBox(height: Space.sm),
       Text(tr('A good day brings roughly 30 to 50 coins.'), style: context.t.secondary),

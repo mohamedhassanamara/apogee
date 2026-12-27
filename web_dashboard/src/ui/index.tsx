@@ -40,7 +40,7 @@ export function Seg<T extends string>(p: { value: T; options: readonly (readonly
 }
 
 const layers: (() => void)[] = [];
-export const layerOpen = () => layers.length > 0;
+export const layerOpen = (above = 0) => layers.length > above;
 /** Escape closes only the topmost layer. */
 export function useLayer(onClose: () => void) {
   const ref = useRef(onClose);
@@ -116,4 +116,10 @@ export function TextInput(p: { value: string; onSave: (v: string) => void; label
 
 export function Empty(p: { title: string; text?: string; action?: ReactNode; mid?: boolean }) {
   return <div className={cx('empty', p.mid && 'mid')}><div><div className="strong">{p.title}</div>{p.text && <div className="muted">{p.text}</div>}</div>{p.action}</div>;
+}
+
+/** True while keys belong to a text field or a menu. Tick boxes do not need them. */
+export function typing(e: Event): boolean {
+  const t = e.target as HTMLElement;
+  return t.isContentEditable || /^(TEXTAREA|SELECT)$/.test(t.tagName) || (t.tagName === 'INPUT' && !/^(checkbox|radio)$/.test((t as HTMLInputElement).type));
 }
