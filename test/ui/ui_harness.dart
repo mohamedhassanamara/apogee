@@ -107,8 +107,15 @@ class UiHarness {
     for (var i = 0; i < rounds; i++) {
       await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 12)));
       await tester.pump(const Duration(milliseconds: 400));
+      expect(strayText(), isEmpty, reason: 'Text outside a Material gets double yellow lines');
     }
   }
+
+  /// Text that fell back to Flutter's warning style, on any page, sheet or layer above them.
+  List<String> strayText() => [
+    for (final e in find.byType(RichText, skipOffstage: false).evaluate())
+      if ((e.widget as RichText).text case final span when span.style?.decorationStyle == TextDecorationStyle.double) span.toPlainText(),
+  ];
 
   ProviderContainer get container => ProviderScope.containerOf(tester.element(find.byType(ApogeeApp)));
 
