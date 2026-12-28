@@ -26,7 +26,7 @@ export function DockArt({ stage }: { stage: 'far' | 'near' | 'docked' }) {
 
 type Step = { s: 'idle' } | { s: 'waiting'; id: string; code: string; until: number } | { s: 'done' } | { s: 'no'; text: string };
 
-export function Pair() {
+export function Pair({ onBack }: { onBack?: () => void }) {
   const connection = useApp((x) => x.connection);
   const [step, setStep] = useState<Step>({ s: 'idle' });
   const [left, setLeft] = useState(60);
@@ -84,6 +84,7 @@ export function Pair() {
             <h1>{connection === 'revoked' ? tr('This browser was disconnected') : tr('Mission Control')}</h1>
             <p className="muted">{step.s === 'no' ? step.text : tr('Plan on the big screen. Everything stays on your phone.')}</p>
             <button type="button" className="btn primary" autoFocus onClick={ask}>{step.s === 'no' ? tr('Ask again') : tr('Connect to the phone')}</button>
+            {onBack && <button type="button" className="btn quiet" onClick={onBack}>{tr('Back to the timer')}</button>}
           </>
         )}
       </div>

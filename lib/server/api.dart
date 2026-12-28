@@ -258,6 +258,12 @@ List<ApiRoute> apiRoutes(MissionServer m) {
       return ok({'ok': true}, headers: {'set-cookie': '${MissionServer.cookieName}=; Path=/; HttpOnly; SameSite=Strict; Max-Age=0'});
     }),
 
+    ApiRoute('POST', '$v/stop', (r, _, _) async {
+      // The answer has to leave before the server closes.
+      Timer(const Duration(milliseconds: 150), () => unawaited(m.stop(laptop: true)));
+      return ok({'ok': true});
+    }),
+
     // ---- reading ------------------------------------------------------------------------------
     ApiRoute('GET', '$v/bootstrap', (r, s, _) async {
       final entities = <String, Object?>{

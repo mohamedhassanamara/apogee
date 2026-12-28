@@ -68,6 +68,7 @@ class MissionState {
     this.activity = const [],
     this.error,
     this.stoppedForIdle = false,
+    this.stoppedByLaptop = false,
   });
   final MissionStatus status;
   final int? port;
@@ -78,6 +79,9 @@ class MissionState {
   final List<Activity> activity;
   final String? error;
   final bool stoppedForIdle;
+
+  /// The Focus Wall carries on alone, so the phone may rest.
+  final bool stoppedByLaptop;
   String? get url => addresses.isEmpty || port == null ? null : 'http://${addresses.first.ip}:$port';
 }
 
@@ -106,7 +110,7 @@ class MissionServer {
   int? _port;
   int _lastActivity = 0;
   String? _error;
-  bool _idleStop = false;
+  bool _idleStop = false, _laptopStop = false;
 
   int get _now => app.clock.now();
   Stream<MissionState> get states => _states.stream;
@@ -120,6 +124,7 @@ class MissionServer {
     activity: List.unmodifiable(_activity),
     error: _error,
     stoppedForIdle: _idleStop,
+    stoppedByLaptop: _laptopStop,
   );
   void _changed() => _states.isClosed ? null : _states.add(state);
 
@@ -132,7 +137,7 @@ class MissionServer {
     if (_status == MissionStatus.on || _status == MissionStatus.starting) return;
     _status = MissionStatus.starting;
     _error = null;
-    _idleStop = false;
+    _idleStop = _laptopStop = false;
     _changed();
     for (final b in await app.store.list<PairedBrowser>()) {
       _sessions.putIfAbsent(
@@ -190,10 +195,11 @@ class MissionServer {
     await _bind();
   }
 
-  Future<void> stop({bool idle = false}) async {
+  Future<void> stop({bool idle = false, bool laptop = false}) async {
     if (_status == MissionStatus.off) return;
     _status = MissionStatus.off;
     _idleStop = idle;
+    _laptopStop = laptop;
     _tick?.cancel();
     await _live?.cancel();
     _live = null;

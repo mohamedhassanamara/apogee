@@ -2,10 +2,13 @@ import { QueryClient } from '@tanstack/react-query';
 import { useMemo } from 'react';
 import { create } from 'zustand';
 import { tr, type Msg } from '../i18n';
+import { allowSound } from '../lib/chime';
 import { uuid } from '../lib/id';
+import { loadTicker } from '../lib/ticker';
 import { api, ApiError, get, post, type Bootstrap, type Change, type CommandReply, type GameEvent, type PhoneState } from './client';
 import { applyChanges, canQueue, optimistic, type Tables } from './optimistic';
-import type { EntityMap, EntityName } from './types.gen';
+import type { EntityMap, EntityName, FocusSession, Task } from './types.gen';
+import { begin, dayAt, earnsBreak, isOpen, readRecords, step, syncArgs, syncId, type Break, type FocusAction, type WallRecord } from './wall';
 
 export type Connection = 'starting' | 'unpaired' | 'online' | 'asleep' | 'lost' | 'stopped' | 'revoked';
 export interface PendingOp { opId: string; name: string; args: Record<string, unknown>; at: number; sent?: boolean }
@@ -28,11 +31,18 @@ interface State {
   celebrations: Celebration[];
   phoneAsk: { id: string; state: string } | null;
   clockSkew: number;
+  /** Focus sessions this laptop runs or keeps until the phone has them. */
+  wall: WallRecord[];
+  /** The break after a session. It lives on the wall only. */
+  rest: Break | null;
+  mute: boolean;
+  /** The session whose decision is on screen. */
+  deciding: string | null;
 }
 
 export const queryClient = new QueryClient({ defaultOptions: { queries: { staleTime: Infinity, retry: false, networkMode: 'always', refetchOnWindowFocus: false, gcTime: 600000 } } });
 export const useApp = create<State>(() => ({
-  connection: 'starting', browser: null, phone: null, base: {}, tables: {}, pending: [], conflicts: [], undo: [], toasts: [], celebrations: [], phoneAsk: null, clockSkew: 0,
+  connection: 'starting', browser: null, phone: null, base: {}, tables: {}, pending: [], conflicts: [], undo: [], toasts: [], celebrations: [], phoneAsk: null, clockSkew: 0, wall: [], rest: null, mute: false, deciding: null,
 }));
 const set = useApp.setState, state = useApp.getState;
 
@@ -47,34 +57,43 @@ export const nextCelebration = () => set((s) => ({ celebrations: s.celebrations.
 
 // ---- queue ------------------------------------------------------------------------------------
 
-const KEY = 'apogee.unsent';
+const KEY = 'apogee.unsent', WALL = 'apogee.wall';
 /** Only a trusted browser may keep anything after the tab closes. */
 function persist() {
   const s = state();
   try {
     if (s.browser?.trusted && s.pending.length) localStorage.setItem(KEY, JSON.stringify(s.pending));
     else localStorage.removeItem(KEY);
+    if (s.browser?.trusted && (s.wall.length || s.rest || s.mute)) localStorage.setItem(WALL, JSON.stringify({ records: s.wall, rest: s.rest, mute: s.mute }));
+    else localStorage.removeItem(WALL);
   } catch {
     /* private window */
   }
 }
-function rebuild(base: Tables, pending: PendingOp[]): Tables {
+function rebuild(base: Tables, pending: PendingOp[], wall = state().wall): Tables {
   const today = state().phone?.today ?? '';
-  return pending.reduce((t, op) => applyChanges(t, optimistic(op.name, op.args, t, today) ?? []), base);
+  const t = pending.reduce((x, op) => applyChanges(x, optimistic(op.name, op.args, x, today) ?? []), base);
+  return wall.reduce((x, r) => {
+    const s = r.session, task = r.completeTask && s.taskId ? x.task?.[s.taskId] : undefined;
+    const done: Task | null = task && task.status !== 'done' && task.status !== 'dropped' ? { ...task, status: 'done', completedAt: s.endedAt, completedDay: s.logicalDay } : null;
+    return applyChanges(x, [{ type: 'focusSession', id: s.id, data: { ...s } }, ...(done ? [{ type: 'task' as const, id: done.id, data: { ...done } }] : [])]);
+  }, t);
 }
 function setQueue(pending: PendingOp[], base = state().base) {
   set({ pending, base, tables: rebuild(base, pending) });
   persist();
 }
-export const exportQueue = () => JSON.stringify({ format: 'apogee-unsent', version: 1, ops: state().pending.map(({ sent: _, ...o }) => o) }, null, 2);
+export const exportQueue = () => JSON.stringify({ format: 'apogee-unsent', version: 1, ops: state().pending.map(({ sent: _, ...o }) => o), sessions: state().wall.map(({ held: _, ...r }) => r) }, null, 2);
 export function importQueue(text: string): number {
-  const j = JSON.parse(text) as { format?: string; ops?: PendingOp[] };
+  const j = JSON.parse(text) as { format?: string; ops?: PendingOp[]; sessions?: unknown };
   if (j.format !== 'apogee-unsent' || !Array.isArray(j.ops)) throw new Error('format');
   const known = new Set(state().pending.map((o) => o.opId));
   const ops = j.ops.filter((o) => typeof o.opId === 'string' && canQueue(o.name, o.args) && !known.has(o.opId));
+  const have = new Set(state().wall.map((r) => r.session.id)), sessions = readRecords(j.sessions).filter((r) => !have.has(r.session.id));
   setQueue([...state().pending, ...ops]);
+  setWall([...state().wall, ...sessions]);
   void flush();
-  return ops.length;
+  return ops.length + sessions.length;
 }
 
 let flushing: Promise<void> | null = null;
@@ -103,6 +122,118 @@ async function doFlush() {
       else if (!waiting.has(op.opId)) toast(tr(err.message), { tone: 'error' });
       settle(op.opId, { error: err });
     }
+  }
+  await syncWall();
+}
+
+// ---- focus wall -------------------------------------------------------------------------------
+
+function setWall(wall: WallRecord[], more: Partial<State> = {}) {
+  set((s) => ({ ...more, wall, tables: rebuild(more.base ?? s.base, s.pending, wall) }));
+  persist();
+}
+export const setRest = (rest: Break | null) => { set({ rest }); persist(); };
+export const setMute = (mute: boolean) => { set({ mute }); persist(); };
+export const phoneNow = () => Date.now() + state().clockSkew;
+
+/** The running session. One that runs here comes first. */
+export function activeFocus(t: Tables, wall: WallRecord[]): FocusSession | undefined {
+  return wall.find((r) => isOpen(r.session))?.session ?? Object.values(t.focusSession ?? {}).find(isOpen);
+}
+
+/**
+ * Every button of the Focus Wall. With the phone awake it is an ordinary command. Without it, or when it does not answer,
+ * the session carries on here with its real times and is handed over later.
+ */
+export async function focusAct(action: FocusAction, args: Record<string, unknown> = {}): Promise<boolean> {
+  const now = phoneNow(), s = state(), cur = activeFocus(s.tables, s.wall), mine = cur && s.wall.find((r) => r.session.id === cur.id);
+  if (action === 'start' ? cur : !cur) return false;
+  const a = action === 'start' ? { ...args, id: uuid() } : args;
+  let known = !!mine?.known || (!!cur && !mine);
+  if (s.connection === 'online' && !mine) {
+    await flush();
+    try {
+      const r = await post<CommandReply>('commands', { name: `focus.${action}`, args: a, opId: uuid() }, 4000);
+      set((x) => {
+        const base = applyChanges(x.base, r.changes);
+        return { base, tables: rebuild(base, x.pending) };
+      });
+      after(r);
+      if (action === 'start') setRest(null);
+      if (action === 'finish') takeBreak(r.value as FocusSession);
+      return true;
+    } catch (e) {
+      if (!(e as ApiError).unreachable) {
+        toast(tr((e as Error).message), { tone: 'error' });
+        return false;
+      }
+      known = true; // It may have arrived without an answer. The phone sorts that out by the id.
+    }
+  }
+  const p = state().phone;
+  const session = action === 'start' ? begin(a.id as string, a, now, p ? dayAt(now, p) : '') : step(cur!, action, a, now);
+  const rest = state().wall.filter((r) => r.session.id !== session.id);
+  if (action === 'cancel' && !known) {
+    setWall(rest);
+    return true;
+  }
+  setWall([...rest, {
+    session, known, revision: mine ? mine.revision : action === 'start' ? null : cur!.revision, changedAt: Math.max(now, (mine?.changedAt ?? 0) + 1),
+    completeTask: a.completeTask === true, replace: mine?.replace ?? [], held: mine?.held,
+  }]);
+  if (action === 'start') setRest(null);
+  if (action === 'finish') takeBreak(session);
+  if (state().connection === 'online') void flush();
+  return true;
+}
+function takeBreak(s: FocusSession | null) {
+  if (s && earnsBreak(s)) setRest({ from: phoneNow(), min: s.breakMin });
+}
+
+let syncRetry: ReturnType<typeof setTimeout> | undefined;
+async function syncWall() {
+  for (;;) {
+    const r = state().wall.find((x) => !x.held);
+    if (!r || state().connection !== 'online' || state().pending.length) return;
+    try {
+      const reply = await post<CommandReply>('commands', { name: 'focus.sync', args: syncArgs(r), opId: syncId(r) });
+      const v = reply.value as FocusSession | null, s = state();
+      let base = applyChanges(s.base, reply.changes);
+      const had = base.focusSession?.[r.session.id];
+      if (v && (!had || had.revision < v.revision)) base = applyChanges(base, [{ type: 'focusSession', id: v.id, data: { ...had, ...v } }]);
+      // A button pressed in the meantime stays and is sent next.
+      setWall(s.wall.flatMap((x) => (x.session.id !== r.session.id ? [x] : x.changedAt === r.changedAt ? [] : [{ ...x, known: true, revision: v?.revision ?? null }])), { base });
+      after(reply);
+      if (reply.label.t && !reply.replayed && r.session.status === 'done') toast(tr(reply.label.t, reply.label.a));
+    } catch (e) {
+      const err = e as ApiError;
+      if (err.unreachable || err.status === 429 || err.status === 401 || err.status >= 500) {
+        clearTimeout(syncRetry);
+        syncRetry = setTimeout(() => void flush(), 5000);
+        return;
+      }
+      const held: WallRecord['held'] = err.status === 409 ? { other: err.detail.id as string } : { refused: err.message };
+      setWall(state().wall.map((x) => (x.session.id === r.session.id ? { ...x, held } : x)), { deciding: r.session.id });
+    }
+  }
+}
+
+/** Two sessions at the same time, or one the phone cannot take: the person decides, now or later. */
+export function decide(id: string, what: 'laptop' | 'drop' | 'later') {
+  const wall = state().wall, deciding = null;
+  if (what === 'later') return set({ deciding });
+  if (what === 'drop') setWall(wall.filter((r) => r.session.id !== id), { deciding });
+  else setWall(wall.map((r) => (r.session.id === id && r.held ? { ...r, held: undefined, replace: 'other' in r.held ? [...r.replace, r.held.other] : r.replace } : r)), { deciding });
+  void flush();
+}
+
+/** Ends Mission Control on the phone, so it can be locked. The wall carries on. */
+export async function continueAlone() {
+  await flush();
+  try {
+    await post('stop', {}, 5000);
+  } catch (e) {
+    toast(tr((e as Error).message), { tone: 'error' });
   }
 }
 
@@ -234,8 +365,20 @@ export async function load(): Promise<void> {
       pending = [];
     }
   }
-  set({ phone, browser, base, pending, clockSkew: phone.now - Date.now() });
+  let { wall, rest, mute } = state();
+  if (browser.trusted && !wall.length) {
+    try {
+      const kept = JSON.parse(localStorage.getItem(WALL) ?? '{}') as { records?: unknown; rest?: Break | null; mute?: boolean };
+      wall = readRecords(kept.records);
+      rest ??= kept.rest ?? null;
+      mute ||= kept.mute === true;
+    } catch {
+      wall = [];
+    }
+  }
+  set({ phone, browser, base, pending, wall, rest, mute, clockSkew: phone.now - Date.now() });
   set({ tables: rebuild(base, pending) });
+  persist();
   void queryClient.invalidateQueries();
 }
 
@@ -256,9 +399,11 @@ export function connect() {
   socket?.close();
   const ws = new WebSocket(`ws://${location.host}/api/v1/live`);
   socket = ws;
+  let greeted = false;
   ws.onmessage = (e) => {
     const m = JSON.parse(e.data as string) as { t: string; reason?: string; today?: string; changes?: Change[]; events?: GameEvent[]; opId?: string; origin?: string; label?: Msg; id?: string; state?: string };
     if (m.t === 'hello') {
+      greeted = true;
       load().then(
         () => {
           retry = 0;
@@ -293,6 +438,14 @@ export function connect() {
       return;
     }
     retryTimer = setTimeout(connect, Math.min(4000, 400 * 1.6 ** retry++));
+    // "Allow once" ends with Mission Control. The phone may be back and simply not know this browser any more.
+    if (!greeted) {
+      get<{ paired: boolean }>('hello', 3000).then((h) => {
+        if (h.paired || state().connection === 'online') return;
+        clearTimeout(retryTimer);
+        set({ connection: 'unpaired' });
+      }, () => {});
+    }
   };
 }
 export const retryNow = () => {
@@ -319,11 +472,14 @@ export async function start() {
 }
 export async function leave() {
   await api('DELETE', 'session').catch(() => {});
+  set({ wall: [], rest: null, mute: false });
   setQueue([]);
   location.reload();
 }
 
 export function install() {
+  loadTicker();
+  allowSound();
   for (const e of ['pointerdown', 'keydown']) window.addEventListener(e, active, { passive: true });
   window.addEventListener('online', retryNow);
   document.addEventListener('visibilitychange', () => {
@@ -331,7 +487,7 @@ export function install() {
   });
   // Closing now would lose edits the phone has not seen.
   window.addEventListener('beforeunload', (e) => {
-    if (state().pending.length) e.preventDefault();
+    if (state().pending.length || state().wall.length) e.preventDefault();
   });
   void start();
 }

@@ -52,3 +52,8 @@ Choices made where the brief was open, newest last.
 48. **The app icon comes from `design/icon.svg`** through `tool/gen_icon.mjs`, for the phone and the dashboard.
 49. **The website is plain files without a build step.** It uses the app's own drawings and tokens, so both always look the same. Scrolling is the climb: every module docks when its feature is told, and the altitude counts the same 100 to 2,800 km as the app.
 50. **The website promises only what exists.** It says that Apogee is not in the App Store and that Mission Control is not encrypted. The link to the source appears only when the repository is public.
+51. **The Focus Wall runs without the phone.** The laptop keeps the session with its real times and sends its state with `focus.sync`. A state can be sent twice without harm, a list of button presses could not. Routines stay on the phone.
+52. **When both sides changed a session**, a finish beats a pause and the earlier of two finishes counts. Two different sessions at the same time are never merged: the person chooses. A session that is set aside loses its minutes and XP.
+53. **A late session belongs to the day it began.** A closed day gets its altitude, kept count and quests worked out again. Rules only react when the session ended within the last five minutes.
+54. **"Allow once" stays "allow once".** Such a browser keeps the timer in the open tab only, and the phone asks for a new code when Mission Control starts again.
+55. **Breaks live on the wall only.** Nothing is recorded for them. A break starts when at least half of the planned time was focus.

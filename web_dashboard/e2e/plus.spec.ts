@@ -86,7 +86,7 @@ test('focus wall shows the timer of the phone and controls it', async ({ page, p
   const t = await wall.getByRole('timer').textContent();
   await page.waitForTimeout(1200);
   expect(await wall.getByRole('timer').textContent()).toBe(t);
-  await wall.getByRole('button', { name: 'Continue' }).click();
+  await wall.getByRole('button', { name: 'Continue', exact: true }).click();
   await wall.getByRole('button', { name: '5 minutes' }).click();
   await expect(wall.getByRole('timer')).toHaveText(/^(30:00|29:5\d)$/);
   await wall.getByRole('button', { name: 'Finish now' }).click();

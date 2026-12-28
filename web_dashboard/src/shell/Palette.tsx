@@ -1,6 +1,6 @@
 import { Check, CheckSquare, ClipboardList, Copy, Flag, FolderOpen, Focus, HardDriveDownload, Pause, Play, Plus, Repeat, Sun, Undo2, Wand2, type LucideIcon } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { run, undoLast, useList, useTable, useToday } from '../api/store';
+import { focusAct, run, undoLast, useList, useTable, useToday } from '../api/store';
 import { tr } from '../i18n';
 import { isOpen } from '../lib/plan';
 import { Dialog } from '../ui';
@@ -36,16 +36,16 @@ export function Palette({ places }: { places: PlaceInfo[] }) {
       add('t-done', tr('Complete "{title}"', { title: current.title }), Check, () => void run('task.complete', { id: current.id }), undefined, g);
       add('t-today', tr('Plan for today'), CheckSquare, () => void run('task.schedule', { id: current.id, day: today, min: null }), undefined, g);
       add('t-copy', tr('Duplicate'), Copy, () => void run('task.duplicate', { id: current.id }), undefined, g);
-      if (!focus) add('t-focus', tr('Focus on it for 25 minutes'), Focus, () => void run('focus.start', { taskId: current.id, plannedMin: 25 }), undefined, g);
+      if (!focus) add('t-focus', tr('Focus on it for 25 minutes'), Focus, () => void focusAct('start', { taskId: current.id, plannedMin: 25 }), undefined, g);
     }
     add('new', tr('New task'), Plus, () => setTimeout(() => setUi({ dialog: 'capture' })), 'N');
     add('undo', tr('Undo'), Undo2, () => void undoLast(), '⌘Z');
     add('auto', tr('Auto-plan this week'), Wand2, () => wish('planner', 'autoplan'));
     add('paste', tr('Paste a list of tasks'), ClipboardList, () => wish('tasks', 'paste'));
     if (focus) {
-      add('f-pause', focus.status === 'paused' ? tr('Continue the focus session') : tr('Pause the focus session'), focus.status === 'paused' ? Play : Pause, () => void run(focus.status === 'paused' ? 'focus.resume' : 'focus.pause'));
-      add('f-end', tr('Finish the focus session'), Check, () => void run('focus.finish', {}));
-    } else for (const m of [25, 50]) add(`f${m}`, tr('Focus for {n} minutes', { n: m }), Focus, () => void run('focus.start', { plannedMin: m }));
+      add('f-pause', focus.status === 'paused' ? tr('Continue the focus session') : tr('Pause the focus session'), focus.status === 'paused' ? Play : Pause, () => void focusAct(focus.status === 'paused' ? 'resume' : 'pause'));
+      add('f-end', tr('Finish the focus session'), Check, () => void focusAct('finish'));
+    } else for (const m of [25, 50]) add(`f${m}`, tr('Focus for {n} minutes', { n: m }), Focus, () => void focusAct('start', { plannedMin: m }));
     for (const h of habits) if (!Object.values(logs).some((x) => x.habitId === h.id && x.logicalDay === today && x.level !== 'partial')) add(`h${h.id}`, tr('Keep habit: {title}', { title: h.title }), Repeat, () => void run('habit.log', { id: h.id }));
     add('theme', tr('Change theme'), Sun, toggleTheme);
     add('data', tr('Export, backup and this browser'), HardDriveDownload, () => go('data'));

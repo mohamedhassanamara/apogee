@@ -472,6 +472,16 @@ void main() {
       expect(m.state.port, p + 1);
       await other.close();
     });
+    test('the laptop may end it and carry on alone', () async {
+      final c = await pair();
+      expect((await call('POST', '/api/v1/stop')).status, 401);
+      expect((await call('POST', '/api/v1/stop', cookie: c, origin: 'http://evil.example')).status, 403);
+      expect((await call('POST', '/api/v1/stop', cookie: c)).status, 200);
+      await m.states.firstWhere((s) => s.status == MissionStatus.off).timeout(const Duration(seconds: 3));
+      expect((m.state.stoppedByLaptop, m.state.stoppedForIdle), (true, false));
+      await m.start();
+      expect(m.state.stoppedByLaptop, isFalse);
+    });
     test('stops after the idle time', () async {
       final states = <MissionStatus>[];
       m.states.listen((s) => states.add(s.status));

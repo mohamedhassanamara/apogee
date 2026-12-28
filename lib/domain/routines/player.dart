@@ -78,3 +78,34 @@ abstract final class FocusTimer {
   static FocusSession resume(FocusSession s, int now) =>
       s.pausedAt == null ? s : s.copyWith(pausedAt: null, pausedMs: s.pausedMs + now - s.pausedAt!, status: RunStatus.running);
 }
+
+/// Two screens can run the same timer while they cannot see each other. This decides what really happened.
+abstract final class FocusMerge {
+  /// Two clocks are never exactly equal, and a new session may begin in the second the last one ends.
+  static const toleranceMs = 30000;
+
+  static bool _open(FocusSession s) => s.status == RunStatus.running || s.status == RunStatus.paused;
+
+  /// When the focus itself ended: a forgotten timer ends when its time was up.
+  static int endOf(FocusSession s, int now) {
+    final end = s.endedAt ?? now;
+    if (s.countUp || s.pausedAt != null) return end;
+    final planned = FocusTimer.endsAt(s);
+    return end < planned ? end : planned;
+  }
+
+  static bool overlaps(FocusSession a, FocusSession b, int now) {
+    final from = a.startedAt > b.startedAt ? a.startedAt : b.startedAt;
+    final x = endOf(a, now), y = endOf(b, now);
+    return (x < y ? x : y) - from > toleranceMs;
+  }
+
+  /// [away] changed on the laptop at [changedAt] while [here] changed on the phone. True when the laptop is right.
+  /// A finish beats everything else, and of two finishes the earlier one counts.
+  static bool awayWins(FocusSession here, FocusSession away, int changedAt, int now) {
+    if (here.status == RunStatus.done) return away.status == RunStatus.done && endOf(away, now) < endOf(here, now);
+    if (away.status == RunStatus.done) return true;
+    if (!_open(here)) return false;
+    return !_open(away) || changedAt > here.updatedAt;
+  }
+}

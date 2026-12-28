@@ -8,7 +8,7 @@ import { CalendarFiles } from './Calendar';
 
 /** Files in and out. Anything that replaces data is confirmed on the phone. */
 export function Data() {
-  const online = useOnline(), browser = useApp((s) => s.browser), ask = useApp((s) => s.phoneAsk), notes = useApp((s) => s.phone?.notesVisible), waiting = useApp((s) => s.pending.length);
+  const online = useOnline(), browser = useApp((s) => s.browser), ask = useApp((s) => s.phoneAsk), notes = useApp((s) => s.phone?.notesVisible), waiting = useApp((s) => s.pending.length + s.wall.length);
   const backup = useRef<HTMLInputElement>(null), unsent = useRef<HTMLInputElement>(null);
   const request = async (body: Record<string, unknown>) => {
     try {

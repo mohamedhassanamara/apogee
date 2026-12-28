@@ -6,6 +6,7 @@ import '../../domain/routines/player.dart';
 import '../errors.dart';
 import 'commands.dart';
 import 'entity_commands.dart';
+import 'game_commands.dart';
 import 'habit_commands.dart';
 import 'reward_rules.dart';
 import 'task_commands.dart';
@@ -53,6 +54,185 @@ Future<FocusSession> startFocus(Tx tx, Map<String, Object?> d, {String? id}) asy
       startedAt: tx.now,
     ),
   );
+}
+
+/// Ends a session at [at] and books everything that hangs on it: XP, task time, reading and habits.
+/// Settling the same session again only books the difference, so nothing is ever counted twice.
+Future<FocusSession> _settleFocus(
+  Tx tx,
+  FocusSession s, {
+  required int at,
+  FocusOutcome? outcome,
+  int distractions = 0,
+  bool finishTask = false,
+  double? position,
+}) async {
+  final old = await tx.store.get<FocusSession>(s.id);
+  final before = old != null && old.status == RunStatus.done ? old.focusedMin : 0;
+  final min = FocusTimer.focusedMin(s.copyWith(endedAt: at), at);
+  // The end is when the timer ran out, even if the phone was opened hours later.
+  final end = s.countUp ? at : math.min(at, FocusTimer.endsAt(s));
+  final done = await tx.put(
+    s.copyWith(
+      status: RunStatus.done,
+      endedAt: math.max(end, s.startedAt),
+      pausedAt: null,
+      focusedMin: min,
+      outcome: outcome,
+      distractions: distractions,
+    ),
+  );
+  final others = await tx.store.scalar(
+    "SELECT COALESCE(SUM(focused_min), 0) FROM focus_sessions WHERE logical_day = ? AND status = 'done' AND id <> ? AND deleted_at IS NULL",
+    [s.logicalDay, s.id],
+  );
+  final payable = math.max(0, math.min(min, Economy.paidFocusMinPerDay - others.toInt()));
+  await pay(tx, 'focus:${s.id}', Economy.focusXp(payable), day: s.logicalDay, reason: 'focus', refId: s.id);
+  tx.touchedDays.add(s.logicalDay);
+  if (s.taskId != null) {
+    final t = await tx.store.get<Task>(s.taskId!);
+    if (t != null) {
+      final u = await tx.put(t.copyWith(actualMin: math.max(0, t.actualMin + min - before)));
+      if (finishTask) {
+        final late = tx.now - done.endedAt! > 60000 && at != tx.now;
+        await completeTask(tx, u, day: late ? tx.clock.dayOf(done.endedAt!) : null, at: late ? done.endedAt : null, workedMin: min);
+      }
+    }
+  }
+  if (s.bookId != null) {
+    final id = 'focus-${s.id}', read = await tx.store.get<ReadingSession>(id);
+    final b = await tx.store.get<Book>(s.bookId!);
+    if (read != null) {
+      if (read.minutes != min) await tx.put(read.copyWith(minutes: min, endedAt: done.endedAt));
+      await syncSourceHabits(tx, HabitSource.reading, read.logicalDay);
+    } else if (b != null && min > 0) {
+      await _saveReading(tx, b, startedAt: s.startedAt, endedAt: at, minutes: min, to: position ?? b.position, id: id);
+    }
+  }
+  await syncSourceHabits(tx, HabitSource.focus, s.logicalDay);
+  tx.emit('focusDone', {'minutes': min, 'outcome': outcome?.name});
+  return done;
+}
+
+/// Takes a session out of the books because the person said the other one is right.
+Future<void> _setAside(Tx tx, FocusSession s) async {
+  final booked = s.status == RunStatus.done ? s.focusedMin : 0;
+  await tx.put(s.copyWith(status: RunStatus.abandoned, endedAt: s.endedAt ?? tx.now, pausedAt: null, focusedMin: 0));
+  await pay(tx, 'focus:${s.id}', 0, day: s.logicalDay, reason: 'focus', refId: s.id);
+  tx.touchedDays.add(s.logicalDay);
+  final t = s.taskId == null ? null : await tx.store.get<Task>(s.taskId!);
+  if (t != null && booked > 0) await tx.put(t.copyWith(actualMin: math.max(0, t.actualMin - booked)));
+  final read = await tx.store.get<ReadingSession>('focus-${s.id}');
+  if (read != null && read.deletedAt == null) {
+    await tx.trash(read);
+    await syncSourceHabits(tx, HabitSource.reading, read.logicalDay);
+  }
+  await syncSourceHabits(tx, HabitSource.focus, s.logicalDay);
+}
+
+/// A session the laptop ran while the phone was away, with its real times.
+/// The laptop sends what the session looks like now, so sending it again changes nothing.
+Future<Object?> _syncFocus(Tx tx, Args a) async {
+  tx.undoable = false;
+  const slack = 60000, maxAge = 30 * 86400000;
+  final now = tx.now, d = Args(a.map('session'));
+  final id = d.str('id', max: 60);
+  int moment(String k) {
+    final v = d.integer(k, min: 0);
+    if (v > now + slack) throw InvalidInput('This session is in the future. Check the clock of the laptop.', k);
+    return math.min(v, now);
+  }
+
+  final old = await tx.store.get<FocusSession>(id);
+  if (old != null && old.deletedAt != null) return old.toJson();
+  final start = old?.startedAt ?? moment('startedAt');
+  if (start < now - maxAge) throw const InvalidInput('This session is more than 30 days old.', 'startedAt');
+  final status = d.choice('status', RunStatus.values);
+  final ended = status == RunStatus.done || status == RunStatus.abandoned ? moment('endedAt') : null;
+  final paused = status == RunStatus.paused ? moment('pausedAt') : null;
+  final pausedMs = d.optInt('pausedMs', min: 0) ?? 0;
+  if ((ended ?? paused ?? now) - start - pausedMs < -slack) {
+    throw const InvalidInput('The times of this session do not fit together.', 'pausedMs');
+  }
+
+  // Something the session points to may be gone by now. The minutes still count.
+  Future<String?> link(String k, String type) async {
+    final v = d.optStr(k, max: 80);
+    final e = v == null ? null : await tx.store.getByType(type, v);
+    return e == null || e.deletedAt != null ? null : v;
+  }
+
+  final base =
+      old ??
+      FocusSession(
+        id: id,
+        logicalDay: tx.clock.dayOf(start),
+        taskId: await link('taskId', 'task'),
+        bookId: await link('bookId', 'book'),
+        projectId: await link('projectId', 'project'),
+        countUp: d.flag('countUp'),
+        breakMin: d.optInt('breakMin', min: 0, max: 60) ?? 5,
+        intention: d.optStr('intention', max: 500) ?? '',
+        deep: d.flag('deep', or: true),
+        startedAt: start,
+      );
+  final mine = base.copyWith(
+    plannedMin: d.optInt('plannedMin', min: 1, max: 240) ?? base.plannedMin,
+    status: status,
+    pausedAt: paused,
+    pausedMs: pausedMs,
+    endedAt: ended,
+  );
+  final finishTask = a.flag('completeTask');
+  final alone = old == null || a.optInt('revision') == old.revision;
+  if (!alone && !FocusMerge.awayWins(old, mine, a.optInt('changedAt') ?? 0, now)) {
+    // "Task done" stays true, whoever stopped the timer first.
+    final t = finishTask && old.taskId != null ? await tx.store.get<Task>(old.taskId!) : null;
+    if (t != null) await completeTask(tx, t, day: old.logicalDay, at: old.endedAt, workedMin: old.focusedMin);
+    return old.toJson();
+  }
+  if (status == RunStatus.abandoned) {
+    if (old == null) return null;
+    return (await tx.put(old.copyWith(status: status, endedAt: ended, pausedAt: null))).toJson();
+  }
+
+  final replace = a.raw['replace'] == null ? const <String>[] : a.strings('replace', max: 50);
+  final open = status == RunStatus.running || status == RunStatus.paused;
+  final near = await tx.store.list<FocusSession>(
+    where: "id <> ? AND status <> 'abandoned' AND (status <> 'done' OR (started_at < ? AND ended_at > ?))",
+    args: [id, ended ?? now, start],
+    order: 'started_at',
+  );
+  for (final o in near) {
+    if (FocusMerge.overlaps(o, mine, now)) {
+      if (!replace.contains(o.id)) {
+        throw Conflict('focusSession', o.id, o.revision, {
+          'startedAt': (current: o.startedAt, wanted: start),
+          'endedAt': (current: FocusMerge.endOf(o, now), wanted: FocusMerge.endOf(mine, now)),
+          'focusedMin': (current: FocusTimer.focusedMin(o, now), wanted: FocusTimer.focusedMin(mine, now)),
+        });
+      }
+      await _setAside(tx, o);
+    } else if (open && o.status != RunStatus.done) {
+      // Its time was up before this one began and nobody answered. Only one timer can run.
+      await _settleFocus(tx, o, at: FocusTimer.endsAt(o));
+    }
+  }
+  final saved = open
+      ? await tx.put(mine)
+      : await _settleFocus(
+          tx,
+          mine,
+          at: ended!,
+          outcome: d.optChoice('outcome', FocusOutcome.values),
+          distractions: old?.distractions ?? 0,
+          finishTask: finishTask,
+        );
+  for (final day in {...tx.touchedDays}) {
+    await resettleDay(tx, day);
+  }
+  tx.say(open ? 'Focus session taken over from the laptop' : 'Focus session from the laptop saved');
+  return saved.toJson();
 }
 
 void registerSessions(Map<String, CommandSpec> r) {
@@ -173,46 +353,22 @@ void registerSessions(Map<String, CommandSpec> r) {
   });
   r['focus.finish'] = CommandSpec((tx, a) async {
     final s = await focus(tx);
-    final min = FocusTimer.focusedMin(s, tx.now);
-    final outcome = a.optChoice('outcome', FocusOutcome.values);
-    // The end is when the timer ran out, even if the phone was opened hours later.
-    final end = s.countUp ? tx.now : math.min(tx.now, FocusTimer.endsAt(s));
-    final done = await tx.put(
-      s.copyWith(
-        status: RunStatus.done,
-        endedAt: math.max(end, s.startedAt),
-        pausedAt: null,
-        focusedMin: min,
-        outcome: outcome,
-        distractions: a.optInt('distractions', min: 0, max: 999) ?? 0,
-      ),
+    final done = await _settleFocus(
+      tx,
+      s,
+      at: tx.now,
+      outcome: a.optChoice('outcome', FocusOutcome.values),
+      distractions: a.optInt('distractions', min: 0, max: 999) ?? 0,
+      finishTask: a.flag('completeTask'),
+      position: a.optNumber('position'),
     );
-    final before = await tx.store.scalar(
-      "SELECT COALESCE(SUM(focused_min), 0) FROM focus_sessions WHERE logical_day = ? AND status = 'done' AND id <> ? AND deleted_at IS NULL",
-      [s.logicalDay, s.id],
-    );
-    final payable = math.max(0, math.min(min, Economy.paidFocusMinPerDay - before.toInt()));
-    await pay(tx, 'focus:${s.id}', Economy.focusXp(payable), day: s.logicalDay, reason: 'focus', refId: s.id);
-    tx.touchedDays.add(s.logicalDay);
-    if (s.taskId != null) {
-      final t = await tx.store.get<Task>(s.taskId!);
-      if (t != null) {
-        final u = await tx.put(t.copyWith(actualMin: t.actualMin + min));
-        if (a.flag('completeTask')) await completeTask(tx, u);
-      }
-    }
-    if (s.bookId != null && min > 0) {
-      final b = await tx.store.get<Book>(s.bookId!);
-      if (b != null) await _saveReading(tx, b, startedAt: s.startedAt, minutes: min, to: a.optNumber('position') ?? b.position);
-    }
-    await syncSourceHabits(tx, HabitSource.focus, s.logicalDay);
-    tx.emit('focusDone', {'minutes': min, 'outcome': outcome?.name});
     return done.toJson();
   });
   r['focus.cancel'] = CommandSpec((tx, a) async {
     final s = await focus(tx);
     return (await tx.put(s.copyWith(status: RunStatus.abandoned, endedAt: tx.now, pausedAt: null))).toJson();
   });
+  r['focus.sync'] = CommandSpec(_syncFocus);
 
   // ---- reading --------------------------------------------------------------------------------
   r['book.create'] = CommandSpec((tx, a) async {
@@ -310,7 +466,15 @@ Future<void> _bookStatus(Tx tx, Book b, BookStatus to) async {
   if (to == BookStatus.finished && b.status != BookStatus.finished) tx.emit('bookDone', {'title': b.title});
 }
 
-Future<void> _saveReading(Tx tx, Book b, {required int startedAt, required int minutes, required double to, String? id}) async {
+Future<void> _saveReading(
+  Tx tx,
+  Book b, {
+  required int startedAt,
+  required int minutes,
+  required double to,
+  String? id,
+  int? endedAt,
+}) async {
   final max = b.mode == BookMode.percent ? 100.0 : (b.totalPages > 0 ? b.totalPages.toDouble() : 100000.0);
   if (to < 0 || to > max) {
     throw InvalidInput(b.mode == BookMode.percent ? 'Progress must be 0 to 100' : 'This book has ${b.totalPages} pages', 'position');
@@ -322,7 +486,7 @@ Future<void> _saveReading(Tx tx, Book b, {required int startedAt, required int m
       bookId: b.id,
       logicalDay: day,
       startedAt: startedAt,
-      endedAt: tx.now,
+      endedAt: endedAt ?? tx.now,
       minutes: minutes,
       fromPosition: b.position,
       toPosition: to,

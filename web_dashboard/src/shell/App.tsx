@@ -1,5 +1,5 @@
 import { CalendarRange, ChartSpline, Command, Gauge, HardDriveDownload, Keyboard, ListChecks, Map as MapIcon, MoonStar, NotebookPen, Plus, Printer, Repeat, Satellite, Sparkles, Sun, Timer, Zap } from 'lucide-react';
-import { lazy, Suspense, useEffect, useMemo } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
 import { exportQueue, retryNow, undoLast, useApp } from '../api/store';
 import { tr } from '../i18n';
 import { downloadFile } from '../lib/id';
@@ -16,7 +16,7 @@ import { RuleBuilder } from '../workspaces/Rules';
 import { Tasks } from '../workspaces/Tasks';
 import { FocusWall } from '../workspaces/Wall';
 import { Capture } from './Capture';
-import { Celebrations, Conflicts, Toasts } from './Layers';
+import { Bell, Celebrations, Conflicts, Decision, Toasts } from './Layers';
 import { go, setUi, toggleTheme, usePlace, useUi, type Place } from './nav';
 import { Pair } from './Pair';
 import { Keys, Palette } from './Palette';
@@ -44,9 +44,16 @@ export const places = (): PlaceInfo[] => [
 ];
 
 export function App() {
+  return <><Bell /><Workspace /></>;
+}
+
+function Workspace() {
   const connection = useApp((s) => s.connection);
   const phone = useApp((s) => s.phone);
   const place = usePlace();
+  // Sessions and edits kept here stay in reach until the phone allows this browser again.
+  const holding = useApp((s) => s.wall.length > 0 || s.pending.length > 0 || s.rest !== null), [door, setDoor] = useState(false);
+  useEffect(() => { if (connection !== 'unpaired') setDoor(false); }, [connection]);
   const ui = useUi();
   const all = useMemo(places, []);
   const here = all.find((p) => p.id === place) ?? all[0]!;
@@ -70,7 +77,7 @@ export function App() {
 
   if (window.innerWidth < 700) return <Narrow />;
   // Before the first load, and after a revoked session, there is nothing to show but the door.
-  if (!phone || connection === 'unpaired' || connection === 'revoked') return connection === 'starting' ? <div className="dock" /> : <Pair />;
+  if (!phone || connection === 'revoked' || (connection === 'unpaired' && (door || !holding))) return connection === 'starting' ? <div className="dock" /> : <Pair onBack={phone && holding && connection === 'unpaired' ? () => setDoor(false) : undefined} />;
   return (
     <div className="shell">
       <nav className="rail" aria-label={tr('Workspaces')}>
@@ -91,7 +98,7 @@ export function App() {
           <button type="button" className="btn primary" onClick={() => setUi({ dialog: 'capture' })}><Plus size={17} />{tr('New task')}</button>
         </header>
         <div className="col" style={{ minHeight: 0, gap: 0 }}>
-          <Offline />
+          <Offline onConnect={() => setDoor(true)} />
           <main className={here.flush ? 'page flush grow' : 'page grow'} key={here.id}>{here.view()}</main>
         </div>
       </div>
@@ -99,30 +106,30 @@ export function App() {
       {ui.dialog === 'palette' && <Palette places={all} />}
       {ui.dialog === 'keys' && <Keys />}
       {ui.task && <TaskDrawer id={ui.task} />}
-      <Conflicts /><Toasts /><Celebrations />
+      <Conflicts /><Decision /><Toasts /><Celebrations />
     </div>
   );
 }
 
 function Status() {
-  const c = useApp((s) => s.connection), n = useApp((s) => s.pending.length);
+  const c = useApp((s) => s.connection), n = useApp((s) => s.pending.length + s.wall.filter((r) => !r.held).length);
   if (c === 'online') return <span className={n ? 'link busy' : 'link'} data-testid="status">{n ? tr('Saving') : tr('Phone connected')}</span>;
-  return <span className="link off" data-testid="status">{c === 'asleep' ? tr('Phone asleep') : c === 'stopped' ? tr('Closed on the phone') : tr('Reconnecting')}</span>;
+  return <span className="link off" data-testid="status">{c === 'asleep' ? tr('Phone asleep') : c === 'stopped' ? tr('Closed on the phone') : c === 'unpaired' ? tr('Not connected') : tr('Reconnecting')}</span>;
 }
 
-function Offline() {
-  const c = useApp((s) => s.connection), n = useApp((s) => s.pending.length), trusted = useApp((s) => s.browser?.trusted);
+function Offline({ onConnect }: { onConnect: () => void }) {
+  const c = useApp((s) => s.connection), n = useApp((s) => s.pending.length + s.wall.length), trusted = useApp((s) => s.browser?.trusted);
   if (c === 'online' || c === 'starting') return null;
   return (
     <div className="banner" role="status">
       <MoonStar size={18} />
       <span className="grow">
-        {c === 'stopped' ? tr('Mission Control was closed on the phone. Launch it again to reconnect.') : tr('Phone is asleep, open Apogee to reconnect.')}{' '}
+        {c === 'unpaired' ? tr('The phone is back. It has to allow this browser again.') : c === 'stopped' ? tr('Mission Control was closed on the phone. Launch it again to reconnect.') : tr('Phone is asleep, open Apogee to reconnect.')}{' '}
         <span data-testid="unsent">{n ? tr('{n, plural, one{# change waits here.} other{# changes wait here.}}', { n }) : tr('You can keep planning, changes wait here.')}</span>
         {n > 0 && !trusted && <> {tr('Keep this tab open, or save them as a file.')}</>}
       </span>
       {n > 0 && <button type="button" className="btn small" onClick={() => downloadFile('apogee-unsent.json', exportQueue())}>{tr('Save as file')}</button>}
-      <button type="button" className="btn small" onClick={retryNow}>{tr('Try now')}</button>
+      {c === 'unpaired' ? <button type="button" className="btn small" onClick={onConnect}>{tr('Connect')}</button> : <button type="button" className="btn small" onClick={retryNow}>{tr('Try now')}</button>}
     </div>
   );
 }

@@ -28,21 +28,29 @@ void _juno(Set<String> out) => out.addAll(
       .map((m) => _un(m[1]!)),
 );
 
+/// Labels of finished commands, also when they are chosen: `say(on ? 'A' : 'B')`.
+void _labels(String s, Set<String> out) {
+  for (final m in _say.allMatches(s)) {
+    out.addAll(_any.allMatches(m[1]!).map((x) => _un(x[1]!)).where((x) => x.contains(RegExp('[A-Z{]'))));
+  }
+}
+
 void main(List<String> args) {
   final phone = _scan(Directory('lib'), {'.dart'}, (s, out) {
     out.addAll(_dart.allMatches(s).map((m) => _un(m[1]!)));
-    for (final m in _say.allMatches(s)) {
-      out.addAll(
-        _any.allMatches(m[1]!.split('{').first.isEmpty ? m[1]! : m[1]!).map((x) => _un(x[1]!)).where((x) => x.contains(RegExp('[A-Z{]'))),
-      );
-    }
+    _labels(s, out);
   });
   final web = _scan(Directory('web_dashboard/src'), {'.ts', '.tsx'}, (s, out) {
     out.addAll(_web.allMatches(s).map((m) => _un(m[1] ?? m[2] ?? m[3]!)));
   });
   // Texts produced by the phone also appear on the laptop.
   web.addAll(_scan(Directory('lib/domain'), {'.dart'}, (s, out) => out.addAll(_dart.allMatches(s).map((m) => _un(m[1]!)))));
-  web.addAll(_scan(Directory('lib/data'), {'.dart'}, (s, out) => out.addAll(_dart.allMatches(s).map((m) => _un(m[1]!)))));
+  web.addAll(
+    _scan(Directory('lib/data'), {'.dart'}, (s, out) {
+      out.addAll(_dart.allMatches(s).map((m) => _un(m[1]!)));
+      _labels(s, out);
+    }),
+  );
   _juno(phone);
   _juno(web);
   var stale = false;

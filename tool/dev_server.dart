@@ -25,7 +25,12 @@ Future<void> main(List<String> args) async {
   final db = AppDatabase(opt('db') == null ? NativeDatabase.memory() : NativeDatabase(File(opt('db')!)));
   final settings = SettingsStore(db);
   await settings.load();
-  final app = AppCommands(store: EntityStore(db), settings: settings, clock: LogicalClock(tz.getLocation(zone)));
+  var ahead = 0; // tests let hours pass
+  final app = AppCommands(
+    store: EntityStore(db),
+    settings: settings,
+    clock: LogicalClock(tz.getLocation(zone), now: () => DateTime.now().millisecondsSinceEpoch + ahead),
+  );
   await app.run('day.roll');
   if (args.contains('--demo') && settings.current['onboarded'] != true) await seedDemo(app);
   if (opt('port') != null) await settings.set('serverPort', int.parse(opt('port')!));
@@ -55,6 +60,11 @@ Future<void> main(List<String> args) async {
           await server.suspend();
         case 'resume':
           await server.resume();
+        case 'start':
+          await server.start();
+        case 'forward':
+          ahead += (j['min']! as int) * 60000;
+          await app.run('day.roll');
         case 'answer':
           final p = server.state.pairing;
           if (p != null) await server.answerPairing(p.secret, PairAnswer.values.byName(j['with']! as String));

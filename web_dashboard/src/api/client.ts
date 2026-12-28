@@ -69,9 +69,9 @@ export class ApiError extends Error {
   }
 }
 
-export async function api<T>(method: string, path: string, body?: unknown): Promise<T> {
+export async function api<T>(method: string, path: string, body?: unknown, patience = 15000): Promise<T> {
   const stop = new AbortController();
-  const timer = setTimeout(() => stop.abort(), 15000);
+  const timer = setTimeout(() => stop.abort(), patience);
   let r: Response;
   try {
     r = await fetch(`/api/v1/${path}`, {
@@ -90,5 +90,5 @@ export async function api<T>(method: string, path: string, body?: unknown): Prom
   if (!r.ok) throw new ApiError(r.status, j.error?.code ?? 'error', j.error?.message ?? r.statusText, j.error);
   return j as T;
 }
-export const get = <T,>(path: string) => api<T>('GET', path);
-export const post = <T,>(path: string, body?: unknown) => api<T>('POST', path, body);
+export const get = <T,>(path: string, patience?: number) => api<T>('GET', path, undefined, patience);
+export const post = <T,>(path: string, body?: unknown, patience?: number) => api<T>('POST', path, body, patience);

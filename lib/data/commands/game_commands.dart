@@ -16,6 +16,7 @@ import 'body_commands.dart';
 import 'commands.dart';
 import 'derive.dart';
 import 'habit_commands.dart';
+import 'reward_rules.dart';
 import 'screen_commands.dart';
 
 bool routineOn(Routine r, String day) =>
@@ -89,6 +90,44 @@ Future<void> _closeDay(Tx tx, Metrics m, String day) async {
     if (SleepEngine.shouldHold(nights)) await tx.put(plan.copyWith(shiftHeldDays: plan.shiftHeldDays + SleepEngine.shiftEveryDays));
   } else if (plan.shiftToMin != null && plan.shiftStartDay!.compareTo(day) <= 0) {
     await tx.put(plan.copyWith(shiftFromMin: null, shiftToMin: null, shiftStartDay: null, shiftHeldDays: 0));
+  }
+}
+
+/// Something that belongs to a finished day arrived late, such as a focus session from the laptop.
+/// The altitude and the quests of that day are worked out again. The streak follows by itself.
+Future<void> resettleDay(Tx tx, String day) async {
+  final s = await daySummary(tx, day), today = tx.today;
+  if (day.compareTo(today) >= 0 || !s.closed) return;
+  final m = Metrics(tx.store), qualified = await isQualified(tx, m, day), c = await commitmentsOf(tx, day);
+  // Plans that moved to another day since then still belonged to this one.
+  final all = math.max(s.commitments, c.commitments), kept = math.min(all, math.max(s.kept, c.kept));
+  if (all != s.commitments || kept != s.kept) await tx.put(s.copyWith(commitments: all, kept: kept));
+  final rows = await tx.store.rows(
+    "SELECT logical_day d, SUM(amount) a FROM ledger WHERE kind = 'altitude' AND logical_day < ? GROUP BY logical_day ORDER BY logical_day",
+    [day],
+  );
+  var current = Economy.startAltitude, highest = Economy.startAltitude;
+  for (final r in rows) {
+    current += (r['a']! as num).toInt();
+    highest = math.max(highest, current);
+  }
+  final delta = Economy.altitudeDelta(
+    current: current,
+    highest: highest,
+    qualified: qualified,
+    kept: kept,
+    commitments: all,
+    lowPower: s.lowPower,
+  );
+  await tx.setReward('altitude:$day', LedgerKind.altitude, delta, day: day, reason: 'dayClosed');
+
+  // Quests that still run are counted after every command anyway.
+  for (final q in await tx.store.list<Quest>(where: 'period_day <= ? AND end_day >= ? AND end_day < ?', args: [day, day, today])) {
+    final v = (await m.values([(Metrics.byName(q.args!['metric']! as String), q.periodDay, q.endDay, q.refId)])).first;
+    final p = math.min(v, q.target);
+    if (p <= q.progress) continue;
+    await tx.put(q.copyWith(progress: p, status: p >= q.target ? QuestStatus.done : q.status));
+    if (p >= q.target) await pay(tx, 'quest:${q.id}', q.xp, day: q.endDay, reason: 'quest', refId: q.id);
   }
 }
 

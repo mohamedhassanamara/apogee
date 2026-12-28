@@ -35,6 +35,7 @@ All paths start with `/api/v1`.
 | GET | `/pair/<id>` | Has the phone answered? Public |
 | GET | `/live` | WebSocket with every change |
 | DELETE | `/session` | Disconnect this browser for good |
+| POST | `/stop` | End Mission Control, so the phone may be locked while the Focus Wall carries on alone |
 | GET | `/bootstrap` | Everything the dashboard needs at the start |
 | GET | `/state` | Day, settings, station, sleep average |
 | GET | `/entities/<type>` | All entries of one type |
@@ -74,7 +75,7 @@ The answer holds `opId`, `value`, `label` (what happened, in words), `changes`, 
 | Goals | `goal.create`, `goal.status`, `milestone.set` |
 | Habits | `habit.create`, `habit.update`, `habit.log`, `habit.skip`, `habit.clear`, `habit.archive` |
 | Routines | `routine.save`, `routine.start`, `routine.pause`, `routine.resume`, `routine.extend`, `routine.next`, `routine.abandon` |
-| Focus and work | `focus.start`, `focus.pause`, `focus.resume`, `focus.extend`, `focus.finish`, `focus.cancel`, `work.start`, `work.stop`, `work.log` |
+| Focus and work | `focus.start`, `focus.pause`, `focus.resume`, `focus.extend`, `focus.finish`, `focus.cancel`, `focus.sync`, `work.start`, `work.stop`, `work.log` |
 | Screen time without measuring | `screen.manual` |
 | Body and books | `sleep.plan`, `sleep.shift`, `sleep.stopShift`, `sleep.log`, `workout.log`, `book.create`, `book.status`, `reading.log` |
 | Day and review | `checkin.morning`, `checkin.evening`, `day.lowPower`, `review.save` |
@@ -83,6 +84,23 @@ The answer holds `opId`, `value`, `label` (what happened, in words), `changes`, 
 | General | `entity.create`, `entity.update`, `entity.updateMany`, `entity.delete`, `entity.restore`, `settings.set`, `undo` |
 
 Everything else answers `403`: those commands belong to the phone.
+
+## Focus without the phone
+
+`focus.sync` brings over a session that ran on the laptop while the phone was away:
+
+```json
+{"session": {"id": "…", "status": "done", "startedAt": 0, "endedAt": 0, "pausedMs": 0, "plannedMin": 25, "outcome": "done",
+ "taskId": null, "intention": ""}, "revision": null, "changedAt": 0, "completeTask": false, "replace": []}
+```
+
+It describes how the session looks now, so sending it twice changes nothing. `status` is `running`, `paused` (with `pausedAt`), `done` or `abandoned`.
+`revision` is the revision the laptop took over, or `null` for a session that began there. All times are in the clock of the phone.
+
+- Changed on one side only: that side counts. Finished on both sides: the earlier finish counts, and it is paid once.
+- Times in the future, older than 30 days or that do not fit together answer `400`.
+- Another session at the same time answers `409` with its `id`. Send the ids that should make way in `replace`, or drop your own session.
+- Minutes, task time, habits, XP, streak, altitude and quests go to the day on which the session began.
 
 ## Conflicts
 

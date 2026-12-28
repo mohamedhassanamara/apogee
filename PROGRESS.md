@@ -21,3 +21,7 @@ Order of work from the brief, section 15. First unchecked item = where to resume
 
 ## Finish
 - [x] 14. Final pass, documentation, final report
+
+## After the brief
+- [x] Website in `website/`
+- [x] Focus Wall and timers without the phone, synced later (`focus.sync`)

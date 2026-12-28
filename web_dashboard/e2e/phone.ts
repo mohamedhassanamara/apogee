@@ -36,6 +36,8 @@ export class Phone {
   run = async (name: string, args: Record<string, unknown> = {}) => (await this.send({ run: name, args })).value as Record<string, unknown>;
   suspend = () => this.send({ do: 'suspend' });
   resume = () => this.send({ do: 'resume' });
+  start = () => this.send({ do: 'start' });
+  forward = (min: number) => this.send({ do: 'forward', min });
   answer = (w: 'once' | 'trust' | 'deny') => this.send({ do: 'answer', with: w });
   stop() {
     this.p.removeAllListeners('exit');

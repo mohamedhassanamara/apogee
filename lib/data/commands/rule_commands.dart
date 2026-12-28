@@ -19,9 +19,13 @@ class RuleSkipped implements Exception {
 /// Commands that bring old things back. They must not look like something that just happened.
 const _quiet = {'undo', 'data.import', 'data.wipe', 'entity.restore', 'day.roll'};
 
+bool _justEnded(Map<String, Object?>? s) => s?['endedAt'] != null && (s!['updatedAt']! as int) - (s['endedAt']! as int) < 5 * 60000;
+
 /// What a finished command means for the rules.
 List<RuleMoment> momentsOf(String command, List<Change> changes, List<GameEvent> events, String today) {
   if (_quiet.contains(command)) return const [];
+  // A session that ended on the laptop hours ago must not start anything now.
+  if (command == 'focus.sync' && !changes.any((c) => c.type == 'focusSession' && _justEnded(c.after))) return const [];
   bool became(Change c, String field, Set<String> to) {
     // A removed entry that comes back counts as new.
     final was = c.before?['deletedAt'] == null ? c.before : null;

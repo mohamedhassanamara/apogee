@@ -1,10 +1,16 @@
 import { Award, Flag, Flame, Rocket, Sparkles, Target } from 'lucide-react';
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import type { GameEvent } from '../api/client';
-import { dismissToast, nextCelebration, resolveConflict, undoLast, useApp, useTable, type ConflictInfo } from '../api/store';
+import { activeFocus, decide, dismissToast, exportQueue, nextCelebration, phoneNow, resolveConflict, setRest, toast, undoLast, useApp, useTable, type ConflictInfo } from '../api/store';
+import type { FocusSession } from '../api/types.gen';
+import { focusedMin, isOver, type WallRecord } from '../api/wall';
 import { tr } from '../i18n';
+import { chime } from '../lib/chime';
 import { dayShort, duration, hhmm } from '../lib/day';
+import { downloadFile } from '../lib/id';
+import { onTick } from '../lib/ticker';
 import { cx, Dialog } from '../ui';
+import { usePlace } from './nav';
 
 export function Toasts() {
   const toasts = useApp((s) => s.toasts);
@@ -86,6 +92,62 @@ function ConflictDialog({ c }: { c: ConflictInfo }) {
         ))}
       </div>
       <div className="row"><button type="button" className="btn primary grow" onClick={() => resolveConflict(c, 'theirs')}>{tr('Keep the phone version')}</button><button type="button" className="btn grow" onClick={() => resolveConflict(c, 'mine')}>{tr('Use my edit')}</button></div>
+    </Dialog>
+  );
+}
+
+/** Rings when the time is up, on every screen and in a hidden tab. A timer that was already over when the page opened stays quiet. */
+export function Bell() {
+  const s = useApp((x) => activeFocus(x.tables, x.wall)), rest = useApp((x) => x.rest), place = usePlace(), armed = useRef('');
+  useEffect(() => {
+    if (rest && s) setRest(null); // started on the phone meanwhile
+    if (!s && !rest) return;
+    const key = s ? s.id : `rest-${rest!.from}`;
+    const look = () => {
+      const now = phoneNow(), over = s ? isOver(s, now) : now >= rest!.from + rest!.min * 60000;
+      if (!over) armed.current = key;
+      else if (armed.current === key) {
+        armed.current = '';
+        const text = s ? tr('Time is up') : tr('Break is over');
+        if (!useApp.getState().mute) void chime(!!s);
+        if (place !== 'wall') { document.title = text; toast(text); }
+      }
+    };
+    look();
+    return onTick(look);
+  }, [s, rest, place]);
+  return null;
+}
+
+/** A session the phone could not simply take. */
+export function Decision() {
+  const r = useApp((s) => s.wall.find((x) => x.held && x.session.id === s.deciding));
+  return r ? <DecisionDialog key={r.session.id} r={r} /> : null;
+}
+function DecisionDialog({ r }: { r: WallRecord }) {
+  const held = r.held!, other = useApp((s) => ('other' in held ? s.base.focusSession?.[held.other] : undefined)), offset = useApp((s) => s.phone?.utcOffsetMin ?? 0), tasks = useTable('task');
+  const id = r.session.id, later = () => decide(id, 'later'), now = phoneNow();
+  const time = (ms: number) => hhmm(Math.floor(ms / 60000 + offset) % 1440);
+  const card = (s: FocusSession | undefined, title: string, test: string) => (
+    <div className="card" style={{ background: 'var(--surface-sunken)' }} data-testid={test}>
+      <h3 className="muted" style={{ marginBottom: 8 }}>{title}</h3>
+      {s && <><div className="strong">{tasks[s.taskId ?? '']?.title ?? (s.intention || tr('Focus'))}</div><div className="num">{dayShort(s.logicalDay)}, {time(s.startedAt)} – {s.endedAt ? time(s.endedAt) : tr('still running')}</div><div className="muted">{tr('{time} of focus', { time: duration(s.endedAt ? s.focusedMin : focusedMin(s, now)) })}</div></>}
+    </div>
+  );
+  if ('refused' in held) {
+    return (
+      <Dialog title={tr('The phone did not take this session')} onClose={later}>
+        <p className="muted">{tr(held.refused)}</p>
+        <div className="grid" style={{ margin: '16px 0' }}>{card(r.session, tr('On this laptop'), 'session-here')}</div>
+        <div className="row"><button type="button" className="btn grow" onClick={() => downloadFile('apogee-unsent.json', exportQueue())}>{tr('Save as file')}</button><button type="button" className="btn danger grow" onClick={() => decide(id, 'drop')}>{tr('Remove it')}</button></div>
+      </Dialog>
+    );
+  }
+  return (
+    <Dialog title={tr('Two sessions at the same time')} onClose={later}>
+      <p className="muted">{tr('One ran on the phone and one on this laptop. Only one can count. Which one was it?')}</p>
+      <div className="grid" style={{ gridTemplateColumns: '1fr 1fr', margin: '16px 0' }}>{card(other, tr('On the phone'), 'session-phone')}{card(r.session, tr('On this laptop'), 'session-here')}</div>
+      <div className="row"><button type="button" className="btn primary grow" onClick={() => decide(id, 'laptop')}>{tr('Keep the laptop session')}</button><button type="button" className="btn grow" onClick={() => decide(id, 'drop')}>{tr('Keep the phone session')}</button></div>
     </Dialog>
   );
 }

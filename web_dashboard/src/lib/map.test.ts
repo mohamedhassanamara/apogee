@@ -1,7 +1,8 @@
 import { expect, test } from 'vitest';
 import type { Milestone } from '../api/types.gen';
 import { rowsFor, tooEarly } from '../workspaces/GoalMap';
-import { clock, elapsedMs } from '../workspaces/Wall';
+import { elapsedMs } from '../api/wall';
+import { clock } from '../workspaces/Wall';
 
 test('labels share a line only when they do not touch', () => {
   expect(rowsFor([{ at: 0, width: 100 }, { at: 50, width: 100 }, { at: 100, width: 20 }, { at: 160, width: 10 }])).toEqual([0, 1, 0, 0]);

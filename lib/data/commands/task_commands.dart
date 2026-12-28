@@ -77,15 +77,16 @@ Future<Map<String, Object?>> captureToData(Tx tx, Capture c) async {
   };
 }
 
-Future<void> completeTask(Tx tx, Task t, {TaskStatus as = TaskStatus.done, String? day}) async {
+/// [at] is the real moment when it happened earlier than now. [workedMin] of focus prove that it was no quick tick.
+Future<void> completeTask(Tx tx, Task t, {TaskStatus as = TaskStatus.done, String? day, int? at, int workedMin = 0}) async {
   if (t.status == TaskStatus.done || t.status == TaskStatus.dropped) return;
   final on = day ?? tx.today;
-  final done = await tx.put(t.copyWith(status: as, completedAt: tx.now, completedDay: on));
+  final done = await tx.put(t.copyWith(status: as, completedAt: at ?? tx.now, completedDay: on));
   tx.touchedDays.add(on);
   if (as == TaskStatus.done) {
     final priority = done.focusDay != null && done.focusDay!.compareTo(on) <= 0;
     int xp;
-    if (tx.now - done.createdAt < Economy.instantTaskMs) {
+    if (tx.now - done.createdAt < Economy.instantTaskMs && workedMin * 60000 < Economy.instantTaskMs) {
       xp = Economy.instantTask;
     } else if (priority) {
       xp = Economy.priorityTask;

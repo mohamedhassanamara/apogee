@@ -75,6 +75,10 @@ Apogee asks only when you use the feature, and works without each of them.
 4. Both screens show six digits. If they match, tap *Trust this browser* or *Allow once* on the phone.
 5. Keep Mission Control open on the phone. iOS stops the connection when Apogee goes to the background; the laptop then waits, keeps
    your task and plan edits, and sends them when the phone is back.
+6. Only need the timer? On the Focus Wall click *Continue without phone*, then lock the phone. Focus sessions, breaks and the stopwatch
+   run on the laptop alone. Launch Mission Control again later and the sessions arrive with their real times, on the right day.
+   Until then keep the tab open and do not reload it, because the page itself comes from the phone. With another address in the
+   meantime, use *Save as file* and then Data and browser › *Load unsent changes*.
 
 **It does not connect?**
 - Check Settings › Privacy & Security › Local Network › Apogee.

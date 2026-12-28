@@ -61,6 +61,15 @@ class _Hangar extends ConsumerWidget {
             icon: LucideIcons.moon,
           ),
         ],
+        if (m.stoppedByLaptop) ...[
+          const SizedBox(height: Space.md),
+          Notice(
+            tr(
+              'The Focus Wall now runs on the laptop alone. You can lock this phone. Launch Mission Control again to bring the sessions over.',
+            ),
+            icon: LucideIcons.timer,
+          ),
+        ],
         if (m.status == MissionStatus.failed) ...[
           const SizedBox(height: Space.md),
           Notice(
