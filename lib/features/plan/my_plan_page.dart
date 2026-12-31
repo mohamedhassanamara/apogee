@@ -106,7 +106,7 @@ class MyPlanPage extends ConsumerWidget {
               title: goal?.title ?? (text('goal').isEmpty ? tr('Not decided yet') : text('goal')),
               detail: tr('What I want to achieve'),
               chevron: true,
-              onTap: () => ask(tr('What do you want to achieve?'), tr('Pass my exams'), goal?.title ?? text('goal'), setGoal),
+              onTap: () => ask(tr('What do you want to achieve?'), tr('For example: pass my exams'), goal?.title ?? text('goal'), setGoal),
             ),
             ListRow(
               icon: open || text('step').isEmpty ? LucideIcons.footprints : LucideIcons.check,

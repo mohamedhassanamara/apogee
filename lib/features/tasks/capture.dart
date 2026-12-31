@@ -63,8 +63,9 @@ class _CaptureFormState extends ConsumerState<CaptureForm> {
 
   final first = TextEditingController();
 
-  /// Open titles get one optional question, once. Saving again skips it.
-  var asking = false;
+  /// The task that was just saved and sounds open. It gets one optional question; closing the sheet is a fine answer.
+  Task? saved;
+  var where = '';
   static bool _several(String s) => s.trim().split('\n').where((l) => l.trim().isNotEmpty).length > 1;
 
   Future<void> save({required bool more}) async {
@@ -79,18 +80,20 @@ class _CaptureFormState extends ConsumerState<CaptureForm> {
       return;
     }
     final title = CaptureParser(today: ref.read(todayProvider)).parse(text.text.trim(), ignore: ignore).title;
-    if (!asking && !more && ref.read(settingsProvider).flag('askFirstStep') && Vague.isVague(title)) {
-      return setState(() => asking = true);
-    }
+    final ask = !more && ref.read(settingsProvider).flag('askFirstStep') && Vague.isVague(title);
     final r = await act(app, 'task.capture', {
       'text': text.text.trim(),
       'ignore': ignore.toList(),
-      if (first.text.trim().isNotEmpty) 'firstStep': first.text.trim(),
       if (widget.today) 'today': true,
       'data': {'projectId': ?widget.projectId, 'scheduledDay': ?widget.day},
-    }, more);
+    }, more || ask);
     if (r == null || !mounted) return;
-    if (more) {
+    if (ask) {
+      setState(() {
+        saved = Task.fromJson((r.value! as Map).cast<String, Object?>());
+        where = trMsg(r.label);
+      });
+    } else if (more) {
       setState(() {
         added++;
         text.clear();
@@ -102,8 +105,51 @@ class _CaptureFormState extends ConsumerState<CaptureForm> {
     }
   }
 
+  Future<void> addStep() async {
+    final navigator = Navigator.of(context), step = first.text.trim();
+    if (step.isNotEmpty && await ref.act('task.stuck', {'id': saved!.id, 'choice': 'firstStep', 'text': step}) == null) return;
+    navigator.pop();
+  }
+
+  Widget _question(Task t) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      Semantics(
+        liveRegion: true,
+        child: Row(
+          children: [
+            Icon(LucideIcons.check, size: 20, color: context.c.successText),
+            const SizedBox(width: Space.sm),
+            Expanded(child: Text('${t.title}  ·  $where', style: context.t.bodyStrong)),
+          ],
+        ),
+      ),
+      const SizedBox(height: Space.lg),
+      AppField(
+        controller: first,
+        autofocus: true,
+        label: tr('What is the first small step?'),
+        hint: tr('For example: open the folder'),
+        action: TextInputAction.done,
+        onChanged: (_) => setState(() {}),
+        onSubmitted: (_) => addStep(),
+      ),
+      const SizedBox(height: Space.lg),
+      Row(
+        children: [
+          Expanded(
+            child: AppButton(tr('Not needed'), kind: ButtonKind.tonal, onTap: () => Navigator.pop(context)),
+          ),
+          const SizedBox(width: Space.sm),
+          Expanded(child: AppButton(tr('Add step'), onTap: first.text.trim().isEmpty ? null : addStep)),
+        ],
+      ),
+    ],
+  );
+
   @override
   Widget build(BuildContext context) {
+    if (saved case final t?) return _question(t);
     final leading = text.text.length - text.text.trimLeft().length;
     final c = CaptureParser(today: ref.watch(todayProvider)).parse(text.text.trimLeft(), ignore: ignore);
     final parts = [...c.parts]..sort((a, b) => a.start.compareTo(b.start));
@@ -127,19 +173,6 @@ class _CaptureFormState extends ConsumerState<CaptureForm> {
             onSubmitted: (_) => save(more: false),
             maxLines: 5,
             minLines: 1,
-          ),
-        ),
-        Reveal(
-          visible: asking,
-          child: Padding(
-            padding: const EdgeInsets.only(top: Space.lg),
-            child: AppField(
-              controller: first,
-              label: tr('What is the first small step? (optional)'),
-              hint: tr('Open the folder and list what is missing'),
-              action: TextInputAction.done,
-              onSubmitted: (_) => save(more: false),
-            ),
           ),
         ),
         AnimatedSize(

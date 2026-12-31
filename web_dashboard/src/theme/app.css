@@ -291,3 +291,4 @@ table.data { width: 100%; border-collapse: collapse; font-size: 13px; font-varia
 
 /* A task without a time: two short lines say more than one cut word. */
 .ut { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; white-space: normal; line-height: 1.25; overflow-wrap: anywhere; } .untimed { max-height: 112px; }
+.code span + span { margin-inline-start: 0.35em; } .band.work span { color: var(--text-faint); font-weight: 500; }

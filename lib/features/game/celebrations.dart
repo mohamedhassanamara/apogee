@@ -44,7 +44,9 @@ class Celebrations extends Notifier<Celebration?> {
   }
 
   void _flush() {
-    final c = Celebration.of(_events, full: ref.read(settingsProvider).fullGame);
+    final s = ref.read(settingsProvider);
+    // The station introduces itself from the second day on. The first one is about the first task.
+    final c = Celebration.of(_events, full: s.fullGame && s.text('firstDay') != ref.read(todayProvider));
     _events.clear();
     if (c != null) add(c);
   }

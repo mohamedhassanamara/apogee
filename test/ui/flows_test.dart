@@ -25,16 +25,17 @@ void main() {
     await u.end();
   });
 
-  testWidgets('an open title gets one optional question, and saving twice always works', (t) async {
+  testWidgets('an open title is saved at once, then gets one optional question', (t) async {
     final u = await UiHarness.start(t);
     await u.tap(find.bySemanticsLabel('Capture something'));
     await t.enterText(find.byType(TextField).first, 'Taxes');
     await u.settle(2);
     await u.tap(find.text('Save'));
-    expect(find.text('What is the first small step? (optional)'), findsOneWidget);
-    expect(await all<Task>(t, u), isEmpty);
+    expect((await all<Task>(t, u)).single.title, 'Taxes');
+    expect(find.text('What is the first small step?'), findsOneWidget);
     await t.enterText(find.byType(TextField).last, 'Find last year\'s letter');
-    await u.tap(find.text('Save'));
+    await u.settle(2);
+    await u.tap(find.text('Add step'));
     expect((await all<Task>(t, u)).single.title, 'Taxes');
     expect((await all<Subtask>(t, u)).single.title, 'Find last year\'s letter');
     await u.end();

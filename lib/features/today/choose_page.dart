@@ -106,6 +106,7 @@ class _ChoosePageState extends ConsumerState<ChoosePage> {
           child: AppButton(
             ids.isEmpty ? tr('Nothing today') : tr('{n, plural, one{This is my day} other{These # are my day}}', {'n': ids.length}),
             expand: true,
+            kind: ids.isEmpty ? ButtonKind.tonal : ButtonKind.primary,
             onTap: save,
           ),
         ),

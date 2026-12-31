@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../app/actions.dart';
+import '../../data/commands/task_commands.dart' show maxPriorities;
 import '../../app/format.dart';
 import '../../app/providers.dart';
 import '../../core/ui.dart';
@@ -42,7 +43,10 @@ class TodayTab extends ConsumerWidget {
             const _Header(),
             const SizedBox(height: Space.lg),
             const NowCard(),
-            if (others.isNotEmpty) ...[SectionHeader(tr('The rest of your 3')), Anchor('today.others', child: TaskGroup(others))],
+            if (others.isNotEmpty) ...[
+              SectionHeader(others.every((t) => t.status == TaskStatus.done) ? tr('Finished today') : tr('The rest of your 3')),
+              Anchor('today.others', child: TaskGroup(others)),
+            ],
             if (!quiet && step != null && !timed) ...[
               const SizedBox(height: Space.lg),
               SetupCard(step),
@@ -173,8 +177,11 @@ class NowCard extends ConsumerWidget {
         tr('Well done'),
         tr('Everything you chose is finished'),
         tr('The rest of the day is yours.'),
-        minute >= 16 * 60 ? main(tr('Close the day'), close) : null,
-        [second(tr('Pick one more'), () => context.push('/choose'))],
+        // One thing in the morning is a start, not the end of the day.
+        minute >= 16 * 60
+            ? main(tr('Close the day'), close)
+            : (chosen.length < maxPriorities ? main(tr('Pick one more'), () => context.push('/choose')) : null),
+        [if (minute >= 16 * 60 || chosen.length >= maxPriorities) second(tr('Pick one more'), () => context.push('/choose'))],
       ),
       NowKind.close => (
         tr('Evening'),

@@ -21,7 +21,7 @@ const obstacles = <Obstacle>[
     'start',
     'circle',
     Msg('I put it off'),
-    Msg('Sessions start with 10 minutes, and "Just 5 minutes" is always one tap away.'),
+    Msg('A task without a length starts with only 10 minutes, and "Just 5 minutes" is always one tap away.'),
     settings: {'focusMin': 10},
   ),
   Obstacle(

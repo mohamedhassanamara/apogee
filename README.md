@@ -1,16 +1,19 @@
 # Apogee
 
-An iPhone app that organises a life: tasks, goals, habits, routines, sleep, focus, reading, sport, work and screen time, held together
-by a calm space station that grows with what you finish.
+An iPhone app that helps you get the important things done, in four small steps: **Capture** what is on your mind, **Choose** up to three
+things for today, **Do** one at a time, **Close** the day. Once a week, a short **Reset**.
+
+Habits, routines, sleep, social media limits, reading, sport and work tracking are tools: off until you want one. A small space station
+grows with what you finish.
 
 **Mission Control** is the special part. The iPhone serves a full desktop workspace to any laptop on the same network. There is no cloud,
 no account and no tracking. Everything stays on the phone.
 
 | | |
 |---|---|
-| ![Today](docs/screenshots/iphone-large-light/today.png) | ![Station](docs/screenshots/iphone-large-dark/station.png) |
+| ![Today](docs/clarity/after/phone/large-light/today.webp) | ![Choose your 3](docs/clarity/after/phone/large-dark/choose.webp) |
 
-![Week Planner](docs/screenshots/dashboard-1280-light/planner.png)
+![Plan on the laptop](docs/clarity/after/laptop/1280-light/plan.webp)
 
 ## What you need
 
@@ -52,7 +55,7 @@ Start with Lite.
 6. **Trust yourself, once.** If iOS says *Untrusted Developer*, open Settings › General › VPN & Device Management and trust your account.
 
 If Xcode says the identifier is not available, choose another one in step 2. Changing it later makes a new app with empty data, so export a
-backup first (Me › Settings › Privacy and data › Save a full backup).
+backup first (Profile › Your data › Save a full backup).
 
 ## Permissions
 
@@ -60,25 +63,25 @@ Apogee asks only when you use the feature, and works without each of them.
 
 | Permission | When | What it is for |
 |---|---|---|
-| Notifications | Welcome or Me › Notifications | Reminders, end of a focus session, wake-up below iOS 26 |
+| Notifications | First plan or Profile › Reminders | Reminders, end of a session, wake-up below iOS 26 |
 | Alarms (iOS 26) | When you switch on the wake-up alarm | Rings in Silent mode too |
 | Local network | First start of Mission Control | Lets the laptop reach the phone |
 | Health | Sleep or Sport | Reads sleep, workouts and steps. Writes nothing |
-| Screen Time (Full) | Me › Screen time | Measuring and closing apps |
+| Screen Time (Full) | Profile › Social media limits | Measuring and closing apps |
 | Face ID | When you switch on the lock | Your passcode always works too |
 
 ## Open Mission Control
 
 1. Put phone and laptop on the same Wi-Fi.
-2. On the phone: Me › **Mission Control** › *Launch Mission Control*. The first time, allow *Local Network*.
+2. On the phone: Profile › **Use Apogee on your laptop** › *Turn on Mission Control*. The first time, allow *Local Network*.
 3. Type the address from the phone into the laptop's browser, for example `http://192.168.1.23:8090`.
 4. Both screens show six digits. If they match, tap *Trust this browser* or *Allow once* on the phone.
 5. Keep Mission Control open on the phone. iOS stops the connection when Apogee goes to the background; the laptop then waits, keeps
    your task and plan edits, and sends them when the phone is back.
-6. Only need the timer? On the Focus Wall click *Continue without phone*, then lock the phone. Focus sessions, breaks and the stopwatch
-   run on the laptop alone. Launch Mission Control again later and the sessions arrive with their real times, on the right day.
+6. Only need the timer? Under Tools › Session click *Continue without phone*, then lock the phone. Sessions, breaks and the stopwatch
+   run on the laptop alone. Turn Mission Control on again later and the sessions arrive with their real times, on the right day.
    Until then keep the tab open and do not reload it, because the page itself comes from the phone. With another address in the
-   meantime, use *Save as file* and then Data and browser › *Load unsent changes*.
+   meantime, use *Save as file* and then Tools › Backup and files › *Load unsent changes*.
 
 **It does not connect?**
 - Check Settings › Privacy & Security › Local Network › Apogee.
@@ -103,7 +106,7 @@ dart run tool/dev_server.dart --demo
 Browser tests run against that server:
 
 ```bash
-cd web_dashboard && npm install && npx playwright install chromium && npx playwright test connection workspaces plus
+cd web_dashboard && npm install && npx playwright install chromium && npx playwright test
 ```
 
 After changing the dashboard, `tool/build_dashboard.sh` puts the finished files into the app.
@@ -126,4 +129,5 @@ repository on GitHub and choose Settings › Pages › Source › **GitHub Actio
 | [docs/SCREEN_TIME.md](docs/SCREEN_TIME.md) | Full and Lite, Apple's approval, what iOS allows |
 | [docs/API.md](docs/API.md) | The API between phone and laptop |
 | [docs/DECISIONS.md](docs/DECISIONS.md) | Why things are the way they are |
-| [docs/screenshots](docs/screenshots) | App and dashboard in light and dark |
+| [docs/clarity](docs/clarity) | The redesign: method, words, decisions, pictures before and after |
+| [docs/screenshots](docs/screenshots) | The app before the redesign |

@@ -73,7 +73,7 @@ export function Pair({ onBack }: { onBack?: () => void }) {
         {step.s === 'waiting' ? (
           <>
             <h1>{tr('Compare this code')}</h1>
-            <div className="code" data-testid="code" aria-live="polite">{step.code}</div>
+            <div className="code" data-testid="code" aria-live="polite"><span>{step.code.slice(0, 3)}</span><span>{step.code.slice(3)}</span></div>
             <p className="muted">{tr('Your phone shows the same six digits. Allow this browser there if they match.')}</p>
             <p className="faint small num">{tr('{n, plural, one{# second left} other{# seconds left}}', { n: left })}</p>
           </>

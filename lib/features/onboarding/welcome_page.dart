@@ -129,7 +129,13 @@ class _WelcomePageState extends ConsumerState<WelcomePage> {
         Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            AppField(controller: goal, autofocus: true, hint: tr('Pass my exams'), maxLength: 120, onChanged: (_) => setState(() {})),
+            AppField(
+              controller: goal,
+              autofocus: true,
+              hint: tr('Write it, or pick one below'),
+              maxLength: 120,
+              onChanged: (_) => setState(() {}),
+            ),
             const SizedBox(height: Space.md),
             Wrap(
               spacing: Space.sm,
@@ -153,7 +159,7 @@ class _WelcomePageState extends ConsumerState<WelcomePage> {
             AppField(
               controller: first,
               autofocus: true,
-              hint: tr('List the topics I have to study'),
+              hint: tr('For example: list the topics I have to study'),
               maxLength: 120,
               onChanged: (_) => setState(() {}),
             ),
