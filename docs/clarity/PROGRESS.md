@@ -12,7 +12,6 @@ Branch `feature/clarity-redesign`. Read `DECISIONS.md`, `WORDS.md`, `INVENTORY.m
 - [x] 8 Tutorials on both platforms
 - [x] 9 Clarity checks, fixes, full tests
 - [x] 10 Website
-- [ ] 11 Report
+- [x] 11 Report
 
-Restore at the very end: the simulator's original Apogee database was moved to
-`Library/Application Support/kept-original/` inside the app container (a full copy also in `~/apogee-sim-backup/before-clarity`).
+The simulator's original Apogee database is back in place (31 December 2026). A copy stays in `~/apogee-sim-backup/before-clarity`.

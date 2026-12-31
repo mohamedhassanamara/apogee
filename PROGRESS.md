@@ -31,4 +31,4 @@ Details and checklist: `docs/clarity/PROGRESS.md`
 - [x] Phone: three tabs, Today, sessions, Choose, Close, onboarding, plan, tools, Progress, quiet game
 - [x] Laptop: Today, Plan, Progress, a Tools menu; tools that are off on the phone stay hidden
 - [x] Tutorials: 16 on the phone, 10 on the laptop, on sample data; Learn library, offers
-- [ ] Clarity checks, website, report
+- [x] Clarity checks, website, report (`docs/clarity/REPORT.md`)
