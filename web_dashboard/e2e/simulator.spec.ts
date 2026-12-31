@@ -28,7 +28,7 @@ for (const host of ['localhost', lan!]) {
     await connect(page, host);
     const find = async () => ((await page.evaluate(async () => (await fetch('/api/v1/entities/task')).json())).items as { title: string; scheduledMin: number | null; status: string; estimateMin: number }[]).filter((t) => t.title.startsWith(name));
 
-    await page.keyboard.press('3');
+    await page.keyboard.press('4');
     await page.getByRole('button', { name: 'Paste a list' }).click();
     await page.getByRole('textbox', { name: 'List' }).fill(`${name} A 60m\n${name} B 60m`);
     await page.getByRole('button', { name: 'Add 2 tasks' }).click();

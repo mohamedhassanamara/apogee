@@ -1,7 +1,7 @@
 import { pair, test } from './phone';
 
 /** Pictures of every workspace: SHOTS=folder npx playwright test shots */
-const places = ['bridge', 'planner', 'tasks', 'routines', 'insights', 'goals', 'review', 'wall', 'station', 'rules', 'import', 'print', 'data'];
+const places = ['today', 'plan', 'progress', 'tasks', 'goals', 'timer', 'reset', 'insights', 'routines', 'station', 'import', 'rules', 'print', 'data', 'learn'];
 test.skip(!process.env.SHOTS, 'only on request');
 test.use({ options: ['--demo'] });
 for (const [w, h] of [[1280, 800], [1920, 1080]] as const) {
@@ -27,13 +27,13 @@ for (const [w, h] of [[1280, 800], [1920, 1080]] as const) {
       await page.waitForTimeout(400);
       await shot('rule-edit');
       await phone.run('focus.start', { plannedMin: 50, intention: 'First draft of the outline' });
-      await page.goto(`http://localhost:${phone.port}/#/wall`);
-      await shot('wall-running');
+      await page.goto(`http://localhost:${phone.port}/#/timer`);
+      await shot('timer-running');
       await phone.run('focus.cancel');
-      await page.goto(`http://localhost:${phone.port}/#/planner`);
+      await page.goto(`http://localhost:${phone.port}/#/plan`);
       await page.getByRole('button', { name: 'Week after' }).click();
       await page.getByRole('button', { name: 'Auto-plan' }).click();
-      await shot('planner-auto');
+      await shot('plan-auto');
       if (w === 1280 && theme === 'dark') console.log(await page.locator('.gridwrap').evaluate((e) => [e.scrollTop, e.scrollHeight, e.clientHeight]));
       await page.goto(`http://localhost:${phone.port}/#/tasks`);
       await page.getByRole('button', { name: 'Board', exact: true }).click();

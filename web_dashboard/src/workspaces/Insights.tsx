@@ -114,7 +114,7 @@ function Areas({ data }: { data: Record<string, number> }) {
   const areas = useTable('area'), rows = Object.entries(data).filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]), max = rows[0]?.[1] ?? 1;
   return (
     <Card title={tr('Time by area')}>
-      {!rows.length && <Empty title={tr('No recorded time yet')} text={tr('Focus sessions, work, reading and workouts add up here.')} />}
+      {!rows.length && <Empty title={tr('No recorded time yet')} text={tr('Sessions, work, reading and workouts add up here.')} />}
       <div className="areas">
         {rows.slice(0, 9).map(([id, v]) => <div key={id} title={`${areas[id]?.name ?? tr('Without area')}: ${duration(v)}`}><span className="cut">{areas[id]?.name ?? tr('Without area')}</span><span className="track"><i style={{ width: `${(v / max) * 100}%` }} /></span><span className="num muted">{duration(v)}</span></div>)}
       </div>

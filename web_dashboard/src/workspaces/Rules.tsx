@@ -11,7 +11,7 @@ import { Card, cx, Empty } from '../ui';
 type Args = Record<string, string | number | boolean | undefined>;
 interface Draft { id?: string; name: string; trigger: string; triggerArgs: Args; action: string; actionArgs: Args }
 const triggers = () => [['routineDone', tr('I finish a routine')], ['habitKept', tr('I keep a habit')], ['taskDone', tr('I complete a task')], ['focusDone', tr('a focus session ends')], ['launch', tr('I finish the morning launch')], ['landing', tr('I finish the evening landing')]] as const;
-const actions = () => [['startFocus', tr('start a focus session')], ['startRoutine', tr('start a routine')], ['createTask', tr('add a task')], ['logHabit', tr('keep a habit')]] as const;
+const actions = () => [['startFocus', tr('start a session')], ['startRoutine', tr('start a routine')], ['createTask', tr('add a task')], ['logHabit', tr('keep a habit')]] as const;
 const blank = (): Draft => ({ name: '', trigger: 'routineDone', triggerArgs: {}, action: 'startFocus', actionArgs: { plannedMin: 50 } });
 
 export function RuleBuilder() {
@@ -60,7 +60,7 @@ function sentence(r: Pick<Rule, 'trigger' | 'triggerArgs' | 'action' | 'actionAr
     : r.trigger === 'habitKept' && t.habitId ? tr('I keep "{title}"', { title: n.habit[t.habitId as string]?.title ?? gone })
       : r.trigger === 'taskDone' && t.areaId ? tr('I complete a task in {area}', { area: n.area[t.areaId as string]?.name ?? gone })
         : triggers().find(([k]) => k === r.trigger)?.[1] ?? r.trigger;
-  const then = r.action === 'startFocus' ? tr('start {n} minutes of focus', { n: a.plannedMin })
+  const then = r.action === 'startFocus' ? tr('start a session of {n} minutes', { n: a.plannedMin })
     : r.action === 'startRoutine' ? tr('start "{title}"', { title: n.routine[a.routineId as string]?.title ?? gone })
       : r.action === 'createTask' ? tr('add the task "{title}"', { title: a.title })
         : tr('keep "{title}"', { title: n.habit[a.habitId as string]?.title ?? gone });

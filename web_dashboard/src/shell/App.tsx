@@ -1,47 +1,17 @@
-import { CalendarRange, ChartSpline, Command, Gauge, HardDriveDownload, Keyboard, ListChecks, Map as MapIcon, MoonStar, NotebookPen, Plus, Printer, Repeat, Satellite, Sparkles, Sun, Timer, Zap } from 'lucide-react';
-import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
+import { ChevronDown, MoonStar, Plus, Search, Wrench } from 'lucide-react';
+import { useEffect, useMemo, useState } from 'react';
 import { exportQueue, retryNow, undoLast, useApp } from '../api/store';
 import { tr } from '../i18n';
 import { downloadFile } from '../lib/id';
 import { layerOpen, typing } from '../ui';
-import { Bridge } from '../workspaces/Bridge';
-import { Data } from '../workspaces/Data';
-import { StationDesigner } from '../workspaces/Designer';
-import { GoalMap } from '../workspaces/GoalMap';
-import { Import } from '../workspaces/Import';
-import { Planner } from '../workspaces/Planner';
-import { PrintWeek } from '../workspaces/Print';
-import { Routines } from '../workspaces/Routines';
-import { RuleBuilder } from '../workspaces/Rules';
-import { Tasks } from '../workspaces/Tasks';
-import { FocusWall } from '../workspaces/Wall';
 import { Capture } from './Capture';
 import { Bell, Celebrations, Conflicts, Decision, Toasts } from './Layers';
-import { go, setUi, toggleTheme, usePlace, useUi, type Place } from './nav';
+import { go, setUi, usePlace, useUi } from './nav';
 import { Pair } from './Pair';
+import { Stuck } from './Stuck';
 import { Keys, Palette } from './Palette';
+import { LearnIcon, places, type PlaceInfo, useFullGame, useTools } from './places';
 import { TaskDrawer } from './TaskDrawer';
-
-// The chart library is the largest part, so it only loads with its workspace.
-const ReviewWorkshop = lazy(() => import('../workspaces/Review').then((m) => ({ default: m.ReviewWorkshop })));
-const InsightsLab = lazy(() => import('../workspaces/Insights').then((m) => ({ default: m.InsightsLab })));
-
-export interface PlaceInfo { id: Place; title: string; icon: typeof Gauge; key?: string; flush?: boolean; gap?: boolean; view: () => React.ReactNode }
-export const places = (): PlaceInfo[] => [
-  { id: 'bridge', title: tr('Bridge'), icon: Gauge, key: '1', view: () => <Bridge /> },
-  { id: 'planner', title: tr('Week Planner'), icon: CalendarRange, key: '2', flush: true, view: () => <Planner /> },
-  { id: 'tasks', title: tr('Task Workbench'), icon: ListChecks, key: '3', flush: true, view: () => <Tasks /> },
-  { id: 'routines', title: tr('Routine Studio'), icon: Repeat, key: '4', view: () => <Routines /> },
-  { id: 'insights', title: tr('Insights Lab'), icon: ChartSpline, key: '5', view: () => <Suspense fallback={null}><InsightsLab /></Suspense> },
-  { id: 'goals', title: tr('Goal Map'), icon: MapIcon, key: '6', view: () => <GoalMap /> },
-  { id: 'review', title: tr('Review Workshop'), icon: NotebookPen, key: '7', view: () => <Suspense fallback={null}><ReviewWorkshop /></Suspense> },
-  { id: 'wall', title: tr('Focus Wall'), icon: Timer, key: '8', flush: true, view: () => <FocusWall /> },
-  { id: 'station', title: tr('Station Designer'), icon: Satellite, key: '9', view: () => <StationDesigner /> },
-  { id: 'rules', title: tr('Rule Builder'), icon: Zap, key: '0', gap: true, view: () => <RuleBuilder /> },
-  { id: 'import', title: tr('AI plan import'), icon: Sparkles, view: () => <Import /> },
-  { id: 'print', title: tr('Printable week'), icon: Printer, view: () => <PrintWeek /> },
-  { id: 'data', title: tr('Data and browser'), icon: HardDriveDownload, view: () => <Data /> },
-];
 
 export function App() {
   return <><Bell /><Workspace /></>;
@@ -55,8 +25,10 @@ function Workspace() {
   const holding = useApp((s) => s.wall.length > 0 || s.pending.length > 0 || s.rest !== null), [door, setDoor] = useState(false);
   useEffect(() => { if (connection !== 'unpaired') setDoor(false); }, [connection]);
   const ui = useUi();
-  const all = useMemo(places, []);
-  const here = all.find((p) => p.id === place) ?? all[0]!;
+  const tools = useTools(), full = useFullGame();
+  const all = useMemo(() => places(tools, full), [tools, full]);
+  const here = all.find((p) => p.id === place) ?? all[1]!;
+  const [more, setMore] = useState(false), open = more || !!here.tool;
   useEffect(() => { document.title = `${here.title} · ${tr('Mission Control')}`; }, [here.title]);
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
@@ -67,7 +39,7 @@ function Workspace() {
       if (mod && e.key.toLowerCase() === 'z' && !(typing(e) && (e.target as HTMLElement).tagName !== 'SELECT')) { e.preventDefault(); void undoLast(); return; }
       if (typing(e)) return;
       if (mod || e.altKey) return;
-      if (e.key === '?') setUi({ dialog: 'keys' });
+      if (e.key === '?') go('learn');
       else if (e.key === 'n' || e.key === 'c') { e.preventDefault(); setUi({ dialog: 'capture' }); }
       else { const p = all.find((x) => x.key === e.key); if (p) go(p.id); }
     };
@@ -80,22 +52,20 @@ function Workspace() {
   if (!phone || connection === 'revoked' || (connection === 'unpaired' && (door || !holding))) return connection === 'starting' ? <div className="dock" /> : <Pair onBack={phone && holding && connection === 'unpaired' ? () => setDoor(false) : undefined} />;
   return (
     <div className="shell">
-      <nav className="rail" aria-label={tr('Workspaces')}>
-        <div className="brand"><img src="./icon.svg" alt="" /><span>{tr('Mission Control')}</span></div>
-        {all.map((p) => (
-          <button type="button" key={p.id} className={p.gap ? 'nav gap' : 'nav'} aria-current={p.id === here.id ? 'page' : undefined} onClick={() => go(p.id)} title={p.title}>
-            <p.icon size={18} /><span>{p.title}</span>{p.key && <kbd>{p.key}</kbd>}
-          </button>
-        ))}
+      <nav className="rail" aria-label={tr('Areas')}>
+        <div className="brand"><img src="./icon.svg" alt="" /><span>{tr('Mission Control')}<small>{tr('Apogee on your laptop')}</small></span></div>
+        {all.filter((p) => !p.tool && p.id !== 'learn').map((p) => <NavItem key={p.id} p={p} on={p.id === here.id} big />)}
+        <button type="button" className="nav more" aria-expanded={open} onClick={() => (here.tool ? go('plan') : setMore(!more))} title={tr('Tools')} data-tour="nav.tools"><Wrench size={18} /><span>{tr('Tools')}</span><ChevronDown size={15} className="chev" /></button>
+        {open && <div className="tools">{all.filter((p) => p.tool).map((p) => <NavItem key={p.id} p={p} on={p.id === here.id} />)}</div>}
+        <span className="grow" />
+        <button type="button" className="nav" aria-current={place === 'learn' ? 'page' : undefined} onClick={() => go('learn')} title={tr('Learn')} data-tour="nav.learn"><LearnIcon size={18} /><span>{tr('Learn')}</span><kbd>?</kbd></button>
       </nav>
       <div className="main">
         <header className="top">
-          <h1 className="grow">{here.title}</h1>
+          <div className="grow"><h1>{here.title}</h1><p className="muted small">{here.line}</p></div>
           <Status />
-          <button type="button" className="btn quiet icon" aria-label={tr('Search and commands')} title={tr('Search and commands')} onClick={() => setUi({ dialog: 'palette' })}><Command size={17} /></button>
-          <button type="button" className="btn quiet icon" aria-label={tr('Keyboard shortcuts')} title={tr('Keyboard shortcuts')} onClick={() => setUi({ dialog: 'keys' })}><Keyboard size={17} /></button>
-          <button type="button" className="btn quiet icon" aria-label={tr('Change theme')} title={tr('Change theme')} onClick={toggleTheme}><Sun size={17} /></button>
-          <button type="button" className="btn primary" onClick={() => setUi({ dialog: 'capture' })}><Plus size={17} />{tr('New task')}</button>
+          <button type="button" className="btn quiet" title={tr('Search and commands')} onClick={() => setUi({ dialog: 'palette' })} data-tour="top.search"><Search size={16} />{tr('Search')}<kbd>⌘K</kbd></button>
+          <button type="button" className="btn primary" onClick={() => setUi({ dialog: 'capture' })} title={tr('New task, key N')} data-tour="top.new"><Plus size={17} />{tr('New task')}<kbd>N</kbd></button>
         </header>
         <div className="col" style={{ minHeight: 0, gap: 0 }}>
           <Offline onConnect={() => setDoor(true)} />
@@ -106,15 +76,20 @@ function Workspace() {
       {ui.dialog === 'palette' && <Palette places={all} />}
       {ui.dialog === 'keys' && <Keys />}
       {ui.task && <TaskDrawer id={ui.task} />}
+      {ui.stuck && <Stuck id={ui.stuck} />}
       <Conflicts /><Decision /><Toasts /><Celebrations />
     </div>
   );
 }
 
+function NavItem({ p, on, big }: { p: PlaceInfo; on: boolean; big?: boolean }) {
+  return <button type="button" className={big ? 'nav big' : 'nav'} aria-current={on ? 'page' : undefined} onClick={() => go(p.id)} title={p.line} data-tour={`nav.${p.id}`}><p.icon size={big ? 19 : 16} /><span>{p.title}</span>{p.key && <kbd>{p.key}</kbd>}</button>;
+}
+
 function Status() {
   const c = useApp((s) => s.connection), n = useApp((s) => s.pending.length + s.wall.filter((r) => !r.held).length);
   if (c === 'online') return <span className={n ? 'link busy' : 'link'} data-testid="status">{n ? tr('Saving') : tr('Phone connected')}</span>;
-  return <span className="link off" data-testid="status">{c === 'asleep' ? tr('Phone asleep') : c === 'stopped' ? tr('Closed on the phone') : c === 'unpaired' ? tr('Not connected') : tr('Reconnecting')}</span>;
+  return <span className="link off" data-testid="status">{c === 'asleep' ? tr('Phone asleep') : c === 'stopped' ? tr('Turned off on the phone') : c === 'unpaired' ? tr('Not connected') : tr('Reconnecting')}</span>;
 }
 
 function Offline({ onConnect }: { onConnect: () => void }) {
@@ -124,7 +99,7 @@ function Offline({ onConnect }: { onConnect: () => void }) {
     <div className="banner" role="status">
       <MoonStar size={18} />
       <span className="grow">
-        {c === 'unpaired' ? tr('The phone is back. It has to allow this browser again.') : c === 'stopped' ? tr('Mission Control was closed on the phone. Launch it again to reconnect.') : tr('Phone is asleep, open Apogee to reconnect.')}{' '}
+        {c === 'unpaired' ? tr('The phone is back. It has to allow this browser again.') : c === 'stopped' ? tr('Mission Control was turned off on the phone. Turn it on again to reconnect.') : tr('Phone is asleep, open Apogee to reconnect.')}{' '}
         <span data-testid="unsent">{n ? tr('{n, plural, one{# change waits here.} other{# changes wait here.}}', { n }) : tr('You can keep planning, changes wait here.')}</span>
         {n > 0 && !trusted && <> {tr('Keep this tab open, or save them as a file.')}</>}
       </span>

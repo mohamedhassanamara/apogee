@@ -4,10 +4,13 @@ for (const host of ['localhost', lan]) {
   test(`pairing and live sync both ways through ${host === 'localhost' ? 'localhost' : 'the network address'}`, async ({ page, phone }) => {
     test.skip(!host, 'no network address on this Mac');
     await pair(page, phone, host!);
-    const today = page.getByTestId('today');
+    await page.keyboard.press('1');
+    const today = page.getByTestId('rest');
+    const open = () => today.getByRole('button', { name: /planned for today/ });
     const t = await phone.run('task.create', { data: { title: 'From the phone' } });
     const day = (await phone.run('task.schedule', { id: t.id, day: new Date().toLocaleDateString('sv') })) ?? null;
     expect(day).toBeNull();
+    await open().click();
     await expect(today.getByText('From the phone')).toBeVisible();
 
     await page.keyboard.press('n');
@@ -28,6 +31,8 @@ test('a sleeping phone: edits wait, then arrive in order exactly once', async ({
   await pair(page, phone);
   const today = new Date().toLocaleDateString('sv');
   const t = await phone.run('task.create', { data: { title: 'Water the plants', scheduledDay: today } });
+  await page.keyboard.press('1');
+  await page.getByRole('button', { name: /planned for today/ }).click();
   await expect(page.getByText('Water the plants')).toBeVisible();
   await phone.suspend();
   await expect(page.getByText('Phone is asleep, open Apogee to reconnect.')).toBeVisible();

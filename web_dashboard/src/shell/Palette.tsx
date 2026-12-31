@@ -1,11 +1,12 @@
-import { Check, CheckSquare, ClipboardList, Copy, Flag, FolderOpen, Focus, HardDriveDownload, Pause, Play, Plus, Repeat, Sun, Undo2, Wand2, type LucideIcon } from 'lucide-react';
+import { Check, CheckSquare, ClipboardList, Copy, Flag, FolderOpen, Focus, GraduationCap, Keyboard, Pause, Play, Plus, Repeat, Sun, Undo2, Wand2, type LucideIcon } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { focusAct, run, undoLast, useList, useTable, useToday } from '../api/store';
 import { tr } from '../i18n';
 import { isOpen } from '../lib/plan';
 import { Dialog } from '../ui';
-import { habitDue } from '../workspaces/Bridge';
-import type { PlaceInfo } from './App';
+import { habitDue } from '../workspaces/Today';
+import { Shortcuts } from '../workspaces/Learn';
+import type { PlaceInfo } from './places';
 import { go, setUi, toggleTheme, useUi, wish } from './nav';
 
 interface Entry { id: string; group: string; title: string; icon: LucideIcon; hint?: string; run: () => void }
@@ -36,19 +37,20 @@ export function Palette({ places }: { places: PlaceInfo[] }) {
       add('t-done', tr('Complete "{title}"', { title: current.title }), Check, () => void run('task.complete', { id: current.id }), undefined, g);
       add('t-today', tr('Plan for today'), CheckSquare, () => void run('task.schedule', { id: current.id, day: today, min: null }), undefined, g);
       add('t-copy', tr('Duplicate'), Copy, () => void run('task.duplicate', { id: current.id }), undefined, g);
-      if (!focus) add('t-focus', tr('Focus on it for 25 minutes'), Focus, () => void focusAct('start', { taskId: current.id, plannedMin: 25 }), undefined, g);
+      if (!focus) add('t-focus', tr('Start a session of 25 minutes'), Focus, () => void focusAct('start', { taskId: current.id, plannedMin: 25 }), undefined, g);
     }
     add('new', tr('New task'), Plus, () => setTimeout(() => setUi({ dialog: 'capture' })), 'N');
     add('undo', tr('Undo'), Undo2, () => void undoLast(), '⌘Z');
-    add('auto', tr('Auto-plan this week'), Wand2, () => wish('planner', 'autoplan'));
+    add('auto', tr('Auto-plan this week'), Wand2, () => wish('plan', 'autoplan'));
     add('paste', tr('Paste a list of tasks'), ClipboardList, () => wish('tasks', 'paste'));
     if (focus) {
-      add('f-pause', focus.status === 'paused' ? tr('Continue the focus session') : tr('Pause the focus session'), focus.status === 'paused' ? Play : Pause, () => void focusAct(focus.status === 'paused' ? 'resume' : 'pause'));
-      add('f-end', tr('Finish the focus session'), Check, () => void focusAct('finish'));
-    } else for (const m of [25, 50]) add(`f${m}`, tr('Focus for {n} minutes', { n: m }), Focus, () => void focusAct('start', { plannedMin: m }));
+      add('f-pause', focus.status === 'paused' ? tr('Continue the session') : tr('Pause the session'), focus.status === 'paused' ? Play : Pause, () => void focusAct(focus.status === 'paused' ? 'resume' : 'pause'));
+      add('f-end', tr('Finish the session'), Check, () => void focusAct('finish'));
+    } else for (const m of [25, 50]) add(`f${m}`, tr('Start a session of {n} minutes', { n: m }), Focus, () => void focusAct('start', { plannedMin: m }));
     for (const h of habits) if (!Object.values(logs).some((x) => x.habitId === h.id && x.logicalDay === today && x.level !== 'partial')) add(`h${h.id}`, tr('Keep habit: {title}', { title: h.title }), Repeat, () => void run('habit.log', { id: h.id }));
     add('theme', tr('Change theme'), Sun, toggleTheme);
-    add('data', tr('Export, backup and this browser'), HardDriveDownload, () => go('data'));
+    add('keys', tr('Keyboard shortcuts'), Keyboard, () => setTimeout(() => setUi({ dialog: 'keys' })));
+    add('learn', tr('Learn'), GraduationCap, () => go('learn'), '?');
     for (const p of places) add(`p-${p.id}`, p.title, p.icon, () => go(p.id), p.key, tr('Go to'));
     for (const t of tasks) add(t.id, t.title, CheckSquare, () => setUi({ task: t.id }), projects.find((p) => p.id === t.projectId)?.title, tr('Tasks'));
     for (const g of goals) add(g.id, g.title, Flag, () => go('goals'), undefined, tr('Goals'));
@@ -80,17 +82,18 @@ export function Palette({ places }: { places: PlaceInfo[] }) {
   );
 }
 
-export function Keys() {
-  const groups: [string, [string, string][]][] = [
-    [tr('Everywhere'), [['⌘K / Ctrl K', tr('Search and commands')], ['N', tr('New task')], ['⌘Z / Ctrl Z', tr('Undo, up to 20 steps')], ['1 – 9, 0', tr('Switch workspace')], ['?', tr('This list')], ['Esc', tr('Close what is on top')]]],
-    [tr('Task Workbench'), [['J / K', tr('Next and previous task')], ['Shift J / K', tr('Extend the selection')], ['Space', tr('Select')], ['⌘A / Ctrl A', tr('Select all')], ['Enter', tr('Open details')], ['E', tr('Rename')], ['X', tr('Complete')], ['T', tr('Plan for today')], ['/', tr('Search')], ['⌘V / Ctrl V', tr('Paste a list of tasks')], ['Delete', tr('Move to trash')]]],
-    [tr('Week Planner, on a selected item'), [['↑ ↓', tr('Move by 15 minutes')], ['← →', tr('Move to another day')], ['Shift ↑ ↓', tr('Shorter or longer')], ['D', tr('Duplicate')], ['L', tr('Lock or unlock')], ['X', tr('Complete')], ['Enter', tr('Open details')], ['Delete', tr('Back to the backlog')], [tr('Alt and drag'), tr('Copy')], [tr('Double click'), tr('New at this time')]]],
-    [tr('Goal Map, on a milestone'), [['← →', tr('Move by a day')], ['Shift ← →', tr('Move by a week')], ['Enter', tr('Open details')]]],
+export const shortcuts = (): [string, [string, string][]][] => [
+    [tr('Everywhere'), [['⌘K / Ctrl K', tr('Search and commands')], ['N', tr('New task')], ['⌘Z / Ctrl Z', tr('Undo, up to 20 steps')], ['1 – 9', tr('Open an area or a tool')], ['?', tr('Learn')], ['Esc', tr('Close what is on top')]]],
+    [tr('All tasks'), [['J / K', tr('Next and previous task')], ['Shift J / K', tr('Extend the selection')], ['Space', tr('Select')], ['⌘A / Ctrl A', tr('Select all')], ['Enter', tr('Open details')], ['E', tr('Rename')], ['X', tr('Complete')], ['T', tr('Plan for today')], ['/', tr('Search')], ['⌘V / Ctrl V', tr('Paste a list of tasks')], ['Delete', tr('Move to trash')]]],
+    [tr('Plan, on a selected item'), [['↑ ↓', tr('Move by 15 minutes')], ['← →', tr('Move to another day')], ['Shift ↑ ↓', tr('Shorter or longer')], ['D', tr('Duplicate')], ['L', tr('Lock or unlock')], ['X', tr('Complete')], ['Enter', tr('Open details')], ['Delete', tr('Take it off the day')], [tr('Alt and drag'), tr('Copy')], [tr('Double click'), tr('New at this time')]]],
+    [tr('Goals, on a milestone'), [['← →', tr('Move by a day')], ['Shift ← →', tr('Move by a week')], ['Enter', tr('Open details')]]],
     [tr('Other'), [['Alt ↑ ↓', tr('Move a routine step')], ['← →', tr('Move a card on the board')]]],
   ];
+
+export function Keys() {
   return (
     <Dialog title={tr('Keyboard shortcuts')} className="wide" onClose={() => setUi({ dialog: null })}>
-      <div className="keys">{groups.map(([g, l]) => <section key={g}><h3 className="muted">{g}</h3>{l.map(([k, t]) => <div key={k + t} className="row between"><span>{t}</span><kbd>{k}</kbd></div>)}</section>)}</div>
+      <Shortcuts />
     </Dialog>
   );
 }

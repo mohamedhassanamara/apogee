@@ -1,6 +1,6 @@
 import { DndContext, DragOverlay, PointerSensor, useDraggable, useDroppable, useSensor, useSensors } from '@dnd-kit/core';
 import { useVirtualizer } from '@tanstack/react-virtual';
-import { ArrowDown, ArrowUp, Bookmark, CalendarDays, Check, ClipboardList, Search, Star, Trash2, X } from 'lucide-react';
+import { ArrowDown, ArrowUp, Bookmark, CalendarDays, Check, ClipboardList, ListFilter, Search, Star, Trash2, X } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { run, toast, useList, useTable, useToday } from '../api/store';
 import type { Task, TaskStatus } from '../api/types.gen';
@@ -22,7 +22,7 @@ export function Tasks() {
   const [f, setF] = useState<TaskFilter>(noFilter);
   const [sort, setSort] = useState<Sort>({ key: 'sortOrder', down: false });
   const [picked, setPicked] = useState<Set<string>>(new Set());
-  const [cursor, setCursor] = useState(0);
+  const [cursor, setCursor] = useState(0), [filters, setFilters] = useState(false);
   const [renaming, setRenaming] = useState<string | null>(null);
   const [paste, setPaste] = useState<string | null>(null);
   const drawer = useUi().task;
@@ -117,15 +117,19 @@ export function Tasks() {
       <div className="row wrap">
         <Seg label={tr('View')} value={view} onChange={setView} options={[['table', tr('Table')], ['board', tr('Board')]]} />
         <div className="searchbox" style={{ width: 210 }}><Search size={15} /><input ref={search} className="field" aria-label={tr('Search tasks')} placeholder={tr('Search, press /')} value={f.text} onChange={(e) => setF({ ...f, text: e.target.value })} onKeyDown={(e) => { if (e.key === 'Escape' || e.key === 'Enter') e.currentTarget.blur(); }} /></div>
-        {view === 'table' && pick('status', tr('Status'), [['open', tr('Open')], ['inbox', tr('Inbox')], ['someday', tr('Someday')], ['done', tr('Done')], ['all', tr('All')]])}
+        <button type="button" className={cx('btn', filtered && 'on')} aria-expanded={filters} onClick={() => setFilters(!filters)}><ListFilter size={16} />{tr('Filter')}</button>
+        {!filters && filtered && <button type="button" className="btn quiet small" onClick={() => setF(noFilter)}><X size={14} />{tr('Clear')}</button>}
+        <button type="button" className="btn end" onClick={() => setPaste('')}><ClipboardList size={16} />{tr('Paste a list')}</button>
+      </div>
+      {filters && <div className="row wrap" data-testid="filters">
+        {view === 'table' && pick('status', tr('Status'), [['open', tr('Open')], ['inbox', tr('Inbox')], ['someday', tr('Later')], ['done', tr('Done')], ['all', tr('All')]])}
         {pick('when', tr('When'), [['any', tr('Any day')], ['overdue', tr('Overdue')], ['today', tr('Up to today')], ['week', tr('This week')], ['none', tr('No date')]])}
         {pick('project', tr('Project'), [['', tr('All projects')], ['-', tr('No project')], ...Object.values(projects).map((p) => [p.id, p.title] as const)])}
         {pick('area', tr('Area'), [['', tr('All areas')], ['-', tr('No area')], ...Object.values(areas).map((a) => [a.id, a.name] as const)])}
         {pick('priority', tr('Priority'), [['', tr('Any priority')], ['3', tr('High')], ['2', tr('Medium')], ['1', tr('Low')], ['0', tr('None')]])}
         {tags.length > 0 && pick('tag', tr('Tag'), [['', tr('All tags')], ...tags.map((t) => [t, `#${t}`] as const)])}
         {filtered && <button type="button" className="btn quiet small" onClick={() => setF(noFilter)}><X size={14} />{tr('Clear')}</button>}
-        <button type="button" className="btn end" onClick={() => setPaste('')}><ClipboardList size={16} />{tr('Paste a list')}</button>
-      </div>
+      </div>}
       <Views f={f} view={view} sort={sort} dirty={filtered || sort.key !== 'sortOrder'} apply={(c) => { setF({ ...noFilter, ...c.filter }); setView(c.view ?? 'table'); setSort(c.sort ?? { key: 'sortOrder', down: false }); setPicked(new Set()); }} />
       {view === 'board' ? <Board rows={rows} /> : (
         <div className="table" role="table" aria-label={tr('Tasks')} aria-rowcount={rows.length}>

@@ -4,7 +4,7 @@ import { useList, useTable, useToday } from '../api/store';
 import { tr } from '../i18n';
 import { addDays, dayMini, dayShort, duration, hhmm, range, weekStart } from '../lib/day';
 import { cx } from '../ui';
-import { habitDue } from './Bridge';
+import { habitDue } from './Today';
 import { useDays } from './Planner';
 
 /** One landscape page: the plan of a week, with boxes to tick by hand. */

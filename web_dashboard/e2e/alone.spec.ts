@@ -18,7 +18,7 @@ const rung = (page: Page) => page.evaluate(() => (window as unknown as { rung: n
 type Focus = { id: string; status: string; focusedMin: number; startedAt: number; endedAt: number; outcome: string; logicalDay: string };
 const sessions = (page: Page) => page.evaluate(async () => (await (await fetch('/api/v1/entities/focusSession')).json()).items) as Promise<Focus[]>;
 const online = (page: Page) => expect(page.getByTestId('status')).toHaveText('Phone connected', { timeout: 9000 });
-const open = async (page: Page) => { await page.evaluate(() => { location.hash = '/wall'; }); return page.getByTestId('wall'); };
+const open = async (page: Page) => { await page.evaluate(() => { location.hash = '/timer'; }); return page.getByTestId('wall'); };
 
 test('continue without the phone: timer, sound, break, a second session, then everything arrives', async ({ page, phone }) => {
   await pair(page, phone);
@@ -29,7 +29,7 @@ test('continue without the phone: timer, sound, break, a second session, then ev
   await wall.getByRole('button', { name: /^25/ }).click();
   await expect(wall.getByRole('timer')).toHaveText(/^(25:00|24:5\d)$/);
   await wall.getByRole('button', { name: 'Continue without phone' }).click();
-  await expect(page.getByTestId('status')).toHaveText('Closed on the phone');
+  await expect(page.getByTestId('status')).toHaveText('Turned off on the phone');
   await expect(wall.getByTestId('alone')).toContainText('Saved here, syncs later');
 
   await pass(page, phone, 10);
@@ -95,7 +95,7 @@ test('allow once: the timer stays in reach until the phone allows this browser a
   await wall.getByRole('button', { name: /^25/ }).click();
   await expect(wall.getByRole('timer')).toBeVisible();
   await wall.getByRole('button', { name: 'Continue without phone' }).click();
-  await expect(page.getByTestId('status')).toHaveText('Closed on the phone');
+  await expect(page.getByTestId('status')).toHaveText('Turned off on the phone');
   await wall.getByRole('button', { name: 'Pause' }).click();
   expect(await page.evaluate(() => localStorage.length)).toBe(0);
   await phone.start();
@@ -126,8 +126,8 @@ for (const keep of ['laptop', 'phone'] as const) {
     await phone.resume();
     const ask = page.getByRole('dialog', { name: 'Two sessions at the same time' });
     await expect(ask).toBeVisible({ timeout: 9000 });
-    await expect(ask.getByTestId('session-phone')).toContainText('26m of focus');
-    await expect(ask.getByTestId('session-here')).toContainText('25m of focus');
+    await expect(ask.getByTestId('session-phone')).toContainText('26m worked');
+    await expect(ask.getByTestId('session-here')).toContainText('25m worked');
     // Later is fine too: nothing is lost.
     await page.keyboard.press('Escape');
     await wall.getByRole('button', { name: 'A session waits for your decision' }).click();

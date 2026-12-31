@@ -35,9 +35,9 @@ All paths start with `/api/v1`.
 | GET | `/pair/<id>` | Has the phone answered? Public |
 | GET | `/live` | WebSocket with every change |
 | DELETE | `/session` | Disconnect this browser for good |
-| POST | `/stop` | End Mission Control, so the phone may be locked while the Focus Wall carries on alone |
+| POST | `/stop` | End Mission Control, so the phone may be locked while a session on the laptop carries on alone |
 | GET | `/bootstrap` | Everything the dashboard needs at the start |
-| GET | `/state` | Day, settings, station, sleep average |
+| GET | `/state` | Day, settings (with the tools that are on, the game mode, finished tutorials), station, sleep average |
 | GET | `/entities/<type>` | All entries of one type |
 | GET | `/entities/<type>/<id>` | One entry |
 | POST | `/entities/<type>` | Create: `{data, id?, opId?}` |

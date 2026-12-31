@@ -57,7 +57,7 @@ function Numbers({ p, s, from, to, today }: { p: Period; s?: Insights; from: str
         </div>
       </Card>
       {s && <Card title={tr('Day by day')}><Columns title={label('tasks')} measure="tasks" values={s.series.tasks ?? {}} from={from} to={to} today={today} /><Columns title={label('focus')} measure="focus" values={s.series.focus ?? {}} from={from} to={to} today={today} />{Object.keys(s.series.sleep ?? {}).length > 0 && <Columns title={label('sleep')} measure="sleep" values={s.series.sleep ?? {}} from={from} to={to} today={today} />}</Card>}
-      {top.length > 0 && <Card title={tr('Time by area')}><div className="areas">{top.map(([id, v]) => <div key={id}><span className="cut">{areas[id]?.name ?? tr('Without area')}</span><span className="track"><i style={{ width: `${(v / max) * 100}%` }} /></span><span className="num muted">{duration(v)}</span></div>)}</div></Card>}
+      {top.length > 0 && <Card title={tr('Where your time went')}><div className="areas">{top.map(([id, v]) => <div key={id}><span className="cut">{areas[id]?.name ?? tr('Without area')}</span><span className="track"><i style={{ width: `${(v / max) * 100}%` }} /></span><span className="num muted">{duration(v)}</span></div>)}</div></Card>}
     </>
   );
 }
@@ -95,7 +95,7 @@ function Reflect({ week, wins }: { week: string; wins: string[] }) {
           </>
         )}
         <label className="lab">{tr('Next week is about')}<TextInput label={tr('Next week is about')} value={r?.nextFocus ?? ''} placeholder={tr('One sentence is enough')} onSave={(v) => save({ nextFocus: v })} /></label>
-        <button type="button" className="btn primary" disabled={!!r?.completedAt || !(r?.nextFocus || r?.wins || r?.change)} onClick={() => save({ complete: true, nextFocus: r?.nextFocus, ...(open ? { wins: r?.wins, misses: r?.misses, change: r?.change } : {}) })}>{r?.completedAt ? tr('Review finished') : tr('Finish the review')}</button>
+        <button type="button" className="btn primary" disabled={!!r?.completedAt || !(r?.nextFocus || r?.wins || r?.change)} onClick={() => save({ complete: true, nextFocus: r?.nextFocus, ...(open ? { wins: r?.wins, misses: r?.misses, change: r?.change } : {}) })}>{r?.completedAt ? tr('Review finished') : tr('Finish the Reset')}</button>
       </fieldset>
     </Card>
   );
@@ -106,10 +106,10 @@ function Month({ from, to, wins }: { from: string; to: string; wins: string[] })
   const reviews = Object.values(useTable('review')).filter((r) => r.weekStart >= from && r.weekStart <= to).sort((a, b) => a.weekStart.localeCompare(b.weekStart));
   return (
     <>
-      <Card title={tr('Reached this month')}>{wins.length ? <Wins wins={wins} /> : <Empty title={tr('No goal, milestone or priority yet')} />}</Card>
+      <Card title={tr('Reached this month')}>{wins.length ? <Wins wins={wins} /> : <Empty title={tr('Nothing finished yet that you had chosen')} />}</Card>
       <Card title={tr('What the weeks were about')}>
-        {!reviews.length && <Empty title={tr('No weekly review in this month')} />}
-        {reviews.map((r) => <div key={r.id} style={{ marginBottom: 12 }}><div className="faint small num">{tr('Week of {day}', { day: dayMini(r.weekStart) })}</div><div>{r.nextFocus || tr('No focus written down')}</div>{r.change && <div className="muted small">{tr('Changed: {what}', { what: r.change })}</div>}</div>)}
+        {!reviews.length && <Empty title={tr('No Weekly Reset in this month')} />}
+        {reviews.map((r) => <div key={r.id} style={{ marginBottom: 12 }}><div className="faint small num">{tr('Week of {day}', { day: dayMini(r.weekStart) })}</div><div>{r.nextFocus || tr('Nothing written down')}</div>{r.change && <div className="muted small">{tr('Changed: {what}', { what: r.change })}</div>}</div>)}
       </Card>
     </>
   );

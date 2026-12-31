@@ -29,4 +29,5 @@ Order of work from the brief, section 15. First unchecked item = where to resume
 ## Clarity redesign (branch `feature/clarity-redesign`)
 Details and checklist: `docs/clarity/PROGRESS.md`
 - [x] Phone: three tabs, Today, sessions, Choose, Close, onboarding, plan, tools, Progress, quiet game
-- [ ] Laptop, tutorials, clarity checks, website, report
+- [x] Laptop: Today, Plan, Progress, a Tools menu; tools that are off on the phone stay hidden
+- [ ] Tutorials, clarity checks, website, report

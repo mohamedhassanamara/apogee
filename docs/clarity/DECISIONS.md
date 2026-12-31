@@ -14,3 +14,4 @@
 12. **One small line on Today.** A set-up step and the tools share one place. Something with a time wins.
 13. **Onboarding asks four questions** and writes one plan. A tool is switched on only when the answer names its problem (phone, bedtime). The reminder permission is asked only when the person switched the reminder on.
 14. **Weekly insights stay, one level down** (Progress, "See more insights").
+15. **The laptop opens on Plan.** Everything that is not Today, Plan or Progress sits under Tools, which is closed until asked for. Old addresses (`#/bridge`, `#/wall`, …) still open the right place.

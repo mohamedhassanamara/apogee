@@ -48,7 +48,7 @@ for (const host of ['localhost', lan]) {
   });
 }
 
-test('auto-plan shows a preview and changes nothing before it is applied', async ({ page, phone }) => {
+test('auto-plan shows a preview and changes nothing before it is accepted', async ({ page, phone }) => {
   for (const t of ['One', 'Two', 'Three']) await add(phone, { title: t, estimateMin: 30, status: 'todo' });
   await pair(page, phone);
   await go(page, '2');
@@ -58,16 +58,16 @@ test('auto-plan shows a preview and changes nothing before it is applied', async
   expect((await item(page, 'task', 'One'))[0]!.scheduledMin).toBeNull();
   await page.getByTestId('preview').getByRole('checkbox').first().click();
   await expect(page.locator('.slot.new')).toHaveCount(2);
-  await page.getByTestId('preview').getByRole('button', { name: /Apply/ }).click();
+  await page.getByTestId('preview').getByRole('button', { name: /Accept/ }).click();
   await expect(page.locator('.slot.new')).toHaveCount(0);
   await expect(page.locator('.slot.task')).toHaveCount(2);
   await page.keyboard.press('ControlOrMeta+z');
   await expect(page.locator('.slot.task')).toHaveCount(0);
 });
 
-test('workbench: paste a list, select, change many, undo, board', async ({ page, phone }) => {
+test('all tasks: paste a list, select, change many, undo, board', async ({ page, phone }) => {
   await pair(page, phone);
-  await go(page, '3');
+  await go(page, '4');
   await page.getByRole('button', { name: 'Paste a list' }).click();
   await page.getByRole('textbox', { name: 'List' }).fill('Alpha 30m\nBeta !high\n  First step\nGamma\nDelta');
   await page.getByRole('button', { name: 'Add 4 tasks' }).click();
@@ -104,7 +104,9 @@ test('a filter can be saved and used again', async ({ page, phone }) => {
   await add(phone, { title: 'Loud', priority: 3 });
   await add(phone, { title: 'Quiet' });
   await pair(page, phone);
-  await go(page, '3');
+  await go(page, '4');
+  await expect(page.getByTestId('filters')).toHaveCount(0);
+  await page.getByRole('button', { name: 'Filter', exact: true }).click();
   await page.getByRole('combobox', { name: 'Priority' }).first().selectOption('3');
   const rows = page.getByTestId('rows').getByRole('row');
   await expect(rows).toHaveCount(1);
@@ -117,9 +119,10 @@ test('a filter can be saved and used again', async ({ page, phone }) => {
   await expect(rows).toHaveCount(1);
 });
 
-test('routine studio computes when to be ready, and saves in one step', async ({ page, phone }) => {
+test('a routine computes when to be ready, and saves in one step', async ({ page, phone }) => {
+  await phone.run('tool.set', { tool: 'routines', on: true });
   await pair(page, phone);
-  await go(page, '4');
+  await go(page, '9');
   await page.getByRole('button', { name: 'New', exact: true }).click();
   await page.getByRole('textbox', { name: 'Name' }).fill('Bright start');
   await page.getByRole('combobox', { name: 'Starts' }).selectOption('clock');
@@ -153,7 +156,8 @@ test('palette finds tasks and runs commands from the keyboard', async ({ page, p
 
 test('an AI plan is checked, trimmed and imported as one undoable step', async ({ page, phone }) => {
   await pair(page, phone);
-  await page.getByRole('button', { name: 'AI plan import' }).click();
+  await page.getByRole('button', { name: 'Tools', exact: true }).click();
+  await page.getByRole('button', { name: 'Import a plan' }).click();
   const box = page.getByRole('textbox', { name: 'Answer of the assistant' });
   await box.fill('Here you go: {"tasks": [');
   await expect(page.locator('.problem')).toBeVisible();
@@ -172,7 +176,7 @@ test('an AI plan is checked, trimmed and imported as one undoable step', async (
 test('edited in both places: the person decides', async ({ page, phone }) => {
   const t = await add(phone, { title: 'Old name', scheduledDay: today() });
   await pair(page, phone);
-  await go(page, '3');
+  await go(page, '4');
   await expect(page.getByRole('row', { name: /Old name/ })).toBeVisible();
   await phone.suspend();
   await expect(page.getByTestId('status')).not.toHaveText('Phone connected');

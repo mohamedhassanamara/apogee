@@ -8,7 +8,7 @@ Branch `feature/clarity-redesign`. Read `DECISIONS.md`, `WORDS.md`, `INVENTORY.m
 - [x] 4 Onboarding, Your plan, Getting set up, How Apogee works
 - [x] 5 Plan, Tools, each tool's screens
 - [x] 6 Progress, simplified game
-- [ ] 7 Mission Control
+- [x] 7 Mission Control
 - [ ] 8 Tutorials on both platforms
 - [ ] 9 Clarity checks, fixes, full tests
 - [ ] 10 Website
