@@ -40,7 +40,26 @@ class ChangedPage extends ConsumerWidget {
     return AppPage(
       title: tr('Apogee is simpler now'),
       subtitle: tr('Nothing you entered was lost. Some things have a new place.'),
-      bottom: AppButton(tr('Show me Today'), expand: true, onTap: close),
+      bottom: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          AppButton(tr('Show me Today'), expand: true, onTap: close),
+          if (mine.isNotEmpty) ...[
+            const SizedBox(height: Space.sm),
+            AppButton(
+              tr('Open my tools'),
+              kind: ButtonKind.ghost,
+              expand: true,
+              onTap: () async {
+                final router = GoRouter.of(context);
+                await close();
+                await router.push<void>('/tools');
+              },
+            ),
+          ],
+        ],
+      ),
       children: [
         line(LucideIcons.sunMedium, tr('Today shows one thing'), tr('What to do now, with one Start button. The timer opens by itself.')),
         line(

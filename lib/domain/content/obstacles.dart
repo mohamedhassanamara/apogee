@@ -3,7 +3,7 @@ import 'tools.dart';
 
 /// What usually gets in the way, and the one real thing Apogee does about it. Every [help] is kept by [settings] or [tool].
 class Obstacle {
-  const Obstacle(this.key, this.icon, this.title, this.help, {this.tool, this.settings = const {}, this.remind = false, this.helpWithout});
+  const Obstacle(this.key, this.icon, this.title, this.help, {this.tool, this.settings = const {}, this.helpWithout});
   final String key, icon;
   final Msg title, help;
 
@@ -11,9 +11,6 @@ class Obstacle {
   final Msg? helpWithout;
   final ToolKey? tool;
   final Map<String, Object?> settings;
-
-  /// Needs the morning reminder, so it needs permission for notifications.
-  final bool remind;
 }
 
 const obstacles = <Obstacle>[
@@ -42,7 +39,7 @@ const obstacles = <Obstacle>[
     'smartphone',
     Msg('My phone distracts me'),
     Msg('You choose the apps, and Apogee blocks them during a session and after your daily limit.'),
-    helpWithout: Msg('You set a daily limit for the apps that distract you, and see how much is left.'),
+    helpWithout: Msg('You set a daily limit, type in your minutes once a day, and see how much is left. This version blocks nothing.'),
     tool: ToolKey.social,
     settings: {'blockFocus': true},
   ),
@@ -52,7 +49,6 @@ const obstacles = <Obstacle>[
     Msg('I forget my plans'),
     Msg('A reminder every morning to choose your 3.'),
     settings: {'morningBrief': true},
-    remind: true,
   ),
   Obstacle('tired', 'moon', Msg('I go to bed too late'), Msg('The Sleep tool tells you when to slow down.'), tool: ToolKey.sleep),
 ];

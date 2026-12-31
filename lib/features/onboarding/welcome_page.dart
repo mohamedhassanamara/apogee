@@ -35,7 +35,7 @@ class _WelcomePageState extends ConsumerState<WelcomePage> {
   int length = 15;
   int? min;
   String? obstacle;
-  bool remind = false, skipped = false, busy = false;
+  bool remind = true, skipped = false, busy = false;
   _Age? age;
 
   @override
@@ -66,7 +66,8 @@ class _WelcomePageState extends ConsumerState<WelcomePage> {
 
   Future<void> _finish() async {
     final o = skipped ? null : obstacleOf(obstacle), router = GoRouter.of(context), app = ref.app;
-    if (remind && !await ensureNotifications(context, ref, why: tr('One reminder in the morning, so your plan is not forgotten.'))) {
+    if (skipped ||
+        remind && !await ensureNotifications(context, ref, why: tr('One reminder in the morning, so your plan is not forgotten.'))) {
       remind = false;
     }
     if (!mounted) return;
@@ -221,7 +222,6 @@ class _WelcomePageState extends ConsumerState<WelcomePage> {
                   on: obstacle == x.key,
                   onTap: () => setState(() {
                     obstacle = x.key;
-                    remind = x.remind;
                   }),
                 ),
               ),
@@ -299,7 +299,7 @@ class _WelcomePageState extends ConsumerState<WelcomePage> {
               Padding(
                 padding: const EdgeInsets.only(top: Space.md),
                 child: Text(
-                  tr('{tool} waits under your profile. Set it up when you are ready.', {'tool': trMsg(toolInfo(o.tool!).title)}),
+                  tr('You find {tool} under your profile. Set it up when you are ready.', {'tool': trMsg(toolInfo(o.tool!).title)}),
                   style: context.t.caption,
                 ),
               ),

@@ -12,7 +12,7 @@
 10. **Simulator**: only iPhone 17 Pro (user rule). Small and large sizes are checked by rendering the real screens at those sizes.
 11. **Nothing chosen, but a task has a time**: after "Nothing today" the task with the next time is still shown. Otherwise the card asks again.
 12. **One small line on Today.** A set-up step and the tools share one place. Something with a time wins.
-13. **Onboarding asks four questions** and writes one plan. A tool is switched on only when the answer names its problem (phone, bedtime). The reminder permission is asked only when the person switched the reminder on.
+13. **Onboarding asks four questions** and writes one plan. A tool is switched on only when the answer names its problem (phone, bedtime). The morning reminder is on in the plan and can be switched off there; the iOS permission is asked when the plan is accepted. Without it, nothing brings people back on the second day.
 14. **Weekly insights stay, one level down** (Progress, "See more insights").
 15. **The laptop opens on Plan.** Everything that is not Today, Plan or Progress sits under Tools, which is closed until asked for. Old addresses (`#/bridge`, `#/wall`, …) still open the right place.
 16. **Tutorials live in one file**, `design/tutorials.json`, for both screens. A step names an element and the command that finishes it. Tests fail when either is gone.
@@ -20,3 +20,8 @@
 18. **A practice always happens at the same time of day** (10:00, closing at 21:30), so the pages look as the text says.
 19. **No practice while a real session runs**, so sounds and the screen lock never get mixed up. On the laptop a practice opens only when everything has been sent.
 20. **One offer a day counts for both screens together.** A tool somebody has just added may always offer its tutorial. The first day has no offers.
+21. **Save first, then ask.** A vague task is saved at once; the question about the first small step comes after it and can be ignored.
+22. **No game on the first day.** Only the streak. Quests and the station come later, from Progress.
+23. **"Close the day" keeps "Move all to tomorrow" as the main button.** A reviewer feared endless postponing. But closing has to take less than a minute, and a task moved three times is asked what it needs.
+24. **Social limits ask for today's number first**, then whether the limit can go down.
+25. **Golden pictures** of seven main pages, small in light and large in dark (`test/ui/golden_test.dart`).

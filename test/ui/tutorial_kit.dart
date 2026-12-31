@@ -46,7 +46,14 @@ Future<String> dump(UiHarness u) async {
 
 final spy = Spy();
 final native = <String>[];
-Future<UiHarness> open(WidgetTester t, String id, {Size size = proPhone, double scale = 1, bool demo = true}) async {
+Future<UiHarness> open(
+  WidgetTester t,
+  String id, {
+  Size size = proPhone,
+  double scale = 1,
+  bool demo = true,
+  Brightness brightness = Brightness.dark,
+}) async {
   spy.calls = 0;
   native.clear();
   t.binding.defaultBinaryMessenger.setMockMethodCallHandler(const MethodChannel('apogee/device'), (c) async {
@@ -60,6 +67,7 @@ Future<UiHarness> open(WidgetTester t, String id, {Size size = proPhone, double 
     demoDays: 5,
     size: size,
     text: scale,
+    brightness: brightness,
     overrides: [noteGatewayProvider.overrideWithValue(spy)],
   );
   await u.go('/learn/$id?go=1');

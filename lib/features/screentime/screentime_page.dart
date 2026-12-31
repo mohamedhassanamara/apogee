@@ -260,7 +260,8 @@ class GroupCard extends ConsumerWidget {
               style: t.secondary,
             ),
           ],
-          if (next != null) ...[
+          // First today's number, then the question about the next week.
+          if (next != null && (limit == null || !manual || used != null)) ...[
             const SizedBox(height: Space.md),
             Container(
               padding: const EdgeInsets.all(Space.md),

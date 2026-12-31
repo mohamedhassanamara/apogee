@@ -1354,7 +1354,7 @@
   "You moved today. The Gym Bay is glowing.": "You moved today. The Gym Bay is glowing.",
   "You need ${item.price - coins} more coins.": "You need ${item.price - coins} more coins.",
   "You see at once what fits and what doesn't.": "You see at once what fits and what doesn't.",
-  "You set a daily limit for the apps that distract you, and see how much is left.": "You set a daily limit for the apps that distract you, and see how much is left.",
+  "You set a daily limit, type in your minutes once a day, and see how much is left. This version blocks nothing.": "You set a daily limit, type in your minutes once a day, and see how much is left. This version blocks nothing.",
   "You slept well. The hard task may be easy now.": "You slept well. The hard task may be easy now.",
   "You start with a plan you can cross things out of.": "You start with a plan you can cross things out of.",
   "You will see every goal, task and habit here before anything is created.": "You will see every goal, task and habit here before anything is created.",

@@ -9,8 +9,10 @@ import 'package:apogee/server/addresses.dart';
 import 'package:apogee/server/assets.dart';
 import 'package:apogee/server/mission_server.dart';
 import 'package:flutter/services.dart';
+import 'package:apogee/app/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'tutorial_kit.dart' show spy;
 import 'ui_harness.dart';
 
 class FakeGuard extends Guard {
@@ -46,7 +48,7 @@ class NoAssets implements AssetSource {
 
 void main() {
   testWidgets('the welcome writes one plan, and every line of it is real', (t) async {
-    final u = await UiHarness.start(t, onboarded: false);
+    final u = await UiHarness.start(t, onboarded: false, overrides: [noteGatewayProvider.overrideWithValue(spy)]);
     await u.tap(find.text('Let\'s start'));
     await u.tap(find.text('Pass my exams').last);
     await u.tap(find.text('Next'));
@@ -67,6 +69,9 @@ void main() {
       expect(find.text(x), findsOneWidget, reason: x);
     }
     await u.tap(find.text('Start with my first step'));
+    // The reminder in the plan is a promise, so it asks for what it needs, once.
+    expect(find.text('Allow reminders?'), findsOneWidget);
+    await u.tap(find.text('Continue'));
     // The first task is written down and chosen. One tap starts it, with the length promised for people who put things off.
     expect(find.text('List the topics'), findsOneWidget);
     expect(find.text('Finish one task'), findsOneWidget);
@@ -78,6 +83,7 @@ void main() {
     expect((goals.single.title, areas.length, tasks.single.focusDay), ('Pass my exams', 4, app.clock.today));
     expect((s.text('ageBand'), s.integer('focusMin')), ('teen', 10));
     expect(s.strings('tools'), isEmpty);
+    expect(s.flag('morningBrief'), isTrue);
     expect(sleep.single.targetMin, greaterThanOrEqualTo(480));
     await u.tap(find.text('Start'));
     expect(find.text('15:00'), findsOneWidget);

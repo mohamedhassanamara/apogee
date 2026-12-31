@@ -10,7 +10,7 @@ Branch `feature/clarity-redesign`. Read `DECISIONS.md`, `WORDS.md`, `INVENTORY.m
 - [x] 6 Progress, simplified game
 - [x] 7 Mission Control
 - [x] 8 Tutorials on both platforms
-- [ ] 9 Clarity checks, fixes, full tests
+- [x] 9 Clarity checks, fixes, full tests
 - [ ] 10 Website
 - [ ] 11 Report
 
