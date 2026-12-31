@@ -25,3 +25,5 @@
 23. **"Close the day" keeps "Move all to tomorrow" as the main button.** A reviewer feared endless postponing. But closing has to take less than a minute, and a task moved three times is asked what it needs.
 24. **Social limits ask for today's number first**, then whether the limit can go down.
 25. **Golden pictures** of seven main pages, small in light and large in dark (`test/ui/golden_test.dart`).
+26. **Website: the old scroll climb with modules, kilometres and world names is gone.** One promise, four steps, one main button. The station has one short section. Light and dark follow the system.
+27. **Website demos are pictures of the real practices**, taken by tests that do them by hand (`site_demo_test.dart`, `e2e/film.spec.ts`), so they can be renewed and cannot show something that does not exist. Each has a pause button; with Reduce Motion they stand still.

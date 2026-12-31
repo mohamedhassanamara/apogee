@@ -122,7 +122,8 @@ python3 -m http.server 8080 -d website
 It is published by `.github/workflows/website.yml` on every push to `main` that changes `website/`. Once, before the first run, open the
 repository on GitHub and choose Settings › Pages › Source › **GitHub Actions**. A private repository needs a paid GitHub plan for Pages.
 
-`node tool/gen_website.mjs` brings drawings, colours and fonts over from the app, `node tool/check_website.mjs` checks the result.
+`node tool/gen_website.mjs` brings drawings, colours and fonts over from the app (its first lines say how to renew the pictures too),
+`node tool/gen_og.mjs` renews the picture for link previews, `node tool/check_website.mjs` checks the result.
 
 | Read | For |
 |---|---|

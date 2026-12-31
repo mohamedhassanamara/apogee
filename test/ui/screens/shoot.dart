@@ -63,11 +63,12 @@ void shootAll(String device, Size size, Brightness b) {
     await u.go('/player');
     await u.shot('$device-${b.name}/player');
     await u.back();
-    await u.run('focus.start', {'plannedMin': 25, 'taskId': await first('tasks', "title = 'Write the services page'")});
+    await u.run('focus.start', {'plannedMin': 60, 'taskId': await first('tasks', "title = 'Write the services page'")});
     await u.go('/focus');
     await u.shot('$device-${b.name}/session');
     expect(tester.takeException(), isNull);
     await u.back();
+    await u.go('/today');
     await u.tap(find.bySemanticsLabel('Capture something'));
     await tester.enterText(find.byType(TextField).last, 'Send report tomorrow 3pm 45m #work !high');
     await u.settle(2);
