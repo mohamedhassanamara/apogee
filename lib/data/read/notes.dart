@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import '../../domain/content/tools.dart';
 import '../../domain/entities/entities.dart';
 import '../../domain/habits/habits.dart';
 import '../../domain/msg.dart';
@@ -77,7 +78,7 @@ class NoteBook {
           );
         }
         final r = s.routine;
-        if (r != null && r.remind && routineOn(r, d.day) && !(first && ran.contains(r.id))) {
+        if (r != null && prefs.tool(ToolKey.routines) && r.remind && routineOn(r, d.day) && !(first && ran.contains(r.id))) {
           out.add(
             NoteCandidate(
               key: 'routine:${r.id}',
@@ -94,7 +95,7 @@ class NoteBook {
           );
         }
       }
-      for (final h in habits) {
+      for (final h in prefs.tool(ToolKey.habits) ? habits : const <Habit>[]) {
         final mine = {for (final e in (logs[h.id] ?? const <String, HabitLog>{}).entries) e.key: e.value.level};
         if (mine[d.day] != null && (HabitEngine.counts(mine[d.day]!) || mine[d.day] == LogLevel.skipped)) continue;
         if (!HabitEngine.isScheduled(h, d.day, weekDone: HabitEngine.weekDone(mine, d.day))) continue;
@@ -115,10 +116,10 @@ class NoteBook {
         out.add(
           NoteCandidate(
             key: 'morning',
-            at: c.at(d.day, wake + 15),
-            title: const Msg('Set the course for today'),
-            body: const Msg('Sleep, energy, three priorities. About a minute.'),
-            payload: '/launch',
+            at: c.at(d.day, prefs['chooseMin'] as int? ?? wake + 15),
+            title: const Msg('Choose your 3'),
+            body: const Msg('What matters today? It takes less than a minute.'),
+            payload: '/choose',
           ),
         );
       }
@@ -127,13 +128,13 @@ class NoteBook {
           NoteCandidate(
             key: 'evening',
             at: c.at(d.day, windDown - 30),
-            title: const Msg('Bring the day in'),
-            body: const Msg('See what got done and choose tomorrow\'s start.'),
-            payload: '/landing',
+            title: const Msg('Close the day'),
+            body: const Msg('See what you finished and set up tomorrow.'),
+            payload: '/close',
           ),
         );
       }
-      if (prefs.flag('windDownNote')) {
+      if (prefs.flag('windDownNote') && prefs.tool(ToolKey.sleep)) {
         out.add(
           NoteCandidate(
             key: 'windDown',
@@ -149,8 +150,8 @@ class NoteBook {
           NoteCandidate(
             key: 'review',
             at: c.at(d.day, 1080),
-            title: const Msg('Five minutes for the week'),
-            body: const Msg('Wins, misses, and one thing to change.'),
+            title: const Msg('Weekly Reset'),
+            body: const Msg('Five minutes to look back and set up next week.'),
             payload: '/review',
           ),
         );

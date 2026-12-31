@@ -5,7 +5,7 @@ import '../core/ui.dart';
 import '../features/mission/mission_page.dart';
 import '../features/tasks/capture.dart';
 
-/// Five tabs and the plus that is always there.
+/// Three places and the plus that is always there.
 class AppShell extends ConsumerWidget {
   const AppShell(this.shell, {super.key});
   final StatefulNavigationShell shell;
@@ -16,28 +16,29 @@ class AppShell extends ConsumerWidget {
     final tabs = [
       (LucideIcons.sunMedium, tr('Today')),
       (LucideIcons.calendarCheck, tr('Plan')),
-      (LucideIcons.timer, tr('Focus')),
-      (LucideIcons.satellite, tr('Station')),
-      (LucideIcons.userRound, tr('Me')),
+      (LucideIcons.chartNoAxesColumnIncreasing, tr('Progress')),
     ];
     return Scaffold(
       body: shell,
-      floatingActionButton: Pressable(
-        onTap: () {
-          Feedbacks.light();
-          showCapture(context);
-        },
-        semanticLabel: tr('Quick capture'),
-        scale: 0.92,
-        child: Container(
-          width: 58,
-          height: 58,
-          decoration: BoxDecoration(
-            color: c.primary,
-            borderRadius: BorderRadius.circular(Radii.lg),
-            boxShadow: [BoxShadow(color: c.scrim.withValues(alpha: 0.28), blurRadius: 16, offset: const Offset(0, 5))],
+      floatingActionButton: Anchor(
+        'shell.plus',
+        child: Pressable(
+          onTap: () {
+            Feedbacks.light();
+            showCapture(context);
+          },
+          semanticLabel: tr('Capture something'),
+          scale: 0.92,
+          child: Container(
+            width: 58,
+            height: 58,
+            decoration: BoxDecoration(
+              color: c.primary,
+              borderRadius: BorderRadius.circular(Radii.lg),
+              boxShadow: [BoxShadow(color: c.scrim.withValues(alpha: 0.28), blurRadius: 16, offset: const Offset(0, 5))],
+            ),
+            child: Icon(LucideIcons.plus, color: c.onPrimary, size: 26),
           ),
-          child: Icon(LucideIcons.plus, color: c.onPrimary, size: 26),
         ),
       ),
       bottomNavigationBar: Column(
@@ -52,20 +53,23 @@ class AppShell extends ConsumerWidget {
             child: SafeArea(
               top: false,
               child: SizedBox(
-                height: 58,
+                height: 60,
                 child: Row(
                   children: [
                     for (final (i, t) in tabs.indexed)
                       Expanded(
-                        child: Pressable(
-                          semanticLabel: t.$2,
-                          excludeChildSemantics: true,
-                          selected: shell.currentIndex == i,
-                          onTap: () {
-                            if (shell.currentIndex != i) Feedbacks.select();
-                            shell.goBranch(i, initialLocation: i == shell.currentIndex);
-                          },
-                          child: _Tab(icon: t.$1, label: t.$2, on: shell.currentIndex == i),
+                        child: Anchor(
+                          'shell.${const ['today', 'plan', 'progress'][i]}',
+                          child: Pressable(
+                            semanticLabel: t.$2,
+                            excludeChildSemantics: true,
+                            selected: shell.currentIndex == i,
+                            onTap: () {
+                              if (shell.currentIndex != i) Feedbacks.select();
+                              shell.goBranch(i, initialLocation: i == shell.currentIndex);
+                            },
+                            child: _Tab(icon: t.$1, label: t.$2, on: shell.currentIndex == i),
+                          ),
                         ),
                       ),
                   ],
@@ -105,7 +109,7 @@ class _Tab extends StatelessWidget {
           maxScaleFactor: 1.3,
           child: AnimatedDefaultTextStyle(
             duration: Motion.of(context, Motion.quick),
-            style: context.t.caption.copyWith(color: color, fontSize: 11, fontWeight: on ? FontWeight.w700 : FontWeight.w500),
+            style: context.t.caption.copyWith(color: color, fontSize: 12, fontWeight: on ? FontWeight.w700 : FontWeight.w500),
             child: Text(label, maxLines: 1),
           ),
         ),

@@ -121,8 +121,7 @@ class UiHarness {
 
   Future<void> go(String path) async {
     final r = container.read(routerProvider);
-    const tabs = {'/today', '/plan', '/focus', '/station', '/me'};
-    tabs.contains(path) ? r.go(path) : r.push(path);
+    tabPaths.contains(Uri.parse(path).path) ? r.go(path) : r.push(path);
     await settle();
   }
 

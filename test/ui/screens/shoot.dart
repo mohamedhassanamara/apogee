@@ -1,6 +1,7 @@
 import 'dart:io';
 import 'dart:ui' as ui;
 
+import 'package:apogee/app/router.dart' show tabPaths;
 import 'package:apogee/core/ui.dart';
 import 'package:apogee/features/game/celebration_plan.dart';
 import 'package:apogee/features/game/stage.dart';
@@ -12,9 +13,11 @@ import '../ui_harness.dart';
 /// Pictures of every main screen: SHOTS=folder flutter test test/ui/screens
 void shootAll(String device, Size size, Brightness b) {
   const screens = {
-    'today': '/today', 'plan': '/plan', 'focus': '/focus', 'station': '/station', 'me': '/me', //
-    'launch': '/launch',
-    'landing': '/landing',
+    'today': '/today', 'plan-inbox': '/plan?view=inbox', 'plan-days': '/plan?view=days', 'plan-goals': '/plan?view=goals', //
+    'progress': '/progress', 'station': '/station', 'profile': '/me', 'choose': '/choose', 'close': '/close', //
+    'overwhelmed': '/overwhelmed', 'session-start': '/focus', 'tools': '/tools', 'tool': '/tool/routines', 'my-plan': '/my-plan', //
+    'how': '/how', 'changed': '/changed', 'habits': '/habits', 'routines': '/routines', 'settings': '/settings', //
+    'advanced': '/advanced', 'laptop': '/mission', 'reset': '/review', 'insights': '/insights',
     'sleep': '/sleep',
     'wake': '/wake',
     'books': '/books',
@@ -37,7 +40,7 @@ void shootAll(String device, Size size, Brightness b) {
       await u.go(e.value);
       await u.shot('$device-${b.name}/${e.key}');
       expect(tester.takeException(), isNull, reason: e.key);
-      if (!const {'/today', '/plan', '/focus', '/station', '/me'}.contains(e.value)) await u.back();
+      if (!tabPaths.contains(Uri.parse(e.value).path)) await u.back();
     }
     Future<String> first(String table, [String where = '1']) async => (await tester.runAsync(
       () async => (await u.h.app.store.rows('SELECT id FROM $table WHERE deleted_at IS NULL AND $where LIMIT 1')).single['id']! as String,
@@ -55,12 +58,6 @@ void shootAll(String device, Size size, Brightness b) {
       expect(tester.takeException(), isNull, reason: name);
       await u.back();
     }
-    await u.go('/plan');
-    for (final t in ['Day', 'Habits', 'Goals']) {
-      await u.tap(find.text(t));
-      await u.shot('$device-${b.name}/plan-${t.toLowerCase()}');
-      expect(tester.takeException(), isNull, reason: t);
-    }
     final routine = await first('routines');
     await u.run('routine.start', {'id': routine});
     await u.go('/player');
@@ -68,10 +65,10 @@ void shootAll(String device, Size size, Brightness b) {
     await u.back();
     await u.run('focus.start', {'plannedMin': 25, 'intention': 'Finish the first paragraph'});
     await u.go('/focus');
-    await u.shot('$device-${b.name}/focus-running');
+    await u.shot('$device-${b.name}/session');
     expect(tester.takeException(), isNull);
-    await u.go('/today');
-    await u.tap(find.bySemanticsLabel('Quick capture'));
+    await u.back();
+    await u.tap(find.bySemanticsLabel('Capture something'));
     await tester.enterText(find.byType(TextField).last, 'Send report tomorrow 3pm 45m #work !high');
     await u.settle(2);
     await u.shot('$device-${b.name}/capture');

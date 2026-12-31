@@ -1,5 +1,4 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 
 import '../../app/actions.dart';
 import '../../app/format.dart';
@@ -7,7 +6,9 @@ import '../../app/providers.dart';
 import '../../core/ui.dart';
 import '../../domain/entities/entities.dart';
 import '../../domain/time/day.dart';
+import '../session/session_page.dart';
 import 'pickers.dart';
+import 'stuck.dart';
 import 'task_actions.dart';
 
 /// Saves when the field loses focus or the page closes.
@@ -127,10 +128,9 @@ class TaskPage extends ConsumerWidget {
               children: [
                 Expanded(
                   child: AppButton(
-                    tr('Focus'),
-                    icon: LucideIcons.timer,
-                    kind: ButtonKind.tonal,
-                    onTap: () => context.go('/focus?task=$id'),
+                    tr('Start'),
+                    icon: LucideIcons.play,
+                    onTap: () => startSession(context, ref, task: t),
                   ),
                 ),
                 const SizedBox(width: Space.sm),
@@ -138,6 +138,7 @@ class TaskPage extends ConsumerWidget {
                   child: AppButton(
                     tr('Done'),
                     icon: LucideIcons.check,
+                    kind: ButtonKind.tonal,
                     onTap: () async {
                       final nav = Navigator.of(context);
                       if (await act(app, 'task.complete', {'id': id}) != null && nav.canPop()) nav.pop();
@@ -174,41 +175,12 @@ class TaskPage extends ConsumerWidget {
                 },
               ),
             AppChip(
-              t.estimateMin == null ? tr('Estimate') : durationText(t.estimateMin!),
+              t.estimateMin == null ? tr('How long?') : durationText(t.estimateMin!),
               icon: LucideIcons.hourglass,
               selected: t.estimateMin != null,
               onTap: () async {
                 final v = await pickDuration(context, value: t.estimateMin);
                 if (v != null) set({'estimateMin': v.value});
-              },
-            ),
-            AppChip(
-              t.priority == 0 ? tr('Priority') : priorityText(t.priority),
-              icon: LucideIcons.signal,
-              selected: t.priority > 0,
-              onTap: () async {
-                final v = await pickOne<int>(
-                  context,
-                  title: tr('Priority'),
-                  value: t.priority,
-                  options: [for (var i = 3; i >= 0; i--) (i, priorityText(i), null, null)],
-                );
-                if (v?.value != null) set({'priority': v!.value});
-              },
-            ),
-            AppChip(
-              t.energy == null ? tr('Energy') : energyText(t.energy!),
-              icon: LucideIcons.zap,
-              selected: t.energy != null,
-              onTap: () async {
-                final v = await pickOne<Energy>(
-                  context,
-                  title: tr('How much energy does it take?'),
-                  value: t.energy,
-                  none: tr('Not set'),
-                  options: [for (final e in Energy.values.reversed) (e, energyText(e), null, null)],
-                );
-                if (v != null) set({'energy': v.value?.name});
               },
             ),
             AppChip(
@@ -218,17 +190,6 @@ class TaskPage extends ConsumerWidget {
               onTap: () async {
                 final v = await pickDay(context, title: tr('Due date'), today: today, value: t.dueDay);
                 if (v != null) set({'dueDay': v.value});
-              },
-            ),
-            AppChip(
-              t.recurrence == null ? tr('Repeat') : recurrenceText(t.recurrence),
-              icon: LucideIcons.repeat,
-              selected: t.recurrence != null,
-              onTap: () async {
-                final v = await pickRecurrence(context, value: t.recurrence, day: t.scheduledDay ?? today);
-                if (v == null) return;
-                set({'recurrence': v.value});
-                if (v.value != null && t.scheduledDay == null) await act(app, 'task.schedule', {'id': id, 'day': today}, true);
               },
             ),
           ],
@@ -266,91 +227,148 @@ class TaskPage extends ConsumerWidget {
             ],
           ),
         ),
-        SectionHeader(tr('Belongs to')),
-        RowGroup(
+        const SizedBox(height: Space.lg),
+        if (!done) AppButton(tr('I\'m stuck'), icon: LucideIcons.lifeBuoy, kind: ButtonKind.tonal, onTap: () => showStuck(context, ref, t)),
+        MoreFold(
           children: [
-            ListRow(
-              icon: LucideIcons.folder,
-              iconColor: project == null ? null : areaColor(context, project.color),
-              title: project?.title ?? tr('No project'),
-              detail: tr('Project'),
-              chevron: true,
-              onTap: () async {
-                final v = await pickOne<String>(
-                  context,
-                  title: tr('Project'),
-                  value: t.projectId,
-                  none: tr('No project'),
-                  options: [
-                    for (final p in projects)
-                      if (p.status != ProjectStatus.done) (p.id, p.title, LucideIcons.folder, areaColor(context, p.color)),
-                  ],
-                );
-                if (v != null) set({'projectId': v.value});
-              },
+            Wrap(
+              spacing: Space.sm,
+              runSpacing: Space.sm,
+              children: [
+                AppChip(
+                  t.priority == 0 ? tr('Priority') : priorityText(t.priority),
+                  icon: LucideIcons.signal,
+                  selected: t.priority > 0,
+                  onTap: () async {
+                    final v = await pickOne<int>(
+                      context,
+                      title: tr('Priority'),
+                      value: t.priority,
+                      options: [for (var i = 3; i >= 0; i--) (i, priorityText(i), null, null)],
+                    );
+                    if (v?.value != null) set({'priority': v!.value});
+                  },
+                ),
+                AppChip(
+                  t.energy == null ? tr('Energy') : energyText(t.energy!),
+                  icon: LucideIcons.zap,
+                  selected: t.energy != null,
+                  onTap: () async {
+                    final v = await pickOne<Energy>(
+                      context,
+                      title: tr('How much energy does it take?'),
+                      value: t.energy,
+                      none: tr('Not set'),
+                      options: [for (final e in Energy.values.reversed) (e, energyText(e), null, null)],
+                    );
+                    if (v != null) set({'energy': v.value?.name});
+                  },
+                ),
+                AppChip(
+                  t.recurrence == null ? tr('Repeat') : recurrenceText(t.recurrence),
+                  icon: LucideIcons.repeat,
+                  selected: t.recurrence != null,
+                  onTap: () async {
+                    final v = await pickRecurrence(context, value: t.recurrence, day: t.scheduledDay ?? today);
+                    if (v == null) return;
+                    set({'recurrence': v.value});
+                    if (v.value != null && t.scheduledDay == null) await act(app, 'task.schedule', {'id': id, 'day': today}, true);
+                  },
+                ),
+              ],
             ),
-            ListRow(
-              icon: area == null ? LucideIcons.layers : iconOf(area.icon),
-              iconColor: area == null ? null : areaColor(context, area.color),
-              title: area?.name ?? tr('No area'),
-              detail: t.areaId == null && area != null ? tr('Area, from the project') : tr('Area'),
-              chevron: true,
-              onTap: () async {
-                final v = await pickOne<String>(
-                  context,
-                  title: tr('Area'),
-                  value: t.areaId,
-                  none: tr('No area'),
-                  options: [for (final a in areas) (a.id, a.name, iconOf(a.icon), areaColor(context, a.color))],
-                );
-                if (v != null) set({'areaId': v.value});
-              },
+            SectionHeader(tr('Belongs to')),
+            RowGroup(
+              children: [
+                ListRow(
+                  icon: LucideIcons.folder,
+                  iconColor: project == null ? null : areaColor(context, project.color),
+                  title: project?.title ?? tr('No project'),
+                  detail: tr('Project'),
+                  chevron: true,
+                  onTap: () async {
+                    final v = await pickOne<String>(
+                      context,
+                      title: tr('Project'),
+                      value: t.projectId,
+                      none: tr('No project'),
+                      options: [
+                        for (final p in projects)
+                          if (p.status != ProjectStatus.done) (p.id, p.title, LucideIcons.folder, areaColor(context, p.color)),
+                      ],
+                    );
+                    if (v != null) set({'projectId': v.value});
+                  },
+                ),
+                ListRow(
+                  icon: area == null ? LucideIcons.layers : iconOf(area.icon),
+                  iconColor: area == null ? null : areaColor(context, area.color),
+                  title: area?.name ?? tr('No area'),
+                  detail: t.areaId == null && area != null ? tr('Area, from the project') : tr('Area'),
+                  chevron: true,
+                  onTap: () async {
+                    final v = await pickOne<String>(
+                      context,
+                      title: tr('Area'),
+                      value: t.areaId,
+                      none: tr('No area'),
+                      options: [for (final a in areas) (a.id, a.name, iconOf(a.icon), areaColor(context, a.color))],
+                    );
+                    if (v != null) set({'areaId': v.value});
+                  },
+                ),
+                ListRow(
+                  icon: LucideIcons.flag,
+                  title: goals.where((g) => g.goal.id == (t.goalId ?? project?.goalId)).firstOrNull?.goal.title ?? tr('No goal'),
+                  detail: tr('Goal'),
+                  chevron: true,
+                  onTap: () async {
+                    final v = await pickOne<String>(
+                      context,
+                      title: tr('Goal'),
+                      value: t.goalId,
+                      none: tr('No goal'),
+                      options: [
+                        for (final g in goals)
+                          if (g.goal.status == GoalStatus.active) (g.goal.id, g.goal.title, LucideIcons.flag, null),
+                      ],
+                    );
+                    if (v != null) set({'goalId': v.value});
+                  },
+                ),
+                ListRow(
+                  icon: LucideIcons.hash,
+                  title: t.tags.isEmpty ? tr('No tags') : t.tags.map((x) => '#$x').join('  '),
+                  detail: tr('Tags'),
+                  chevron: true,
+                  onTap: () => showAppSheet<void>(
+                    context,
+                    title: tr('Tags'),
+                    builder: (_) => _Tags(t.tags, onSave: (v) => set({'tags': v})),
+                  ),
+                ),
+                ListRow(
+                  icon: LucideIcons.link,
+                  title: t.blockedBy.isEmpty
+                      ? tr('Waits for nothing')
+                      : tr('{n, plural, one{Waits for # task} other{Waits for # tasks}}', {'n': t.blockedBy.length}),
+                  detail: tr('Dependencies'),
+                  chevron: true,
+                  onTap: () => showAppSheet<void>(context, title: tr('Do this after'), builder: (_) => _Dependencies(t)),
+                ),
+              ],
             ),
-            ListRow(
-              icon: LucideIcons.flag,
-              title: goals.where((g) => g.goal.id == (t.goalId ?? project?.goalId)).firstOrNull?.goal.title ?? tr('No goal'),
-              detail: tr('Goal'),
-              chevron: true,
-              onTap: () async {
-                final v = await pickOne<String>(
-                  context,
-                  title: tr('Goal'),
-                  value: t.goalId,
-                  none: tr('No goal'),
-                  options: [
-                    for (final g in goals)
-                      if (g.goal.status == GoalStatus.active) (g.goal.id, g.goal.title, LucideIcons.flag, null),
-                  ],
-                );
-                if (v != null) set({'goalId': v.value});
-              },
-            ),
-            ListRow(
-              icon: LucideIcons.hash,
-              title: t.tags.isEmpty ? tr('No tags') : t.tags.map((x) => '#$x').join('  '),
-              detail: tr('Tags'),
-              chevron: true,
-              onTap: () => showAppSheet<void>(
-                context,
-                title: tr('Tags'),
-                builder: (_) => _Tags(t.tags, onSave: (v) => set({'tags': v})),
+            if (t.scheduledMin != null) ...[
+              const SizedBox(height: Space.md),
+              SwitchRow(
+                title: tr('Fixed time'),
+                detail: tr('Suggestions never move it'),
+                value: t.locked,
+                onChanged: (v) => set({'locked': v}),
               ),
-            ),
-            ListRow(
-              icon: LucideIcons.link,
-              title: t.blockedBy.isEmpty
-                  ? tr('Waits for nothing')
-                  : tr('{n, plural, one{Waits for # task} other{Waits for # tasks}}', {'n': t.blockedBy.length}),
-              detail: tr('Dependencies'),
-              chevron: true,
-              onTap: () => showAppSheet<void>(context, title: tr('Do this after'), builder: (_) => _Dependencies(t)),
-            ),
+            ],
           ],
         ),
-        if (t.scheduledMin != null) ...[
-          const SizedBox(height: Space.md),
-          SwitchRow(title: tr('Fixed time'), detail: tr('Auto-plan never moves it'), value: t.locked, onChanged: (v) => set({'locked': v})),
-        ],
         const SizedBox(height: Space.lg),
         Text(
           [
@@ -366,6 +384,7 @@ class TaskPage extends ConsumerWidget {
   }
 }
 
+/// Details most tasks never need.
 class _AddLine extends StatefulWidget {
   const _AddLine({required this.hint, required this.onAdd});
   final String hint;

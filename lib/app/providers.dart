@@ -5,10 +5,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../data/commands/body_commands.dart' show sleepPlanId;
 import '../data/commands/commands.dart';
+import '../data/commands/clarity_commands.dart' show calmTaskId;
 import '../data/read/now.dart';
+import '../data/read/soon.dart';
 import '../data/read/views.dart';
 import '../data/settings.dart';
+import '../domain/content/tools.dart';
 import '../domain/entities/entities.dart';
+import '../domain/habits/habits.dart';
 import '../domain/screentime/screentime.dart';
 import '../domain/time/day.dart';
 
@@ -253,21 +257,97 @@ const maxScreenGroups = ScreenTimeEngine.maxGroups;
 
 // ---- what now -----------------------------------------------------------------------------------
 
+/// Tasks chosen for today, finished ones included.
+final chosenProvider = Provider<List<Task>?>((ref) {
+  final today = ref.watch(todayProvider);
+  return ref.watch(prioritiesProvider).value?.where((t) => t.focusDay == today && t.status != TaskStatus.dropped).toList();
+});
+
+/// "Keep working" in the evening. Forgotten on the next day.
+final workingLateProvider = NotifierProvider<_Late, String?>(_Late.new);
+
+class _Late extends Notifier<String?> {
+  @override
+  String? build() => null;
+  void on(String day) => state = day;
+}
+
+final _yesterdayProvider = FutureProvider((ref) async {
+  final d = Day.add(ref.watch(todayProvider), -1);
+  return (await ref.listOf<CheckIn>('checkIn', where: "logical_day = ? AND kind = 'evening'", args: [d])).firstOrNull;
+});
+final openTaskCountProvider = FutureProvider((ref) async {
+  ref.watch(revProvider('task'));
+  return (await ref.watch(appProvider).store.scalar("SELECT COUNT(*) FROM tasks WHERE status IN ('todo','inbox') AND deleted_at IS NULL"))
+      .toInt();
+});
+
 final nowItemProvider = Provider<NowItem?>((ref) {
   final today = ref.watch(todayProvider);
-  final plan = ref.watch(dayPlanProvider(today)).value,
-      pr = ref.watch(prioritiesProvider).value,
-      checks = ref.watch(checkInsProvider).value;
-  final runs = ref.watch(todayRunsProvider).value;
-  if (plan == null || pr == null || checks == null || runs == null) return null;
+  final plan = ref.watch(dayPlanProvider(today)).value, chosen = ref.watch(chosenProvider), checks = ref.watch(checkInsProvider).value;
+  final open = ref.watch(openTaskCountProvider).value, last = ref.watch(_yesterdayProvider);
+  if (plan == null || chosen == null || checks == null || open == null || !last.hasValue) return null;
   return resolveNow(
     plan: plan,
     minute: ref.watch(minuteProvider),
-    priorities: pr,
+    chosen: chosen,
     launched: checks.containsKey(CheckInKind.morning),
-    landed: checks.containsKey(CheckInKind.evening),
-    doneRoutines: {for (final r in runs) r.routineId},
+    closed: checks.containsKey(CheckInKind.evening),
+    suggested: last.value?.nextTaskId,
+    calm: calmTaskId(ref.watch(settingsProvider).map('calm'), today),
+    anyTasks: open > 0,
+    working: ref.watch(workingLateProvider) == today,
     run: ref.watch(activeRunProvider).value,
     focus: ref.watch(activeFocusProvider).value,
+  );
+});
+
+/// Habits expected today.
+final dueHabitsProvider = Provider<List<Habit>>((ref) {
+  final today = ref.watch(todayProvider), logs = ref.watch(habitLogsProvider).value ?? const <String, Map<String, HabitLog>>{};
+  return [
+    for (final h in ref.watch(habitsProvider).value ?? const <Habit>[])
+      if (logs[h.id]?[today] != null ||
+          HabitEngine.isScheduled(h, today, weekDone: HabitEngine.weekDone({...?logs[h.id]?.map((k, v) => MapEntry(k, v.level))}, today)))
+        h,
+  ];
+});
+
+/// The small lines of the tools, most urgent first.
+final soonProvider = Provider<List<SoonItem>>((ref) {
+  final today = ref.watch(todayProvider), settings = ref.watch(settingsProvider), now = ref.watch(nowItemProvider);
+  final plan = ref.watch(dayPlanProvider(today)).value;
+  if (plan == null || now == null) return const [];
+  bool on(ToolKey k) => settings.tool(k);
+  final habits = on(ToolKey.habits) ? ref.watch(dueHabitsProvider) : const <Habit>[];
+  final logs = ref.watch(habitLogsProvider).value ?? const <String, Map<String, HabitLog>>{};
+  final week = Day.weekStart(today);
+  final work = on(ToolKey.work) ? ref.watch(workSessionsProvider).value?.where((w) => w.endedAt == null).firstOrNull : null;
+  return soonItems(
+    plan: plan,
+    minute: ref.watch(minuteProvider),
+    on: {
+      for (final t in ToolKey.values)
+        if (on(t)) t,
+    },
+    doneRoutines: {for (final r in ref.watch(todayRunsProvider).value ?? const <RoutineRun>[]) r.routineId},
+    currentTaskId: now.task?.id,
+    habitsLeft: habits.where((h) => logs[h.id]?[today] == null).toList(),
+    habitsAll: habits.length,
+    nightLogged: !on(ToolKey.sleep) || (ref.watch(sleepLogsProvider).value?.any((l) => l.logicalDay == today) ?? true),
+    limits: !on(ToolKey.social)
+        ? const []
+        : [
+            for (final g in ref.watch(screenProvider).value ?? const <GroupUse>[])
+              if (g.group.limitMin != null && g.used != null) (id: g.group.id, name: g.group.name, left: g.group.limitMin! - g.used!),
+          ],
+    book: on(ToolKey.reading) ? ref.watch(booksProvider).value?.where((b) => b.status == BookStatus.reading).firstOrNull : null,
+    readToday: on(ToolKey.reading) && (ref.watch(readingSessionsProvider).value?.any((r) => r.logicalDay == today) ?? false),
+    workoutsLeft: !on(ToolKey.sport) || !ref.watch(workoutsProvider).hasValue
+        ? 0
+        : settings.integer('sportTarget') - ref.watch(workoutsProvider).value!.where((w) => w.logicalDay.compareTo(week) >= 0).length,
+    working: work,
+    reminderIgnored: settings.map('ignored').values.any((n) => (n! as num) >= 5),
+    workingSince: work == null ? null : hhmm(ref.watch(appProvider).clock.minuteOf(work.startedAt)),
   );
 });

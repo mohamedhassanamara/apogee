@@ -407,8 +407,8 @@ class Views {
 
   static const measures = <String, Msg>{
     'tasks': Msg('Tasks done'),
-    'priorities': Msg('Priorities done'),
-    'focus': Msg('Focus minutes'),
+    'priorities': Msg('Chosen tasks done'),
+    'focus': Msg('Minutes in sessions'),
     'habits': Msg('Habits kept'),
     'sleep': Msg('Sleep hours'),
     'energy': Msg('Morning energy'),

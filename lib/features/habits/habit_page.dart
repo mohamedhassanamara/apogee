@@ -131,7 +131,7 @@ class HabitPage extends ConsumerWidget {
                 ],
               ),
               const SizedBox(height: Space.sm),
-              Text(tr('Full colour: target reached. Lighter: minimum or part of it.'), style: context.t.caption),
+              Text(tr('Full colour: target reached. Lighter: small version or part of it.'), style: context.t.caption),
             ],
           ),
         ),

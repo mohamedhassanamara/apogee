@@ -75,6 +75,7 @@ class AppServices {
 
     Device.onOpen(() => unawaited(opened()));
     await opened();
+    if (app.settings.current.flag('whatChanged')) _open('/changed');
     await HealthImport.run(app);
     ref.onDispose(() {
       _notes?.dispose();
@@ -89,7 +90,7 @@ class AppServices {
   void _open(String path) {
     final r = ref.read(routerProvider);
     if (r.state.uri.path == path) return;
-    if (const {'/today', '/plan', '/focus', '/station', '/me'}.contains(path)) {
+    if (tabPaths.contains(Uri.parse(path).path)) {
       r.go(path);
     } else {
       unawaited(r.push(path));
@@ -106,7 +107,7 @@ Future<bool> ensureNotifications(BuildContext context, WidgetRef ref, {required 
     context,
     title: tr('Allow reminders?'),
     body:
-        '$why ${tr('Apogee sends at most {n} a day, never during your sleep hours or a focus session.', {'n': app.settings.current.integer('notifyMax')})}',
+        '$why ${tr('Apogee sends at most {n} a day, never while you sleep or during a session.', {'n': app.settings.current.integer('notifyMax')})}',
     action: tr('Continue'),
   );
   if (!yes) return false;

@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:drift/drift.dart';
 
 import '../../domain/entities/entities.dart';
@@ -73,4 +75,18 @@ class AppDatabase extends _$AppDatabase {
   );
 
   late final Map<String, TableInfo> tablesByName = {for (final t in allTables) t.actualTableName: t};
+}
+
+/// Writes a complete, consistent copy to [path], including what still sits in the write-ahead log.
+/// A half-written copy is removed, so a file that exists can be trusted.
+Future<void> copyDatabase(AppDatabase db, String path) async {
+  final part = File('$path.part');
+  if (part.existsSync()) part.deleteSync();
+  try {
+    await db.customStatement('VACUUM INTO ?', [part.path]);
+    part.renameSync(path);
+  } on Object {
+    if (part.existsSync()) part.deleteSync();
+    rethrow;
+  }
 }

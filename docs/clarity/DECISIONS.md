@@ -10,3 +10,7 @@
 8. **Lite build honesty.** Without Apple's Screen Time permission Apogee cannot block apps. Every sentence about blocking depends on what the build can do.
 9. **Tutorials on the phone run on a second, in-memory database** under the real screens. On the laptop they run as the same page in practice mode with a pretend phone, so not one request reaches the real one.
 10. **Simulator**: only iPhone 17 Pro (user rule). Small and large sizes are checked by rendering the real screens at those sizes.
+11. **Nothing chosen, but a task has a time**: after "Nothing today" the task with the next time is still shown. Otherwise the card asks again.
+12. **One small line on Today.** A set-up step and the tools share one place. Something with a time wins.
+13. **Onboarding asks four questions** and writes one plan. A tool is switched on only when the answer names its problem (phone, bedtime). The reminder permission is asked only when the person switched the reminder on.
+14. **Weekly insights stay, one level down** (Progress, "See more insights").

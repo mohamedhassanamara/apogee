@@ -1,69 +1,79 @@
 import '../../domain/entities/entities.dart';
 import 'views.dart';
 
-enum NowKind { focus, run, launch, landing, routine, task, block, suggestion, later, clear }
+/// What the one large card on Today is about. Exactly one at a time.
+enum NowKind { focus, run, capture, choose, task, done, close, closed }
 
-/// The one thing the Today screen puts first.
 class NowItem {
-  const NowItem(this.kind, {this.slot, this.task, this.run, this.focus, this.late = false});
+  const NowItem(this.kind, {this.task, this.run, this.focus, this.slot, this.alone = false});
   final NowKind kind;
-  final Slot? slot;
   final Task? task;
   final RoutineRun? run;
   final FocusSession? focus;
 
-  /// Its time has already begun a while ago.
-  final bool late;
+  /// Place of [task] in today's plan, when it has one.
+  final Slot? slot;
+
+  /// Someone was overwhelmed and wants to see only this.
+  final bool alone;
 }
 
-/// Something running wins, then the start or end of the day, then the plan, then the best open task.
+/// The chosen tasks in the order they make sense at [minute]: the one planned for now, then those without a time or
+/// already waiting, then those planned for later today.
+List<Task> orderChosen(List<Task> chosen, String day, int minute) {
+  int group(Task t) {
+    if (t.scheduledMin == null || t.scheduledDay != day) return 1;
+    if (t.scheduledMin! > minute + 10) return 2;
+    return minute < t.scheduledMin! + (t.estimateMin ?? 30) ? 0 : 1;
+  }
+
+  final open = [
+    for (final (i, t) in chosen.indexed)
+      if (t.status == TaskStatus.todo || t.status == TaskStatus.inbox) (i, group(t), t),
+  ];
+  open.sort((a, b) {
+    if (a.$2 != b.$2) return a.$2.compareTo(b.$2);
+    if (a.$2 == 2 && a.$3.scheduledMin != b.$3.scheduledMin) return a.$3.scheduledMin!.compareTo(b.$3.scheduledMin!);
+    return a.$1.compareTo(b.$1);
+  });
+  return [for (final t in open) t.$3];
+}
+
+/// Something running wins. Then the moment of the day decides: choose, do, or close.
+///
+/// [chosen] are the tasks chosen for this day, finished ones included. [suggested] is the task yesterday's closing
+/// put first; on its own it does not count as having chosen. [working] keeps the tasks on screen in the evening.
 NowItem resolveNow({
   required DayPlan plan,
   required int minute,
-  required List<Task> priorities,
-  required bool launched,
-  required bool landed,
-  required Set<String> doneRoutines,
+  required List<Task> chosen,
+  required bool closed,
+  bool launched = false,
+  String? suggested,
+  String? calm,
+  bool anyTasks = true,
+  bool working = false,
   RoutineRun? run,
   FocusSession? focus,
 }) {
   if (focus != null) return NowItem(NowKind.focus, focus: focus);
   if (run != null) return NowItem(NowKind.run, run: run);
-  final wake = plan.planDay.window.start, windDown = plan.planDay.window.end;
-  if (!launched && minute >= wake - 90 && minute < 14 * 60) return const NowItem(NowKind.launch);
-  if (!landed && minute >= windDown - 60) return const NowItem(NowKind.landing);
+  final order = orderChosen(chosen, plan.day, minute);
+  Slot? slotOf(Task t) => plan.slots.where((s) => s.kind == 'task' && s.id == t.id).firstOrNull;
+  final alone = calm == null ? null : order.where((t) => t.id == calm).firstOrNull;
+  if (alone != null) return NowItem(NowKind.task, task: alone, slot: slotOf(alone), alone: true);
 
-  bool open(Slot s) => switch (s.kind) {
-    'task' => s.task!.status != TaskStatus.done,
-    'routine' => !doneRoutines.contains(s.id),
-    _ => true,
-  };
-  final current = plan.slots.where((s) => s.start <= minute && s.end > minute && open(s)).toList();
-  // A block such as lunch is context, a task or routine inside it is something to do.
-  final doing = current.where((s) => s.kind != 'block').firstOrNull ?? current.firstOrNull;
-  if (doing != null) {
-    return NowItem(
-      switch (doing.kind) {
-        'task' => NowKind.task,
-        'routine' => NowKind.routine,
-        _ => NowKind.block,
-      },
-      slot: doing,
-      task: doing.task,
-      late: minute - doing.start > 10,
-    );
+  if (!working) {
+    if (closed) return const NowItem(NowKind.closed);
+    if (minute >= plan.planDay.window.end - 60) return const NowItem(NowKind.close);
   }
-  final missed = plan.slots.where((s) => s.kind == 'task' && open(s) && s.end <= minute).firstOrNull;
-  final next = plan.slots.where((s) => s.start > minute && open(s)).firstOrNull;
-  if (next != null && next.start - minute <= 10) return NowItem(NowKind.later, slot: next, task: next.task);
-  final best = priorities
-      .where((t) => t.status == TaskStatus.todo && (t.scheduledMin == null || t.scheduledDay != plan.day || t.scheduledMin! <= minute))
-      .firstOrNull;
-  final task =
-      best ??
-      missed?.task ??
-      (plan.untimed.where((t) => t.status == TaskStatus.todo).toList()..sort((a, b) => b.priority.compareTo(a.priority))).firstOrNull;
-  if (task != null) return NowItem(NowKind.suggestion, task: task, slot: next);
-  if (next != null) return NowItem(NowKind.later, slot: next, task: next.task);
-  return const NowItem(NowKind.clear);
+  // Chose nothing, but a task has a time today: that one is still the answer.
+  if (launched && chosen.isEmpty) {
+    final next = plan.slots.where((s) => s.kind == 'task' && s.end > minute && s.task?.status != TaskStatus.done).firstOrNull;
+    if (next?.task != null) return NowItem(NowKind.task, task: next!.task, slot: next);
+  }
+  final decided = launched || chosen.any((t) => t.id != suggested);
+  if (chosen.isEmpty || !decided) return NowItem(anyTasks ? NowKind.choose : NowKind.capture);
+  if (order.isEmpty) return const NowItem(NowKind.done);
+  return NowItem(NowKind.task, task: order.first, slot: slotOf(order.first));
 }

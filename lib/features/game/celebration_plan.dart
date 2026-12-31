@@ -13,8 +13,17 @@ class Celebration {
   final Map<String, Object?> args;
   final List<String> lines;
 
-  /// Everything that happened in one moment becomes one celebration.
-  static Celebration? of(List<GameEvent> events) {
+  /// Belongs to the station, not to the person.
+  static const _game = {'rankUp', 'divisionUp', 'bossDefeated', 'levelUp', 'moduleUp', 'questDone', 'achievement'};
+
+  /// Everything that happened in one moment becomes one celebration. Quiet leaves out the station.
+  static Celebration? of(List<GameEvent> all, {bool full = true}) {
+    final events = full
+        ? all
+        : [
+            for (final e in all)
+              if (!_game.contains(e.kind)) e,
+          ];
     final big = <(Show, String, Map<String, Object?>)>[], small = <String>[];
     final days = events.where((e) => e.kind == 'streak').lastOrNull?.data['days'] as int?;
     for (final e in events) {
@@ -30,7 +39,7 @@ class Celebration {
         case 'levelUp':
           big.add((Show.level, tr('Level {n}', {'n': a['level']!}), a));
         case 'dayComplete':
-          big.add((Show.day, tr('Day complete'), {...a, 'days': days ?? 1}));
+          big.add((Show.day, tr('Today counts'), {...a, 'days': days ?? 1}));
         case 'moduleUp':
           big.add((Show.module, tr('{name}, level {n}', {'name': tr(t('title')), 'n': a['level']!}), a));
         case 'divisionUp':

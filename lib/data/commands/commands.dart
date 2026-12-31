@@ -12,6 +12,7 @@ import '../metrics.dart';
 import '../settings.dart';
 import '../store.dart';
 import 'body_commands.dart';
+import 'clarity_commands.dart';
 import 'derive.dart';
 import 'entity_commands.dart';
 import 'game_commands.dart';
@@ -80,6 +81,7 @@ class AppCommands {
       registerImport,
       registerServer,
       registerSetup,
+      registerClarity,
       registerRules,
       registerCalendar,
     ]) {

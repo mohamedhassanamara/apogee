@@ -5,21 +5,14 @@ import '../../app/actions.dart';
 import '../../app/format.dart';
 import '../../app/providers.dart';
 import '../../core/ui.dart';
+import '../tools/tool_menu.dart';
+import '../../domain/content/tools.dart';
 import '../../domain/entities/entities.dart';
 import '../../domain/habits/habits.dart';
 
 Map<String, LogLevel> levelsOf(Map<String, Map<String, HabitLog>>? logs, String id) => {
   for (final e in (logs?[id] ?? const <String, HabitLog>{}).entries) e.key: e.value.level,
 };
-
-/// Habits expected today, plus the ones already logged today.
-final dueHabitsProvider = Provider<List<Habit>>((ref) {
-  final today = ref.watch(todayProvider), logs = ref.watch(habitLogsProvider).value;
-  return [
-    for (final h in ref.watch(habitsProvider).value ?? const <Habit>[])
-      if (logs?[h.id]?[today] != null || HabitEngine.isScheduled(h, today, weekDone: HabitEngine.weekDone(levelsOf(logs, h.id), today))) h,
-  ];
-});
 
 String amount(Habit h, double v) => h.unit.isEmpty ? plain(v) : '${plain(v)} ${h.unit}';
 
@@ -33,17 +26,19 @@ String minimumText(Habit h) => h.minLabel.isNotEmpty
     ? h.minLabel
     : (h.type == HabitType.yesNo || h.type == HabitType.avoid ? tr('a small version') : amount(h, h.minTarget));
 
-class HabitsView extends ConsumerWidget {
-  const HabitsView({super.key});
+/// The Habits tool.
+class HabitsPage extends ConsumerWidget {
+  const HabitsPage({super.key});
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final habits = ref.watch(habitsProvider).value;
-    if (habits == null) return const SizedBox();
+    if (habits == null) return AppPage(title: tr('Habits'), children: const []);
     final due = ref.watch(dueHabitsProvider);
     final rest = habits.where((h) => !due.any((d) => d.id == h.id)).toList();
-    final routines = ref.watch(routinesProvider).value ?? const <Routine>[];
-    return ListView(
-      padding: const EdgeInsets.fromLTRB(Space.lg, Space.xs, Space.lg, 120),
+    return AppPage(
+      title: tr('Habits'),
+      actions: [ToolMenu(ToolKey.habits)],
+      bottomPadding: Space.xxxl,
       children: [
         if (habits.isEmpty)
           EmptyState(
@@ -54,7 +49,7 @@ class HabitsView extends ConsumerWidget {
             onAction: () => context.push('/habit-new'),
           )
         else ...[
-          if (due.isNotEmpty) HabitGroup(due),
+          if (due.isNotEmpty) Anchor('habits.today', child: HabitGroup(due)),
           if (rest.isNotEmpty) ...[SectionHeader(tr('Not due today')), HabitGroup(rest)],
           const SizedBox(height: Space.md),
           if (HabitEngine.readyForMore(habits))
@@ -65,17 +60,35 @@ class HabitsView extends ConsumerWidget {
             AppButton(tr('Add one anyway'), kind: ButtonKind.ghost, onTap: () => context.push('/habit-new')),
           ],
         ],
-        SectionHeader(tr('Routines'), action: tr('New'), onAction: () => context.push('/routine-new')),
+      ],
+    );
+  }
+}
+
+/// The Routines tool.
+class RoutinesPage extends ConsumerWidget {
+  const RoutinesPage({super.key});
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final routines = ref.watch(routinesProvider).value ?? const <Routine>[];
+    return AppPage(
+      title: tr('Routines'),
+      actions: [ToolMenu(ToolKey.routines)],
+      bottomPadding: Space.xxxl,
+      children: [
         if (routines.isEmpty)
-          AppCard(
-            onTap: () => context.push('/routine-new'),
-            child: Text(
-              tr('A routine plays your steps one after another, so you do not have to think. Six templates are ready.'),
-              style: context.t.secondary,
-            ),
+          EmptyState(
+            icon: LucideIcons.listOrdered,
+            title: tr('Which part of the day gets lost?'),
+            body: tr('A routine plays your steps one after another, so you do not have to think. Six templates are ready.'),
+            action: tr('Choose a routine'),
+            onAction: () => context.push('/routine-new'),
           )
-        else
+        else ...[
           RoutineList(routines),
+          const SizedBox(height: Space.md),
+          AppButton(tr('New routine'), icon: LucideIcons.plus, kind: ButtonKind.tonal, onTap: () => context.push('/routine-new')),
+        ],
       ],
     );
   }
@@ -161,7 +174,7 @@ class HabitRow extends ConsumerWidget {
         tr('{a} of {b}', {'a': plain(value), 'b': amount(h, goal)})
       else if (h.cue.isNotEmpty)
         h.cue,
-      if (level == LogLevel.minimum) tr('minimum kept'),
+      if (level == LogLevel.minimum) tr('small version done'),
       if (streak > 1) tr('{n} in a row', {'n': streak}),
     ].join('  ·  ');
     Future<void> tap() async {
@@ -256,7 +269,7 @@ Future<void> habitMenu(BuildContext context, WidgetRef ref, Habit h) {
               ListRow(icon: LucideIcons.check, title: tr('Done'), onTap: () => go('habit.log')),
               ListRow(
                 icon: LucideIcons.feather,
-                title: tr('Minimum version'),
+                title: tr('Small version'),
                 detail: minimumText(h),
                 onTap: () => go('habit.log', {'minimum': true}),
               ),

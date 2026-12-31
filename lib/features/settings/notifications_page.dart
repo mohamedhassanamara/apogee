@@ -4,6 +4,7 @@ import '../../app/actions.dart';
 import '../../app/providers.dart';
 import '../../app/services.dart';
 import '../../core/ui.dart';
+import '../../domain/content/tools.dart';
 import '../../domain/entities/entities.dart';
 import '../../platform/device.dart';
 
@@ -21,7 +22,7 @@ class NotificationsPage extends ConsumerWidget {
     final s = ref.watch(settingsProvider), on = s.flag('notifyOn'), blocked = on && ref.watch(_allowedProvider).value == false;
     return AppPage(
       title: tr('Reminders'),
-      subtitle: tr('One planner decides what may reach you, and when.'),
+      subtitle: tr('Few and useful. Never while you sleep or during a session.'),
       children: [
         RowGroup(
           children: [
@@ -31,7 +32,7 @@ class NotificationsPage extends ConsumerWidget {
               value: on,
               onChanged: (v) async {
                 if (!v) return ref.set('notifyOn', false).ignore();
-                await ensureNotifications(context, ref, why: tr('For habits, routines and planned tasks you want to be reminded of.'));
+                await ensureNotifications(context, ref, why: tr('To choose your 3 in the morning and to close the day in the evening.'));
               },
             ),
           ],
@@ -46,11 +47,24 @@ class NotificationsPage extends ConsumerWidget {
             onAction: Device.openSettings,
           ),
         ],
+        const IgnoredReminder(),
         Reveal(
           visible: on,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
+              SectionHeader(tr('What to remind you of')),
+              RowGroup(
+                children: [
+                  for (final (key, icon, title) in [
+                    ('morningBrief', LucideIcons.sunrise, tr('Choose your 3')),
+                    ('eveningBrief', LucideIcons.sunset, tr('Close the day')),
+                    if (s.tool(ToolKey.sleep)) ('windDownNote', LucideIcons.moon, tr('Slow down for bed')),
+                    ('reviewNote', LucideIcons.calendarCheck, tr('Weekly Reset on Sunday')),
+                  ])
+                    SwitchRow(icon: icon, title: title, value: s.flag(key), onChanged: (v) => ref.set(key, v)),
+                ],
+              ),
               SectionHeader(tr('Limits')),
               RowGroup(
                 children: [
@@ -69,22 +83,7 @@ class NotificationsPage extends ConsumerWidget {
               ),
               Padding(
                 padding: const EdgeInsets.all(Space.md),
-                child: Text(
-                  tr('Nothing is sent in your sleep hours or during a focus session, except your alarm.'),
-                  style: context.t.caption,
-                ),
-              ),
-              SectionHeader(tr('Daily moments')),
-              RowGroup(
-                children: [
-                  for (final (key, icon, title) in [
-                    ('morningBrief', LucideIcons.sunrise, tr('Morning launch')),
-                    ('eveningBrief', LucideIcons.sunset, tr('Evening landing')),
-                    ('windDownNote', LucideIcons.moon, tr('Start of wind-down')),
-                    ('reviewNote', LucideIcons.calendarCheck, tr('Weekly review on Sunday')),
-                  ])
-                    SwitchRow(icon: icon, title: title, value: s.flag(key), onChanged: (v) => ref.set(key, v)),
-                ],
+                child: Text(tr('Only your alarm rings while you sleep or during a session.'), style: context.t.caption),
               ),
             ],
           ),
@@ -113,9 +112,9 @@ class IgnoredReminder extends ConsumerWidget {
           h?.title ??
           r?.title ??
           switch (key) {
-            'morning' => tr('Morning launch'),
-            'evening' => tr('Evening landing'),
-            'review' => tr('Weekly review on Sunday'),
+            'morning' => tr('Choose your 3'),
+            'evening' => tr('Close the day'),
+            'review' => tr('Weekly Reset on Sunday'),
             _ => null,
           };
       if (title == null) continue;

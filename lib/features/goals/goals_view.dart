@@ -85,8 +85,55 @@ class GoalsView extends ConsumerWidget {
             ),
           ],
         ],
-        SectionHeader(tr('Life areas')),
-        const AreasCard(),
+        const _Projects(),
+      ],
+    );
+  }
+}
+
+final _openByProject = FutureProvider((ref) async {
+  ref.watch(revProvider('task'));
+  return {
+    for (final r
+        in await ref
+            .watch(appProvider)
+            .store
+            .rows(
+              "SELECT project_id p, COUNT(*) n FROM tasks WHERE status IN ('todo','inbox') AND project_id IS NOT NULL AND deleted_at IS NULL GROUP BY project_id",
+            ))
+      r['p']! as String: (r['n']! as num).toInt(),
+  };
+});
+
+class _Projects extends ConsumerWidget {
+  const _Projects();
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final projects = ref.watch(projectsProvider).value ?? const <Project>[],
+        open = ref.watch(_openByProject).value ?? const <String, int>{};
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        SectionHeader(tr('Projects'), action: tr('New project'), onAction: () => context.push('/project-edit')),
+        if (projects.isEmpty)
+          Text(tr('A project holds the tasks that lead to one result.'), style: context.t.secondary)
+        else
+          RowGroup(
+            children: [
+              for (final p in projects)
+                ListRow(
+                  icon: LucideIcons.folder,
+                  iconColor: areaColor(context, p.color),
+                  title: p.title,
+                  detail: [
+                    if (p.status != ProjectStatus.active) p.status == ProjectStatus.done ? tr('Finished') : tr('Paused'),
+                    tr('{n, plural, =0{no open tasks} one{# open task} other{# open tasks}}', {'n': open[p.id] ?? 0}),
+                  ].join('  ·  '),
+                  chevron: true,
+                  onTap: () => context.push('/project/${p.id}'),
+                ),
+            ],
+          ),
       ],
     );
   }

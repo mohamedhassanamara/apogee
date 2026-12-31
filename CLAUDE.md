@@ -3,6 +3,9 @@
 iPhone app (Flutter) that organises a life through a calm space-station game. **Mission Control** = the phone serves a
 desktop web workspace (`web_dashboard/`) on the local network. No cloud, no account, no analytics.
 
+**Method:** Capture, Choose (up to 3), Do, Close, and a Weekly Reset. Three tabs: Today, Plan, Progress. Everything else is a tool that is
+off until wanted. One name per thing: `docs/clarity/WORDS.md`. When clarity and features compete, clarity wins.
+
 If your context was reset: read this file, then `PROGRESS.md`, then `docs/DECISIONS.md`; continue at the first unchecked item.
 
 ## Hard rules

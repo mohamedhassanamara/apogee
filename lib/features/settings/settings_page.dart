@@ -5,7 +5,9 @@ import '../../app/actions.dart';
 import '../../app/lock.dart';
 import '../../app/providers.dart';
 import '../../core/ui.dart';
+import '../../domain/content/tools.dart';
 import '../../domain/time/day.dart';
+import '../goals/goals_view.dart' show AreasCard;
 import 'health_row.dart';
 
 const appVersion = '1.0.0';
@@ -15,8 +17,6 @@ class SettingsPage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final s = ref.watch(settingsProvider), work = s.ints('workDays').isNotEmpty;
-    Widget flag(String key, String title, {IconData? icon, String? detail, bool invert = false}) =>
-        SwitchRow(icon: icon, title: title, detail: detail, value: s.flag(key) != invert, onChanged: (v) => ref.set(key, v != invert));
     Widget time(String key, String title, {bool Function(int)? ok, String? error}) => ListRow(
       title: title,
       trailing: Text(hhmm(s.integer(key)), style: context.t.section),
@@ -29,19 +29,21 @@ class SettingsPage extends ConsumerWidget {
     );
     return AppPage(
       title: tr('Settings'),
+      bottomPadding: Space.xxxl,
       children: [
-        SectionHeader(tr('Look'), top: 0),
         SegmentedTabs<String>(
           options: {'system': tr('Automatic'), 'light': tr('Light'), 'dark': tr('Dark')},
           value: s.text('theme')!,
           onChanged: (v) => ref.set('theme', v),
         ),
-        SectionHeader(tr('Your day')),
+        const SizedBox(height: Space.lg),
         RowGroup(
           children: [
+            ListRow(icon: LucideIcons.bell, title: tr('Reminders'), chevron: true, onTap: () => context.push('/notifications')),
             SwitchRow(
               icon: LucideIcons.briefcase,
               title: tr('Fixed work or study hours'),
+              detail: tr('Apogee keeps them free when it plans'),
               value: work,
               onChanged: (v) => ref.set('workDays', v ? const [1, 2, 3, 4, 5] : const <int>[]),
             ),
@@ -55,57 +57,21 @@ class SettingsPage extends ConsumerWidget {
             ],
           ],
         ),
-        const SizedBox(height: Space.md),
-        Text(tr('When do you think best?'), style: context.t.label),
-        const SizedBox(height: Space.sm),
+        SectionHeader(tr('Game')),
         SegmentedTabs<String>(
-          options: {'morning': tr('Morning'), 'afternoon': tr('Afternoon'), 'evening': tr('Evening')},
-          value: s.text('peak')!,
-          onChanged: (v) => ref.set('peak', v),
-        ),
-        const SizedBox(height: Space.md),
-        RowGroup(
-          children: [
-            ListRow(
-              title: tr('Pause between tasks'),
-              detail: tr('Minutes auto-plan leaves free'),
-              trailing: NumberStepper(
-                label: tr('Pause between tasks'),
-                value: s.integer('bufferMin'),
-                max: 60,
-                step: 5,
-                onChanged: (v) => ref.set('bufferMin', v),
-              ),
-            ),
-            time('dayStartMin', tr('A new day starts at'), ok: (v) => v <= 480, error: tr('Choose a time between midnight and 08:00.')),
-          ],
+          options: {'full': tr('Full'), 'quiet': tr('Quiet')},
+          value: s.text('gameMode')!,
+          onChanged: (v) => ref.set('gameMode', v),
         ),
         Padding(
           padding: const EdgeInsets.all(Space.md),
-          child: Text(tr('What you do before this time still counts for the evening before.'), style: context.t.caption),
+          child: Text(
+            s.fullGame
+                ? tr('Your streak, and a station under Progress that grows with what you finish.')
+                : tr('Only your streak and your progress. Your station waits, nothing is lost.'),
+            style: context.t.caption,
+          ),
         ),
-        Text(tr('Age'), style: context.t.label),
-        const SizedBox(height: Space.sm),
-        SegmentedTabs<String>(
-          options: {'teen': tr('13 to 17'), 'adult': tr('18 or older')},
-          value: s.text('ageBand')!,
-          onChanged: (v) async {
-            final app = ref.app;
-            await act(app, 'settings.set', {'key': 'ageBand', 'value': v}, true);
-            // Raises the sleep target when the new minimum is higher.
-            await act(app, 'sleep.plan', {'data': const <String, Object?>{}}, true);
-          },
-        ),
-        SectionHeader(tr('Sound and touch')),
-        RowGroup(
-          children: [
-            flag('haptics', tr('Haptics'), icon: LucideIcons.vibrate),
-            flag('sounds', tr('Sounds'), icon: LucideIcons.volume2, detail: tr('Always quiet in Silent mode')),
-            flag('voice', tr('Read routine steps aloud'), icon: LucideIcons.speech),
-            flag('junoMuted', tr('Messages from Juno'), icon: LucideIcons.bot, invert: true),
-          ],
-        ),
-        SectionHeader(tr('Privacy')),
         RowGroup(
           children: [
             SwitchRow(
@@ -121,22 +87,111 @@ class SettingsPage extends ConsumerWidget {
                 await act(app, 'settings.set', {'key': 'faceId', 'value': v}, true);
               },
             ),
-            const HealthRow(),
-            ListRow(icon: LucideIcons.shieldCheck, title: tr('Privacy and data'), chevron: true, onTap: () => context.push('/data')),
+            ListRow(icon: LucideIcons.shieldCheck, title: tr('Your data'), chevron: true, onTap: () => context.push('/data')),
+            ListRow(
+              icon: LucideIcons.slidersHorizontal,
+              title: tr('Advanced'),
+              detail: tr('Sounds, session length, planning details'),
+              chevron: true,
+              onTap: () => context.push('/advanced'),
+            ),
           ],
         ),
-        SectionHeader(tr('App')),
+      ],
+    );
+  }
+}
+
+/// Everything with a good default that few people need to change.
+class AdvancedPage extends ConsumerWidget {
+  const AdvancedPage({super.key});
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final s = ref.watch(settingsProvider);
+    Widget flag(String key, String title, {String? detail, bool invert = false}) =>
+        SwitchRow(title: title, detail: detail, value: s.flag(key) != invert, onChanged: (v) => ref.set(key, v != invert));
+    Widget number(String key, String title, {String? detail, int min = 0, int max = 60}) => ListRow(
+      title: title,
+      detail: detail,
+      trailing: NumberStepper(
+        label: title,
+        value: s.integer(key),
+        min: min.toDouble(),
+        max: max.toDouble(),
+        step: 5,
+        onChanged: (v) => ref.set(key, v.round()),
+      ),
+    );
+    return AppPage(
+      title: tr('Advanced'),
+      subtitle: tr('Everything here already has a good default.'),
+      bottomPadding: Space.xxxl,
+      children: [
+        SectionHeader(tr('Working'), top: 0),
         RowGroup(
           children: [
-            flag(
-              'showEverything',
-              tr('Show everything now'),
-              icon: LucideIcons.layoutGrid,
-              detail: tr('Instead of one new part at a time'),
-            ),
-            ListRow(icon: LucideIcons.bell, title: tr('Reminders'), chevron: true, onTap: () => context.push('/notifications')),
+            number('focusMin', tr('Session length'), detail: tr('Minutes, when a task has no estimate'), min: 5, max: 120),
+            flag('askFirstStep', tr('Ask for the first small step'), detail: tr('Only when a new task sounds unclear')),
+          ],
+        ),
+        SectionHeader(tr('Planning')),
+        Text(tr('When do you think best?'), style: context.t.label),
+        const SizedBox(height: Space.sm),
+        SegmentedTabs<String>(
+          options: {'morning': tr('Morning'), 'afternoon': tr('Afternoon'), 'evening': tr('Evening')},
+          value: s.text('peak')!,
+          onChanged: (v) => ref.set('peak', v),
+        ),
+        const SizedBox(height: Space.md),
+        RowGroup(
+          children: [
+            number('bufferMin', tr('Pause between tasks'), detail: tr('Minutes that stay free')),
             ListRow(
-              icon: LucideIcons.scale,
+              title: tr('A new day starts at'),
+              detail: tr('What you do before counts for the evening before'),
+              trailing: Text(hhmm(s.integer('dayStartMin')), style: context.t.section),
+              onTap: () async {
+                final app = ref.app, v = await pickTime(context, title: tr('A new day starts at'), initial: s.integer('dayStartMin'));
+                if (v == null) return;
+                if (v > 480) return toastError(tr('Choose a time between midnight and 08:00.'));
+                await act(app, 'settings.set', {'key': 'dayStartMin', 'value': v}, true);
+              },
+            ),
+            ListRow(
+              title: tr('Automations'),
+              detail: tr('Rules you made on your laptop'),
+              chevron: true,
+              onTap: () => context.push('/automations'),
+            ),
+          ],
+        ),
+        SectionHeader(tr('Life areas')),
+        const AreasCard(),
+        SectionHeader(tr('Sound and touch')),
+        RowGroup(
+          children: [
+            flag('haptics', tr('Vibration')),
+            flag('sounds', tr('Sounds'), detail: tr('Always quiet in Silent mode')),
+            if (s.tool(ToolKey.routines)) flag('voice', tr('Read routine steps aloud')),
+            if (s.fullGame) flag('junoMuted', tr('Messages from Juno'), invert: true),
+          ],
+        ),
+        SectionHeader(tr('About you')),
+        SegmentedTabs<String>(
+          options: {'teen': tr('13 to 17'), 'adult': tr('18 or older')},
+          value: s.text('ageBand')!,
+          onChanged: (v) async {
+            final app = ref.app;
+            await act(app, 'settings.set', {'key': 'ageBand', 'value': v}, true);
+            // Raises the sleep target when the new minimum is higher.
+            await act(app, 'sleep.plan', {'data': const <String, Object?>{}}, true);
+          },
+        ),
+        const SizedBox(height: Space.md),
+        RowGroup(
+          children: [
+            const HealthRow(),
+            ListRow(
               title: tr('Licences'),
               detail: tr('Version {v}', {'v': appVersion}),
               chevron: true,

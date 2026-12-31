@@ -28,12 +28,12 @@ String ruleSentence(
     RuleTrigger.habitKept => t['habitId'] == null ? tr('I keep a habit') : tr('I keep "{title}"', {'title': habits[t['habitId']] ?? gone}),
     RuleTrigger.taskDone =>
       t['areaId'] == null ? tr('I complete a task') : tr('I complete a task in {area}', {'area': areas[t['areaId']] ?? gone}),
-    RuleTrigger.focusDone => tr('a focus session ends'),
-    RuleTrigger.launch => tr('I finish the morning launch'),
-    RuleTrigger.landing => tr('I finish the evening landing'),
+    RuleTrigger.focusDone => tr('a session ends'),
+    RuleTrigger.launch => tr('I have chosen my 3'),
+    RuleTrigger.landing => tr('I close the day'),
   };
   final then = switch (RuleAction.values.byName(r.action)) {
-    RuleAction.startFocus => tr('start {n} minutes of focus', {'n': a['plannedMin'] ?? 0}),
+    RuleAction.startFocus => tr('start a session of {n} minutes', {'n': a['plannedMin'] ?? 0}),
     RuleAction.startRoutine => tr('start "{title}"', {'title': routines[a['routineId']] ?? gone}),
     RuleAction.createTask => tr('add the task "{title}"', {'title': a['title'] ?? ''}),
     RuleAction.logHabit => tr('keep "{title}"', {'title': habits[a['habitId']] ?? gone}),

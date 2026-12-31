@@ -8,6 +8,7 @@ import '../../domain/time/day.dart';
 import '../metrics.dart';
 import '../store.dart';
 import 'body_commands.dart';
+import 'clarity_commands.dart';
 import 'reward_rules.dart';
 import 'tx.dart';
 
@@ -16,6 +17,7 @@ import 'tx.dart';
 Future<void> derive(Tx tx, Metrics metrics) async {
   final real = tx.changes.values.any((c) => !_quiet.contains(c.type));
   if (!real && tx.touchedDays.isEmpty) return;
+  await openUsedTools(tx);
   await _streak(tx, metrics);
   await _quests(tx, metrics);
   await _modules(tx, metrics);
@@ -41,7 +43,8 @@ Future<void> _streak(Tx tx, Metrics m) async {
     if (q != s.qualified) {
       await tx.put(s.copyWith(qualified: q));
       changed = true;
-      if (q && day == today) tx.emit('dayComplete', {'day': day});
+      await tx.setReward('day:$day:coin', LedgerKind.coin, q ? Economy.coinsPerDay : 0, day: day, reason: 'day');
+      if (q && day == today) tx.emit('dayComplete', {'day': day, 'coins': Economy.coinsPerDay});
     }
   }
   if (changed) await reconcileStreak(tx);
@@ -172,12 +175,19 @@ Future<void> _levels(Tx tx) async {
   for (final c in tx.changes.values) {
     if (c.type == 'ledgerEntry' && c.before == null && c.after!['kind'] == 'xp') delta += c.after!['amount']! as int;
   }
-  if (delta <= 0) return;
+  if (delta == 0) return;
   final now = await tx.balance(LedgerKind.xp), before = now - delta;
+  for (var l = Economy.levelOf(before); l > Economy.levelOf(now); l--) {
+    await tx.setReward('level:$l:coin', LedgerKind.coin, 0, reason: 'level');
+  }
+  if (delta < 0) return;
+  for (var l = Economy.levelOf(before) + 1; l <= Economy.levelOf(now); l++) {
+    await tx.setReward('level:$l:coin', LedgerKind.coin, Economy.coinsPerLevel, reason: 'level');
+  }
   final a = Economy.rankOf(before, World.ranks.length), b = Economy.rankOf(now, World.ranks.length);
   if (b.index > a.index) {
     tx.emit(b.rank > a.rank ? 'rankUp' : 'divisionUp', {'title': World.ranks[b.rank].text, 'rank': b.rank, 'division': b.division});
   }
   final l = Economy.levelOf(now);
-  if (l > Economy.levelOf(before)) tx.emit('levelUp', {'level': l});
+  if (l > Economy.levelOf(before)) tx.emit('levelUp', {'level': l, 'coins': Economy.coinsPerLevel});
 }

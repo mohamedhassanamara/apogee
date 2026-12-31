@@ -25,3 +25,8 @@ Order of work from the brief, section 15. First unchecked item = where to resume
 ## After the brief
 - [x] Website in `website/`
 - [x] Focus Wall and timers without the phone, synced later (`focus.sync`)
+
+## Clarity redesign (branch `feature/clarity-redesign`)
+Details and checklist: `docs/clarity/PROGRESS.md`
+- [x] Phone: three tabs, Today, sessions, Choose, Close, onboarding, plan, tools, Progress, quiet game
+- [ ] Laptop, tutorials, clarity checks, website, report

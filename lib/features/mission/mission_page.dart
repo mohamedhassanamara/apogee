@@ -13,7 +13,6 @@ import '../../domain/time/day.dart';
 import '../../platform/device.dart';
 import '../../server/addresses.dart';
 import '../../server/mission_server.dart';
-import 'tour_page.dart';
 
 class MissionPage extends ConsumerWidget {
   const MissionPage({super.key});
@@ -42,18 +41,36 @@ class _Hangar extends ConsumerWidget {
     final m = ref.watch(missionProvider), s = ref.watch(settingsProvider), known = ref.watch(trustedBrowsersProvider).value ?? const [];
     final today = ref.watch(todayProvider), clock = ref.app.clock;
     return AppPage(
-      title: tr('Mission Control'),
-      subtitle: tr(
-        'Your whole workspace on a big screen. The laptop opens it straight from this iPhone, without an account or the internet.',
-      ),
+      title: tr('Use Apogee on your laptop'),
+      subtitle: tr('This is Mission Control: your plan on a big screen, straight from this iPhone. No account, no internet.'),
       bottom: AppButton(
-        tr('Launch Mission Control'),
+        tr('Turn on Mission Control'),
         icon: LucideIcons.rocket,
         busy: m.status == MissionStatus.starting,
         onTap: () => _launch(context, ref),
       ),
       children: [
-        const DockPicture(),
+        for (final (i, line) in [
+          tr('Connect both to the same Wi-Fi, or the laptop to your hotspot.'),
+          tr('Press the button below. You get an address to type on the laptop.'),
+          tr('Compare the code on both screens and allow the laptop here.'),
+        ].indexed)
+          Padding(
+            padding: const EdgeInsets.only(bottom: Space.lg),
+            child: Row(
+              children: [
+                Container(
+                  width: 40,
+                  height: 40,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(color: context.c.primarySoft, shape: BoxShape.circle),
+                  child: Text('${i + 1}', style: context.t.number(18).copyWith(color: context.c.primaryText)),
+                ),
+                const SizedBox(width: Space.lg),
+                Expanded(child: Text(line, style: context.t.body)),
+              ],
+            ),
+          ),
         if (m.stoppedForIdle) ...[
           const SizedBox(height: Space.md),
           Notice(
@@ -65,7 +82,7 @@ class _Hangar extends ConsumerWidget {
           const SizedBox(height: Space.md),
           Notice(
             tr(
-              'The Focus Wall now runs on the laptop alone. You can lock this phone. Launch Mission Control again to bring the sessions over.',
+              'The timer now runs on the laptop alone. You can lock this phone. Turn on Mission Control again to bring the sessions over.',
             ),
             icon: LucideIcons.timer,
           ),
@@ -101,45 +118,54 @@ class _Hangar extends ConsumerWidget {
             ),
           ),
         ],
-        SectionHeader(tr('What a laptop may see')),
         RowGroup(
           children: [
-            SwitchRow(
-              icon: LucideIcons.notebookPen,
-              title: tr('Notes and journal'),
-              detail: tr('Off: they stay on the phone'),
-              value: s.flag('notesToLaptop'),
-              onChanged: (v) => ref.set('notesToLaptop', v),
-            ),
-            SwitchRow(
-              icon: LucideIcons.heartPulse,
-              title: tr('Data from Apple Health'),
-              detail: tr('Off: it stays on the phone'),
-              value: s.flag('healthToLaptop'),
-              onChanged: (v) => ref.set('healthToLaptop', v),
-            ),
-          ],
-        ),
-        const SizedBox(height: Space.md),
-        RowGroup(
-          children: [
-            ListRow(
-              title: tr('Switch off when quiet'),
-              detail: tr('Minutes without activity'),
-              trailing: NumberStepper(
-                label: tr('Switch off when quiet'),
-                value: s.integer('serverIdleMin'),
-                min: 10,
-                max: 240,
-                step: 10,
-                onChanged: (v) => ref.set('serverIdleMin', v),
-              ),
-            ),
             ListRow(
               icon: LucideIcons.lifeBuoy,
               title: tr('If the laptop cannot connect'),
               chevron: true,
               onTap: () => showConnectionHelp(context),
+            ),
+          ],
+        ),
+        const SizedBox(height: Space.md),
+        MoreFold(
+          children: [
+            SectionHeader(tr('What a laptop may see')),
+            RowGroup(
+              children: [
+                SwitchRow(
+                  icon: LucideIcons.notebookPen,
+                  title: tr('Notes and journal'),
+                  detail: tr('Off: they stay on the phone'),
+                  value: s.flag('notesToLaptop'),
+                  onChanged: (v) => ref.set('notesToLaptop', v),
+                ),
+                SwitchRow(
+                  icon: LucideIcons.heartPulse,
+                  title: tr('Data from Apple Health'),
+                  detail: tr('Off: it stays on the phone'),
+                  value: s.flag('healthToLaptop'),
+                  onChanged: (v) => ref.set('healthToLaptop', v),
+                ),
+              ],
+            ),
+            const SizedBox(height: Space.md),
+            RowGroup(
+              children: [
+                ListRow(
+                  title: tr('Switch off when quiet'),
+                  detail: tr('Minutes without activity'),
+                  trailing: NumberStepper(
+                    label: tr('Switch off when quiet'),
+                    value: s.integer('serverIdleMin'),
+                    min: 10,
+                    max: 240,
+                    step: 10,
+                    onChanged: (v) => ref.set('serverIdleMin', v),
+                  ),
+                ),
+              ],
             ),
           ],
         ),
@@ -255,7 +281,7 @@ class _LiveState extends ConsumerState<_Live> {
                 children: [
                   _Beacon(on: m.status == MissionStatus.on),
                   const SizedBox(width: Space.sm),
-                  Flexible(child: Text(tr('Mission Control active'), style: t.section)),
+                  Flexible(child: Text(tr('Mission Control is on'), style: t.section)),
                 ],
               ),
               const SizedBox(height: Space.xl),
@@ -270,7 +296,7 @@ class _LiveState extends ConsumerState<_Live> {
                   onAction: () => showConnectionHelp(context),
                 )
               else ...[
-                Text(tr('Open this address on your laptop'), style: t.secondary, textAlign: TextAlign.center),
+                Text(tr('Type this address in the browser of your laptop'), style: t.bodyStrong, textAlign: TextAlign.center),
                 const SizedBox(height: Space.md),
                 Pressable(
                   semanticLabel: tr('{address}, tap to copy', {'address': url}),
@@ -367,7 +393,7 @@ class _LiveState extends ConsumerState<_Live> {
                 ),
               ],
               const SizedBox(height: Space.xl),
-              AppButton(tr('End Mission Control'), kind: ButtonKind.ghost, onTap: ref.read(missionProvider.notifier).stop),
+              AppButton(tr('Turn off Mission Control'), kind: ButtonKind.ghost, onTap: ref.read(missionProvider.notifier).stop),
               const SizedBox(height: Space.sm),
               Text(
                 tr('Keep Apogee open. When you leave it, the laptop waits and reconnects by itself.'),
@@ -526,7 +552,7 @@ class _QuietState extends State<_Quiet> {
   @override
   Widget build(BuildContext context) => Semantics(
     button: true,
-    label: tr('Mission Control active. Tap to wake the screen.'),
+    label: tr('Mission Control is on. Tap to wake the screen.'),
     excludeSemantics: true,
     onTap: widget.onTap,
     child: GestureDetector(
@@ -546,7 +572,7 @@ class _QuietState extends State<_Quiet> {
                 Icon(LucideIcons.satellite, size: 30, color: context.c.textFaint),
                 const SizedBox(height: Space.md),
                 Text(
-                  tr('Mission Control active'),
+                  tr('Mission Control is on'),
                   style: context.t.label.copyWith(color: context.c.textMuted),
                   textAlign: TextAlign.center,
                 ),
@@ -708,7 +734,7 @@ class MissionStrip extends ConsumerWidget {
               _Beacon(on: on),
               const SizedBox(width: Space.sm),
               Expanded(
-                child: Text(tr('Mission Control active'), style: context.t.label.copyWith(color: context.c.successText)),
+                child: Text(tr('Mission Control is on'), style: context.t.label.copyWith(color: context.c.successText)),
               ),
               Text(
                 tr('{n, plural, =0{No browser connected} one{# browser connected} other{# browsers connected}}', {'n': n}),

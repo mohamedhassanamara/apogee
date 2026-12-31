@@ -8,6 +8,7 @@ import '../../app/providers.dart';
 import '../../app/screen_service.dart';
 import '../../app/services.dart';
 import '../../core/ui.dart';
+import '../../domain/content/tools.dart';
 import '../../domain/entities/entities.dart';
 import '../../domain/reading/reading.dart';
 import '../../domain/screentime/screentime.dart';
@@ -15,18 +16,22 @@ import '../../domain/screentime/shield_plan.dart';
 import '../../domain/time/day.dart';
 import '../../platform/device.dart';
 import '../../platform/screen_time.dart';
+import '../tools/tool_menu.dart';
 
 class ScreenTimePage extends ConsumerWidget {
   const ScreenTimePage({super.key});
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final groups = ref.watch(screenProvider).value, st = ref.watch(screenStatusProvider), today = ref.watch(todayProvider);
-    if (groups == null) return AppPage(title: tr('Screen time'), children: const [Skeleton(height: 200)]);
+    if (groups == null) return AppPage(title: tr('Social media limits'), children: const [Skeleton(height: 200)]);
     final manual = !st.measuring, series = ref.watch(screenSeriesProvider).value;
     final observing = groups.where((g) => g.observing).toList();
     return AppPage(
-      title: tr('Screen time'),
-      actions: [AppIconButton(LucideIcons.info, label: tr('How it works'), onTap: () => _about(context, st.mode))],
+      title: tr('Social media limits'),
+      actions: [
+        AppIconButton(LucideIcons.circleQuestionMark, label: tr('How it works'), onTap: () => _about(context, st.mode)),
+        const ToolMenu(ToolKey.social),
+      ],
       bottomPadding: Space.xxxl,
       children: [
         if (st.mode != ScreenMode.manual && !st.allowed) const _Permission(),
@@ -574,7 +579,7 @@ class _Blocks extends ConsumerWidget {
             ),
             SwitchRow(
               icon: LucideIcons.timer,
-              title: tr('Focus sessions'),
+              title: tr('Sessions'),
               detail: tr('Opens again when the session ends'),
               value: s.flag('blockFocus'),
               onChanged: (v) => ref.set('blockFocus', v),

@@ -384,13 +384,22 @@ class Notice extends StatelessWidget {
 
 enum NoticeTone { calm, warning, success, danger }
 
+/// The navigator that full pages and sheets open on. A tutorial has its own, so nothing it opens can reach the real app.
+class AppRoot extends InheritedWidget {
+  const AppRoot({super.key, required this.navigator, required super.child});
+  final GlobalKey<NavigatorState> navigator;
+  static BuildContext of(BuildContext context) =>
+      context.getInheritedWidgetOfExactType<AppRoot>()?.navigator.currentContext ?? Navigator.of(context, rootNavigator: true).context;
+  @override
+  bool updateShouldNotify(AppRoot old) => old.navigator != navigator;
+}
+
 /// Bottom sheet with a grabber, title and keyboard padding.
 Future<T?> showAppSheet<T>(BuildContext context, {String? title, required WidgetBuilder builder, bool scroll = true}) =>
     showModalBottomSheet<T>(
-      context: context,
+      context: AppRoot.of(context),
       isScrollControlled: true,
       useSafeArea: true,
-      useRootNavigator: true,
       sheetAnimationStyle: AnimationStyle(duration: Motion.emphasized, reverseDuration: Motion.standard, curve: Motion.curveEmphasized),
       builder: (context) {
         final body = Padding(
@@ -512,5 +521,30 @@ class _SkeletonState extends State<Skeleton> with SingleTickerProviderStateMixin
       height: widget.height,
       decoration: BoxDecoration(color: context.c.surface, borderRadius: BorderRadius.circular(Radii.lg)),
     ),
+  );
+}
+
+/// Details that few people need, closed until asked for.
+class MoreFold extends StatefulWidget {
+  const MoreFold({super.key, required this.children});
+  final List<Widget> children;
+  @override
+  State<MoreFold> createState() => _MoreFoldState();
+}
+
+class _MoreFoldState extends State<MoreFold> {
+  var open = false;
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      AppButton(
+        open ? tr('Fewer details') : tr('More details'),
+        icon: open ? LucideIcons.chevronUp : LucideIcons.chevronDown,
+        kind: ButtonKind.ghost,
+        onTap: () => setState(() => open = !open),
+      ),
+      if (open) ...widget.children,
+    ],
   );
 }

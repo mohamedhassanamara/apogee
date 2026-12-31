@@ -78,8 +78,25 @@ const iconMap = <String, IconData>{
   'target': LucideIcons.target,
   'star': LucideIcons.star,
   'circle': LucideIcons.circle,
+  'bell': LucideIcons.bell,
   'sprout': LucideIcons.sprout,
 };
+
+/// Icons named by the data layer, for tools and the small lines on Today.
+const _lineIcons = <String, IconData>{
+  'repeat-2': LucideIcons.repeat2,
+  'list-ordered': LucideIcons.listOrdered,
+  'moon': LucideIcons.moon,
+  'smartphone': LucideIcons.smartphone,
+  'book-open': LucideIcons.bookOpen,
+  'dumbbell': LucideIcons.dumbbell,
+  'briefcase': LucideIcons.briefcase,
+  'calendar': LucideIcons.calendar,
+  'circle': LucideIcons.circle,
+  'bell': LucideIcons.bell,
+};
+IconData lineIcon(String key) => _lineIcons[key] ?? LucideIcons.circle;
+
 IconData iconOf(String key) => iconMap[key] ?? LucideIcons.circle;
 
 /// 12,480 in the way of the language.

@@ -55,7 +55,7 @@ abstract final class Rules {
   static const reasons = (
     tooOften: Msg('Stopped: this rule already ran {n} times today.'),
     chain: Msg('Stopped: rules were setting each other off.'),
-    focusBusy: Msg('Skipped: a focus session was already running.'),
+    focusBusy: Msg('Skipped: a session was already running.'),
     routineBusy: Msg('Skipped: a routine was already running.'),
     alreadyKept: Msg('Skipped: the habit was already kept today.'),
     alreadyThere: Msg('Skipped: this task is already on the list.'),

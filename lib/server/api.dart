@@ -211,7 +211,7 @@ List<ApiRoute> apiRoutes(MissionServer m) {
     'now': app.clock.now(),
     'utcOffsetMin': app.clock.local(app.clock.now()).timeZoneOffset.inMinutes,
     'dayStartMin': app.clock.dayStartMin,
-    'settings': {for (final k in Settings.laptop) k: app.settings.current[k]},
+    'settings': {for (final k in Settings.laptop.followedBy(Settings.laptopReads)) k: app.settings.current[k]},
     'ageBand': app.settings.current.text('ageBand'),
     'notesVisible': m.showNotes,
     'healthVisible': m.showHealth,

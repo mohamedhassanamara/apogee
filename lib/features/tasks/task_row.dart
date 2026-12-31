@@ -134,7 +134,7 @@ class _TaskRowState extends ConsumerState<TaskRow> {
                 if (isStuck(t))
                   AppIconButton(
                     LucideIcons.lifeBuoy,
-                    label: tr('Postponed {n} times, decide what to do', {'n': t.postponeCount}),
+                    label: tr('Moved {n} times. What is in the way?', {'n': t.postponeCount}),
                     color: c.warningText,
                     onTap: () => showStuck(context, ref, t),
                   )
@@ -145,7 +145,7 @@ class _TaskRowState extends ConsumerState<TaskRow> {
                 if (widget.star && t.focusDay != null)
                   Padding(
                     padding: const EdgeInsetsDirectional.only(start: Space.sm),
-                    child: Icon(LucideIcons.star, size: 16, color: c.primaryText, semanticLabel: tr('Priority today')),
+                    child: Icon(LucideIcons.star, size: 16, color: c.primaryText, semanticLabel: tr('Chosen for today')),
                   ),
               ],
             ),

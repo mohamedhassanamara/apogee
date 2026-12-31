@@ -35,7 +35,7 @@ class _WakePageState extends ConsumerState<WakePage> {
     await Future<void>.delayed(Motion.of(context, Motion.celebration));
     if (!mounted) return;
     router.pop();
-    if (!launched) await router.push('/launch');
+    if (!launched) await router.push('/choose');
   }
 
   @override
@@ -65,7 +65,7 @@ class _WakePageState extends ConsumerState<WakePage> {
             icon: LucideIcons.play,
             expand: true,
             onTap: () {
-              final root = Navigator.of(context, rootNavigator: true).context;
+              final root = AppRoot.of(context);
               unawaited(done(() => startRoutine(root, ref, morning.id, RunVersion.full)));
             },
           )

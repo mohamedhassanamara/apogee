@@ -10,9 +10,7 @@ import '../../domain/content/juno.dart';
 import '../../domain/content/world.dart';
 import '../../domain/entities/entities.dart';
 import '../../domain/game/economy.dart';
-import '../../domain/game/streak.dart';
 import '../../domain/time/day.dart';
-import '../tasks/plan_tab.dart';
 import 'art.dart';
 import 'art.gen.dart';
 import 'juno.dart';
@@ -30,19 +28,31 @@ List<SceneModule> sceneOf(StationView s, Set<String> inUse) => [
 
 String questTitle(Quest q) => tr(q.title, q.args?.cast<String, Object>());
 
-class StationTab extends ConsumerWidget {
-  const StationTab({super.key});
+/// The one quest worth showing: it has to help with something that is already planned.
+Quest? frontQuest(List<Quest> quests) {
+  const helpful = ['priorities', 'oneTask', 'focus', 'focusShort', 'habitOne', 'habits', 'routine', 'reading', 'workout', 'oldTask'];
+  int rank(Quest q) => helpful.contains(q.template) ? helpful.indexOf(q.template) : 50 + (q.kind == QuestKind.daily ? 0 : 1);
+  final open = quests.where((q) => q.kind != QuestKind.boss && q.status == QuestStatus.active).toList()
+    ..sort((a, b) => rank(a).compareTo(rank(b)));
+  return open.firstOrNull;
+}
+
+/// The game, in one place. Parts of it arrive when they first mean something.
+class StationPage extends ConsumerWidget {
+  const StationPage({super.key});
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final s = ref.watch(stationProvider).value, shop = ref.watch(shopProvider).value ?? const <ShopItem>[];
     if (s == null) return const Scaffold();
-    final boss = s.quests.where((q) => q.kind == QuestKind.boss).firstOrNull;
-    final daily = s.quests.where((q) => q.kind == QuestKind.daily).toList(), weekly = s.quests.where((q) => q.kind == QuestKind.weekly);
-    final done = ref.watch(achievementsProvider).value?.where((a) => a.unlockedDay != null).length;
+    final today = ref.watch(todayProvider), first = ref.watch(settingsProvider).text('firstDay') ?? today;
+    final boss = Day.diff(first, today) < 7 ? null : s.quests.where((q) => q.kind == QuestKind.boss).firstOrNull;
+    final quest = frontQuest(s.quests);
+    final done = ref.watch(achievementsProvider).value?.where((a) => a.unlockedDay != null).length ?? 0;
+    final rooms = s.modules.any((m) => Economy.moduleLevel(m.points) > 1);
     final mood = ref.watch(junoSaysProvider)?.topic.mood ?? JunoMood.idle;
     return Scaffold(
       body: ListView(
-        padding: const EdgeInsets.only(bottom: 120),
+        padding: const EdgeInsets.only(bottom: Space.xxxl),
         children: [
           Stack(
             children: [
@@ -50,7 +60,7 @@ class StationTab extends ConsumerWidget {
                 children: [
                   ColoredBox(
                     color: context.c.skyTop,
-                    child: SizedBox(height: MediaQuery.paddingOf(context).top + 84, width: double.infinity),
+                    child: SizedBox(height: MediaQuery.paddingOf(context).top + 60, width: double.infinity),
                   ),
                   StationScene(
                     modules: sceneOf(s, decorInUse(shop)),
@@ -61,7 +71,17 @@ class StationTab extends ConsumerWidget {
                   ),
                 ],
               ),
-              Positioned(top: MediaQuery.paddingOf(context).top + Space.sm, left: Space.lg + 4, right: Space.lg, child: _Head(s)),
+              PositionedDirectional(
+                top: MediaQuery.paddingOf(context).top + Space.xs,
+                start: Space.sm,
+                end: Space.lg,
+                child: Row(
+                  children: [
+                    const AppBackButton(),
+                    Expanded(child: Text(tr('Your station'), style: context.t.section)),
+                  ],
+                ),
+              ),
               PositionedDirectional(
                 end: Space.lg,
                 bottom: Space.sm,
@@ -74,42 +94,45 @@ class StationTab extends ConsumerWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                _StreakCard(s.streak),
-                const SizedBox(height: Space.md),
-                _RankCard(s),
-                if (boss != null) ...[const SizedBox(height: Space.md), BossCard(boss)],
-                if (daily.isNotEmpty || weekly.isNotEmpty) ...[
-                  SectionHeader(tr('Quests')),
-                  RowGroup(children: [for (final q in daily) QuestRow(q), for (final q in weekly) QuestRow(q)]),
+                Text(tr('It grows and rises with what you finish.'), style: context.t.secondary, textAlign: TextAlign.center),
+                const JunoCard(),
+                const SizedBox(height: Space.lg),
+                _LevelCard(s),
+                if (quest != null) ...[
+                  SectionHeader(tr('Your quest')),
+                  RowGroup(children: [QuestRow(quest)]),
                 ],
-                SectionHeader(tr('More')),
-                RowGroup(
-                  children: [
-                    ListRow(
-                      icon: LucideIcons.shoppingBag,
-                      title: tr('Shop and rewards'),
-                      detail: tr('Themes, decorations and your own treats'),
-                      chevron: true,
-                      onTap: () => context.push('/shop'),
-                    ),
-                    ListRow(
-                      icon: LucideIcons.medal,
-                      title: tr('Achievements'),
-                      detail: done == null
-                          ? null
-                          : tr('{n} of {total}', {'n': done, 'total': ref.watch(achievementsProvider).value!.length}),
-                      chevron: true,
-                      onTap: () => context.push('/achievements'),
-                    ),
-                    ListRow(
-                      icon: LucideIcons.move,
-                      title: tr('Arrange the station'),
-                      detail: tr('Swap modules and place decorations'),
-                      chevron: true,
-                      onTap: () => context.push('/arrange'),
-                    ),
-                  ],
-                ),
+                if (boss != null) ...[const SizedBox(height: Space.md), BossCard(boss)],
+                if (s.coins > 0 || done > 0 || rooms) ...[
+                  const SizedBox(height: Space.xl),
+                  RowGroup(
+                    children: [
+                      if (s.coins > 0)
+                        ListRow(
+                          icon: LucideIcons.shoppingBag,
+                          title: tr('Shop'),
+                          detail: tr('Decorations, colours and your own treats'),
+                          chevron: true,
+                          onTap: () => context.push('/shop'),
+                        ),
+                      if (done > 0)
+                        ListRow(
+                          icon: LucideIcons.medal,
+                          title: tr('Achievements'),
+                          detail: tr('{n} of {total}', {'n': done, 'total': ref.watch(achievementsProvider).value!.length}),
+                          chevron: true,
+                          onTap: () => context.push('/achievements'),
+                        ),
+                      if (rooms)
+                        ListRow(
+                          icon: LucideIcons.move,
+                          title: tr('Arrange the station'),
+                          chevron: true,
+                          onTap: () => context.push('/arrange'),
+                        ),
+                    ],
+                  ),
+                ],
               ],
             ),
           ),
@@ -125,17 +148,11 @@ class StationTab extends ConsumerWidget {
     final (label, go) = switch (key) {
       ModuleKey.sleepPod => (tr('Open sleep'), () => router.push('/sleep')),
       ModuleKey.gymBay => (tr('Open sport'), () => router.push('/sport')),
-      ModuleKey.library => (tr('Open library'), () => router.push('/books')),
-      ModuleKey.workDeck => (tr('Open work'), () => router.push('/work')),
-      ModuleKey.focusDome => (tr('Start focus'), () => router.go('/focus')),
-      ModuleKey.commsTower => (tr('Open screen time'), () => router.push('/screentime')),
-      ModuleKey.greenhouse => (
-        tr('Open habits'),
-        () {
-          ref.read(planSectionProvider.notifier).go(PlanSection.habits);
-          router.go('/plan');
-        },
-      ),
+      ModuleKey.library => (tr('Open reading'), () => router.push('/books')),
+      ModuleKey.workDeck => (tr('Open work tracking'), () => router.push('/work')),
+      ModuleKey.focusDome => (tr('Start a session'), () => router.push('/focus')),
+      ModuleKey.commsTower => (tr('Open social media limits'), () => router.push('/screentime')),
+      ModuleKey.greenhouse => (tr('Open habits'), () => router.push('/habits')),
     };
     showAppSheet<void>(
       context,
@@ -208,148 +225,26 @@ class CoinChip extends StatelessWidget {
   }
 }
 
-class _Head extends StatelessWidget {
-  const _Head(this.s);
+class _LevelCard extends StatelessWidget {
+  const _LevelCard(this.s);
   final StationView s;
   @override
   Widget build(BuildContext context) {
-    final next = Economy.nextMilestone(s.altitude);
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Expanded(
-          child: MergeSemantics(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(trMsg(World.altitude), style: context.t.label.copyWith(color: context.c.textMuted)),
-                AnimatedNumber(s.altitude, style: context.t.number(46)),
-                const SizedBox(height: 4),
-                Text(
-                  next == null
-                      ? tr('The highest orbit there is')
-                      : (s.altitude < s.highest
-                            ? tr('{n} to your next marker, highest {h}', {'n': next - s.altitude, 'h': s.highest})
-                            : tr('{n} to your next marker', {'n': next - s.altitude})),
-                  style: context.t.secondary,
-                ),
-              ],
-            ),
-          ),
-        ),
-        CoinChip(s.coins, onTap: () => context.push('/shop')),
-      ],
-    );
-  }
-}
-
-class _StreakCard extends StatelessWidget {
-  const _StreakCard(this.k);
-  final StreakState k;
-  @override
-  Widget build(BuildContext context) {
-    final c = context.c, t = context.t;
-    return AppCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Row(
-            children: [
-              Container(
-                width: 48,
-                height: 48,
-                decoration: BoxDecoration(color: k.current > 0 ? c.primarySoft : c.surfaceSunken, shape: BoxShape.circle),
-                child: Icon(LucideIcons.flame, color: k.current > 0 ? c.primaryText : c.textFaint, size: 24),
-              ),
-              const SizedBox(width: Space.md),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      k.current == 0
-                          ? tr('Your next streak starts with one good day')
-                          : tr('{n, plural, one{# day in a row} other{# days in a row}}', {'n': k.current}),
-                      style: t.bodyStrong,
-                    ),
-                    if (k.longest > 0) Text(tr('Longest: {n, plural, one{# day} other{# days}}', {'n': k.longest}), style: t.secondary),
-                  ],
-                ),
-              ),
-              Semantics(
-                label: tr('{n} of 2 shields', {'n': k.shields}),
-                child: Row(
-                  children: [
-                    for (var i = 0; i < Economy.maxShields; i++)
-                      Padding(
-                        padding: const EdgeInsetsDirectional.only(start: 4),
-                        child: Icon(
-                          i < k.shields ? LucideIcons.shieldCheck : LucideIcons.shield,
-                          color: i < k.shields ? c.calmText : c.textFaint.withValues(alpha: 0.55),
-                          size: 26,
-                        ),
-                      ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-          if (k.comebackActive) ...[
-            const SizedBox(height: Space.lg),
-            Row(
-              children: [
-                Expanded(child: Text(tr('Comeback mission'), style: t.label)),
-                Text(tr('{n} of {total} days', {'n': k.comebackDone, 'total': Economy.comebackDays}), style: t.secondary),
-              ],
-            ),
-            const SizedBox(height: Space.sm),
-            ProgressLine(value: k.comebackDone / Economy.comebackDays, color: c.calm, label: tr('Comeback mission')),
-            const SizedBox(height: Space.sm),
-            Text(
-              tr('Three good days in a row bring back {n, plural, one{# day} other{# days}} of your last streak.', {'n': k.comebackReward}),
-              style: t.secondary,
-            ),
-          ] else ...[
-            const SizedBox(height: Space.md),
-            Text(
-              k.shields == Economy.maxShields
-                  ? tr('Both shields are ready. Each one covers a missed day.')
-                  : tr('{n, plural, one{# more good day earns} other{# more good days earn}} a shield. It covers a missed day.', {
-                      'n': Economy.daysPerShield - k.shieldProgress,
-                    }),
-              style: t.secondary,
-            ),
-          ],
-        ],
-      ),
-    );
-  }
-}
-
-class _RankCard extends StatelessWidget {
-  const _RankCard(this.s);
-  final StationView s;
-  @override
-  Widget build(BuildContext context) {
-    final r = s.rank, t = context.t, from = Economy.levelThreshold(s.level), to = Economy.levelThreshold(s.level + 1);
+    final t = context.t, from = Economy.levelThreshold(s.level), to = Economy.levelThreshold(s.level + 1);
     return AppCard(
       child: Row(
         children: [
-          Art(badgeArt, size: 84, level: r.rank + 1),
+          Art(badgeArt, size: 72, level: s.rank.rank + 1),
           const SizedBox(width: Space.lg),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('${trMsg(World.ranks[r.rank])} ${const ['I', 'II', 'III'][r.division - 1]}', style: t.section),
+                Text(tr('Level {n}', {'n': s.level}), style: t.section),
                 const SizedBox(height: Space.sm),
-                ProgressLine(value: r.progress(s.xp), label: tr('Progress to the next division')),
+                ProgressLine(value: (s.xp - from) / (to - from), label: tr('Progress to the next level')),
                 const SizedBox(height: Space.sm),
-                Text(
-                  r.to == null ? tr('Highest rank reached') : tr('{n} XP to the next division', {'n': grouped(r.to! - s.xp)}),
-                  style: t.secondary,
-                ),
-                Text(tr('Level {n}, {left} XP to go', {'n': s.level, 'left': grouped(to - s.xp.clamp(from, to))}), style: t.secondary),
+                Text(tr('{n} XP to the next level', {'n': grouped(to - s.xp.clamp(from, to))}), style: t.secondary),
               ],
             ),
           ),

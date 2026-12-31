@@ -63,6 +63,8 @@ void main() {
 
   testWidgets('the wake check ends with the right sum', (t) async {
     final u = await UiHarness.start(t, min: 425);
+    await u.run('tool.set', {'tool': 'sleep', 'on': true});
+    await u.run('settings.set', {'key': 'setupOff', 'value': true});
     await u.run('sleep.plan', {
       'data': {'alarmOn': true, 'wakeCheck': 'puzzle'},
     });
@@ -71,7 +73,12 @@ void main() {
     final sum = (find.textContaining(' + ').evaluate().first.widget as Text).data!.split(' + ').map(int.parse).reduce((a, b) => a + b);
     await u.tap(find.text('$sum'));
     await u.settle(8);
-    expect(find.text('How was the night?'), findsOneWidget);
+    expect(find.text('Choose your 3'), findsOneWidget);
+    await u.tap(find.bySemanticsLabel('Close'));
+    await u.tap(find.text('How was the night?'));
+    await u.settle(4);
+    expect(find.text('Save night'), findsOneWidget);
+    await u.back();
     expect(await t.runAsync(() => u.container.read(wakeServiceProvider).checkDue()), isFalse);
     await u.end();
   });
@@ -122,6 +129,9 @@ void main() {
       'key': 'ignored',
       'value': {'habit:$id': 5},
     });
+    await u.run('settings.set', {'key': 'setupOff', 'value': true});
+    await u.tap(find.text('+1'));
+    await u.tap(find.text('One reminder may not fit any more'));
     expect(find.textContaining('does not seem to fit'), findsOneWidget);
     await u.tap(find.text('Remove it'));
     expect(find.textContaining('does not seem to fit'), findsNothing);

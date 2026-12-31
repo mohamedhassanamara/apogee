@@ -26,7 +26,9 @@ abstract final class Economy {
 
   static int taskXp(int? estimateMin) => (taskMin + ((estimateMin ?? 20).clamp(5, 120) - 5) / 115 * (taskMax - taskMin)).round();
   static int focusXp(int paidMinutes) => paidMinutes ~/ 5 * focusPer5Min;
-  static int coinsFor(int xp) => xp <= 1 ? 0 : math.max(1, xp ~/ 4);
+
+  // Coins
+  static const coinsPerDay = 40, coinsPerLevel = 60;
 
   // Levels and ranks
   static const divisions = 3;

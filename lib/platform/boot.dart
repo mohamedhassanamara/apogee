@@ -38,6 +38,14 @@ Future<tz.Location> _zone() async {
   }
 }
 
+String _copyPath(Directory dir) => '${dir.path}/apogee-before-clarity.sqlite';
+
+/// A complete copy of the database from before the redesign, made once and never replaced.
+Future<void> _keepCopy(AppDatabase db, Settings s, Directory dir) async {
+  if (!s.flag('onboarded') || s.integer('clarity') > 0 || File(_copyPath(dir)).existsSync()) return;
+  await copyDatabase(db, _copyPath(dir));
+}
+
 /// Opens the database on a background isolate and prepares the day.
 Future<AppCommands> openApp({bool roll = true}) async {
   tzdata.initializeTimeZones();
@@ -46,6 +54,7 @@ Future<AppCommands> openApp({bool roll = true}) async {
   final db = AppDatabase(NativeDatabase.createInBackground(File('${dir.path}/apogee.sqlite')));
   final settings = SettingsStore(db);
   await settings.load();
+  await _keepCopy(db, settings.current, dir);
   final app = AppCommands(
     store: EntityStore(db),
     settings: settings,
@@ -62,7 +71,12 @@ Future<AppCommands> openApp({bool roll = true}) async {
 /// Keeps the clock and the day right: travel, a new day start, midnight, and every return to the app.
 class DayKeeper {
   DayKeeper(this.app) {
-    _sub = app.live.listen((_) => _applyDayStart());
+    _sub = app.live.listen((u) {
+      _applyDayStart();
+      // "Delete everything" means the old copy too, and an older backup has to learn the new structure.
+      if (u.events.any((e) => e.kind == 'wiped')) unawaited(_dropCopy());
+      if (u.events.any((e) => e.kind == 'restored')) unawaited(app.run('day.roll'));
+    });
     _life = AppLifecycleListener(onResume: refresh);
     _timer = Timer.periodic(const Duration(minutes: 1), (_) => _rollIfNeeded());
     _day = app.clock.today;
@@ -86,6 +100,11 @@ class DayKeeper {
     _version = v;
     await applyWidgetTaps(app);
     await _roll();
+  }
+
+  Future<void> _dropCopy() async {
+    final f = File(_copyPath(await getApplicationSupportDirectory()));
+    if (f.existsSync()) await f.delete();
   }
 
   int? _version;

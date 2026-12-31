@@ -263,10 +263,10 @@ class AutoPlanner {
     if (t.dueDay != null && day.compareTo(t.dueDay!) > 0) return const Msg('Past its due date, earliest free slot');
     if (afterOther) return const Msg('Right after the task it waits for');
     if (t.dueDay == day) return const Msg('Due this day');
-    if (t.focusDay == day) return const Msg('One of your priorities');
+    if (t.focusDay == day) return const Msg('One of your 3');
     if (t.energy != null && t.energy == e) {
       return switch (e) {
-        Energy.high => const Msg('Needs focus, placed in your high-energy hours'),
+        Energy.high => const Msg('Needs energy, placed in your best hours'),
         Energy.low => const Msg('Light task for a low-energy hour'),
         Energy.medium => const Msg('Matches your energy at this hour'),
       };

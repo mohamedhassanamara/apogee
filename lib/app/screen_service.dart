@@ -146,7 +146,7 @@ class ScreenService {
         'shield.title.limit': tr('Enough for today'),
         'shield.title.windDown': tr('Time to wind down'),
         'shield.title.morning': tr('Good morning'),
-        'shield.title.focus': tr('You are focusing'),
+        'shield.title.focus': tr('You are in a session'),
         'shield.title.custom': tr('A quiet moment'),
         'shield.limit': tr('You set this limit for {name}. It opens again tomorrow.'),
         'shield.windDown': tr('This rests until you wake up. So can you.'),

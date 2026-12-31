@@ -1,5 +1,3 @@
-import 'package:apogee/domain/content/introduction.dart';
-import 'package:apogee/domain/content/templates.dart';
 import 'package:apogee/domain/insights/facts.dart';
 import 'package:apogee/domain/time/day.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -36,18 +34,5 @@ void main() {
       'focus': days(20, (i) => i.isEven ? 10 : 100),
     }, sleepHours: 7);
     expect([for (final x in f) x.measure], ['focus', 'priorities']);
-  });
-  test('every introduction arrives within ten days, and every intent leads to real habits', () {
-    expect(introductions.every((i) => i.day <= 10), isTrue);
-    expect(introductions.map((i) => i.key).toSet(), hasLength(introductions.length));
-    for (final i in intents) {
-      for (final h in i.habits) {
-        expect(habitTemplate(h).title.text, isNotEmpty);
-      }
-    }
-    final sport = introductions.firstWhere((i) => i.key == 'sport');
-    expect(sport.open(dayNumber: 1, everything: false, chosen: const []), isFalse);
-    expect(sport.open(dayNumber: 1, everything: false, chosen: const ['sport']), isTrue);
-    expect(sport.open(dayNumber: 4, everything: false, chosen: const []), isTrue);
   });
 }

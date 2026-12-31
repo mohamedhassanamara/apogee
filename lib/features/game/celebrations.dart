@@ -19,7 +19,7 @@ class Celebrations extends Notifier<Celebration?> {
   final _events = <GameEvent>[];
   final _queue = <Celebration>[];
   Timer? _collect;
-  static const _quiet = {'/player', '/wake', '/launch', '/landing', '/welcome', '/review', '/mission-tour'};
+  static const _quiet = {'/player', '/wake', '/choose', '/close', '/overwhelmed', '/focus', '/welcome', '/review', '/changed'};
 
   @override
   Celebration? build() {
@@ -44,7 +44,7 @@ class Celebrations extends Notifier<Celebration?> {
   }
 
   void _flush() {
-    final c = Celebration.of(_events);
+    final c = Celebration.of(_events, full: ref.read(settingsProvider).fullGame);
     _events.clear();
     if (c != null) add(c);
   }

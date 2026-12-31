@@ -31,7 +31,7 @@ class AppButton extends StatelessWidget {
     final (bg, fg) = switch (kind) {
       ButtonKind.primary => (c.primary, c.onPrimary),
       ButtonKind.tonal => (c.primarySoft, c.primaryText),
-      ButtonKind.ghost => (c.surfaceSunken, c.text),
+      ButtonKind.ghost => (c.surfaceSunken.withValues(alpha: 0), c.textMuted),
       ButtonKind.danger => (c.dangerSoft, c.dangerText),
       ButtonKind.calm => (c.calm, c.onCalm),
     };

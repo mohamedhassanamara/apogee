@@ -6,20 +6,21 @@ import 'package:go_router/go_router.dart';
 import '../../app/actions.dart';
 import '../../app/format.dart';
 import '../../app/providers.dart';
+import '../../app/screen_service.dart';
+import '../../app/services.dart';
 import '../../core/ui.dart';
-import '../../domain/content/juno.dart';
+import '../../domain/content/obstacles.dart';
 import '../../domain/content/templates.dart';
-import '../../domain/entities/entities.dart';
-import '../../domain/sleep/sleep.dart';
+import '../../domain/content/tools.dart';
 import '../../domain/time/day.dart';
-import '../game/juno.dart';
+import '../../platform/screen_time.dart';
+import '../plan/how_page.dart' show MethodLines;
 import '../settings/data_page.dart';
-import '../tasks/day_view.dart';
-import '../today/launch.dart';
+import '../today/ritual.dart';
 
 enum _Age { child, teen, adult }
 
-/// Five short steps, then a real tomorrow.
+/// Four short questions, then a plan on one page. The first task is written down here and waits on Today.
 class WelcomePage extends ConsumerStatefulWidget {
   const WelcomePage({super.key});
   @override
@@ -27,21 +28,28 @@ class WelcomePage extends ConsumerStatefulWidget {
 }
 
 class _WelcomePageState extends ConsumerState<WelcomePage> {
-  static const _limit = 3;
+  static const _last = 5;
   int step = 0;
-  final chosen = <String>[];
-  int wake = 420, start = 540, end = 1020;
-  List<int> days = [1, 2, 3, 4, 5];
-  bool hours = true, morning = true, evening = true, skipped = false, busy = false;
-  final goal = TextEditingController(), first = TextEditingController();
-  final habits = <(String, int)>[];
+  final goal = TextEditingController(), first = TextEditingController(), where = TextEditingController();
+  late String day = ref.read(todayProvider);
+  int length = 15;
+  int? min;
+  String? obstacle;
+  bool remind = false, skipped = false, busy = false;
   _Age? age;
-  String? opId;
+
+  @override
+  void initState() {
+    super.initState();
+    // Late in the evening nobody starts something new.
+    if (ref.read(minuteProvider) >= 21 * 60) day = Day.add(day, 1);
+  }
 
   @override
   void dispose() {
     goal.dispose();
     first.dispose();
+    where.dispose();
     super.dispose();
   }
 
@@ -56,52 +64,38 @@ class _WelcomePageState extends ConsumerState<WelcomePage> {
     _go(to);
   }
 
-  /// Suggestions follow the answers of the first step. Without any, a small mix.
-  List<(String, int)> get suggested {
-    final all = <(String, int)>{for (final i in intents.where((i) => chosen.contains(i.key))) ...i.habits};
-    return (all.isEmpty ? {('water', 0), ('sport', 1), ('reading', 0), ('tidy', 0)} : all).toList();
-  }
-
   Future<void> _finish() async {
+    final o = skipped ? null : obstacleOf(obstacle), router = GoRouter.of(context), app = ref.app;
+    if (remind && !await ensureNotifications(context, ref, why: tr('One reminder in the morning, so your plan is not forgotten.'))) {
+      remind = false;
+    }
+    if (!mounted) return;
     setState(() => busy = true);
-    final r = await ref.act('setup.finish', {
+    final r = await act(app, 'setup.finish', {
       'ageBand': age!.name,
-      'intents': skipped ? const <String>[] : chosen,
+      'intents': const <String>[],
       'areas': [
         for (final (name, icon, color, module) in starterAreas)
           {'name': trMsg(name), 'icon': icon, 'color': color, 'module': ?module?.name},
       ],
       if (!skipped) ...{
-        'wakeMin': wake,
-        'work': {'start': start, 'end': end, 'days': hours ? days : const <int>[]},
         'goal': goal.text.trim(),
         'step': first.text.trim(),
-        'habits': [for (final h in habits) habitTemplate(h).toData(trMsg)],
-        'routines': [
-          for (final (on, key) in [(morning, 'calmMorning'), (evening, 'evening')])
-            if (on) routineTemplates.firstWhere((t) => t.key == key).toData(trMsg),
-        ],
+        'stepDay': day,
+        'stepMin': ?min,
+        'stepLength': length,
+        'where': where.text.trim(),
+        'obstacle': ?obstacle,
+        'tool': ?o?.tool?.name,
+        'focusMin': ?o?.settings['focusMin'],
       },
     }, true);
+    for (final e in (o?.settings ?? const <String, Object?>{}).entries) {
+      if (r != null && e.key != 'focusMin') await act(app, 'settings.set', {'key': e.key, 'value': e.value}, true);
+    }
     if (!mounted) return;
-    setState(() {
-      busy = false;
-      if (r != null) {
-        opId = r.opId;
-        step = 4;
-      }
-    });
-  }
-
-  /// Back from the preview takes the plan apart again, so changed answers never leave doubles.
-  Future<void> _reopen() async {
-    if (opId != null) await ref.act('undo', {'opId': opId}, true);
-    await ref.set('onboarded', false);
-    if (mounted)
-      setState(() {
-        opId = null;
-        step = 3;
-      });
+    if (r == null) return setState(() => busy = false);
+    router.go('/today');
   }
 
   Future<void> _restore() async {
@@ -111,226 +105,236 @@ class _WelcomePageState extends ConsumerState<WelcomePage> {
 
   @override
   Widget build(BuildContext context) {
-    final t = context.t;
-    Widget next(String l, VoidCallback? f, {bool busy = false}) => AppButton(l, onTap: f, busy: busy);
-    final (String title, String subtitle, Widget child, List<Widget> actions) = switch (step) {
+    final today = ref.watch(todayProvider);
+    final blocks = ref.watch(screenStatusProvider).mode != ScreenMode.manual;
+    final o = obstacleOf(obstacle);
+    final (String title, String subtitle, Widget child, String action, VoidCallback? onAction) = switch (step) {
       0 => (
-        tr('What do you want to change?'),
-        tr('Choose up to three. You can do everything else later.'),
+        tr('Get the important things done'),
+        tr('Apogee helps you with four small steps, every day.'),
         Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Row(
-              children: [
-                const JunoFigure(JunoMood.happy, size: 64),
-                const SizedBox(width: Space.lg),
-                Expanded(child: Text(tr('Hello, I am Juno. I look after the station that grows with your days.'), style: t.body)),
-              ],
-            ),
+            const MethodLines(),
             const SizedBox(height: Space.xl),
-            for (final i in intents)
-              Padding(
-                padding: const EdgeInsets.only(bottom: Space.sm),
-                child: _Option(
-                  title: trMsg(i.title),
-                  icon: iconOf(i.icon),
-                  on: chosen.contains(i.key),
-                  onTap: () => setState(() {
-                    if (chosen.remove(i.key)) return;
-                    if (chosen.length == _limit) {
-                      toast(tr('Three are enough for a good start.'));
-                    } else {
-                      chosen.add(i.key);
-                    }
-                  }),
-                ),
-              ),
-            const SizedBox(height: Space.sm),
             AppButton(tr('I have a backup'), icon: LucideIcons.history, kind: ButtonKind.ghost, onTap: _restore),
           ],
         ),
-        [next(tr('Continue'), () => _go(1))],
+        tr('Let\'s start'),
+        () => _go(1),
       ),
       1 => (
-        tr('When does your day begin?'),
-        tr('Apogee plans around these hours.'),
+        tr('What do you want to achieve?'),
+        tr('One thing that would make a real difference in the next weeks.'),
         Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            RowGroup(children: [_Time(tr('Wake up'), LucideIcons.sunrise, wake, (v) => setState(() => wake = v))]),
+            AppField(controller: goal, autofocus: true, hint: tr('Pass my exams'), maxLength: 120, onChanged: (_) => setState(() {})),
             const SizedBox(height: Space.md),
-            RowGroup(
-              children: [
-                SwitchRow(
-                  icon: LucideIcons.briefcase,
-                  title: tr('Fixed work or study hours'),
-                  value: hours,
-                  onChanged: (v) => setState(() => hours = v),
-                ),
-                if (hours) ...[
-                  _Time(tr('From'), null, start, (v) => setState(() => start = v)),
-                  _Time(tr('Until'), null, end, (v) => setState(() => end = v)),
-                  Padding(
-                    padding: const EdgeInsets.symmetric(vertical: Space.md),
-                    child: WeekdayPicker(value: days, onChanged: (v) => setState(() => days = v)),
-                  ),
-                ],
-              ],
-            ),
-            if (hours && end <= start) ...[
-              const SizedBox(height: Space.md),
-              Notice(tr('The end must be after the start.'), tone: NoticeTone.warning, icon: LucideIcons.clock),
-            ],
-            const SizedBox(height: Space.md),
-            RowGroup(
-              children: [
-                SwitchRow(
-                  icon: LucideIcons.sun,
-                  title: tr('A calm morning routine'),
-                  detail: tr('Water, movement, breakfast without a screen'),
-                  value: morning,
-                  onChanged: (v) => setState(() => morning = v),
-                ),
-                SwitchRow(
-                  icon: LucideIcons.moon,
-                  title: tr('A slow evening'),
-                  detail: tr('A quiet half hour before bed'),
-                  value: evening,
-                  onChanged: (v) => setState(() => evening = v),
-                ),
-              ],
-            ),
-          ],
-        ),
-        [next(tr('Continue'), hours && (end <= start || days.isEmpty) ? null : () => _go(2))],
-      ),
-      2 => (
-        tr('One goal, a few habits'),
-        tr('Small and clear works best. Leave empty what you do not know yet.'),
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            AppField(
-              controller: goal,
-              label: tr('One goal'),
-              hint: tr('What would make you proud?'),
-              maxLength: 120,
-              onChanged: (_) => setState(() {}),
-            ),
-            const SizedBox(height: Space.sm),
             Wrap(
               spacing: Space.sm,
               runSpacing: Space.sm,
               children: [
-                for (final g in intents.where((i) => chosen.contains(i.key)).expand((i) => i.goals))
+                for (final g in goalIdeas)
                   AppChip(trMsg(g), selected: goal.text == trMsg(g), onTap: () => setState(() => goal.text = trMsg(g))),
               ],
             ),
+          ],
+        ),
+        tr('Next'),
+        goal.text.trim().isEmpty ? null : () => _go(2),
+      ),
+      2 => (
+        tr('What is the first small step?'),
+        tr('Something you can finish in one go. This becomes your first task.'),
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            AppField(
+              controller: first,
+              autofocus: true,
+              hint: tr('List the topics I have to study'),
+              maxLength: 120,
+              onChanged: (_) => setState(() {}),
+            ),
             Reveal(
-              visible: goal.text.trim().isNotEmpty,
-              child: Padding(
-                padding: const EdgeInsets.only(top: Space.lg),
-                child: AppField(
-                  controller: first,
-                  label: tr('First small step, for tomorrow'),
-                  hint: tr('Something you can finish in half an hour'),
-                  maxLength: 120,
-                ),
+              visible: first.text.trim().isNotEmpty,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  SectionHeader(tr('How long will it take?')),
+                  Wrap(
+                    spacing: Space.sm,
+                    children: [
+                      for (final m in const [5, 15, 25, 45])
+                        AppChip(durationText(m), selected: length == m, onTap: () => setState(() => length = m)),
+                    ],
+                  ),
+                  SectionHeader(tr('When and where?')),
+                  Wrap(
+                    spacing: Space.sm,
+                    runSpacing: Space.sm,
+                    children: [
+                      for (final d in [today, Day.add(today, 1)])
+                        AppChip(dayName(d, today), selected: day == d, onTap: () => setState(() => day = d)),
+                      AppChip(
+                        min == null ? tr('Add a time') : hhmm(min!),
+                        icon: LucideIcons.clock,
+                        selected: min != null,
+                        removeLabel: tr('Remove the time'),
+                        onRemove: min == null ? null : () => setState(() => min = null),
+                        onTap: () async {
+                          final v = await pickTime(context, title: tr('What time?'), initial: min ?? 18 * 60);
+                          if (v != null) setState(() => min = v);
+                        },
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: Space.md),
+                  AppField(controller: where, hint: tr('Where? For example: at the kitchen table'), maxLength: 80),
+                ],
               ),
             ),
-            SectionHeader(tr('Habits'), trailing: Text(tr('{a} of {b}', {'a': habits.length, 'b': _limit}), style: t.secondary)),
-            for (final h in {...habits, ...suggested})
+          ],
+        ),
+        tr('Next'),
+        first.text.trim().isEmpty ? null : () => _go(3),
+      ),
+      3 => (
+        tr('What usually gets in your way?'),
+        tr('Pick the biggest one. Apogee sets itself up for it.'),
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            for (final x in obstacles)
               Padding(
                 padding: const EdgeInsets.only(bottom: Space.sm),
-                child: Builder(
-                  builder: (_) {
-                    final x = habitTemplate(h);
-                    return _Option(
-                      title: trMsg(x.title),
-                      detail: x.cue.text.isEmpty ? null : trMsg(x.cue),
-                      icon: iconOf(x.icon),
-                      on: habits.contains(h),
-                      onTap: () => setState(() {
-                        if (habits.remove(h)) return;
-                        if (habits.length == _limit) {
-                          toast(tr('Three are enough for a good start.'));
-                        } else {
-                          habits.add(h);
-                        }
-                      }),
-                    );
-                  },
+                child: OptionTile(
+                  title: trMsg(x.title),
+                  detail: obstacle != x.key ? null : trMsg(blocks ? x.help : x.helpWithout ?? x.help),
+                  on: obstacle == x.key,
+                  onTap: () => setState(() {
+                    obstacle = x.key;
+                    remind = x.remind;
+                  }),
                 ),
               ),
           ],
         ),
-        [next(tr('Continue'), () => _go(3))],
+        tr('Next'),
+        obstacle == null ? null : () => _go(4),
       ),
-      3 => (
+      4 => (
         tr('How old are you?'),
-        tr('Young people need more sleep, so Apogee plans at least 8 hours for them and 7 for adults.'),
+        tr('Apogee is made for people from 13 years on.'),
         Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             for (final (a, text) in [(_Age.child, tr('Under 13')), (_Age.teen, tr('13 to 17')), (_Age.adult, tr('18 or older'))])
               Padding(
                 padding: const EdgeInsets.only(bottom: Space.sm),
-                child: _Option(title: text, on: age == a, onTap: () => setState(() => age = a)),
+                child: OptionTile(title: text, on: age == a, onTap: () => setState(() => age = a)),
               ),
             Reveal(
               visible: age == _Age.child,
               child: Padding(
                 padding: const EdgeInsets.only(top: Space.sm),
-                child: Notice(
-                  tr('Apogee is not made for people under 13. Please come back later, the station will wait.'),
-                  icon: LucideIcons.sprout,
-                ),
+                child: Notice(tr('Apogee is not made for people under 13. Please come back later.'), icon: LucideIcons.sprout),
               ),
             ),
           ],
         ),
-        [next(skipped ? tr('Start') : tr('Show me tomorrow'), age == null || age == _Age.child ? null : _finish, busy: busy)],
+        skipped ? tr('Open Apogee') : tr('See my plan'),
+        age == null || age == _Age.child ? null : (skipped ? _finish : () => _go(5)),
       ),
       _ => (
-        tr('This is your tomorrow'),
-        tr('Nothing is fixed. Everything can move.'),
-        _Tomorrow(goal: goal.text.trim()),
-        [next(tr('Start'), () => context.go('/today'))],
+        tr('Your plan'),
+        tr('You can open and change it at any time, under your profile.'),
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            RowGroup(
+              children: [
+                ListRow(icon: LucideIcons.flag, title: goal.text.trim(), detail: tr('What I want to achieve'), onTap: () => _go(1)),
+                ListRow(icon: LucideIcons.footprints, title: first.text.trim(), detail: tr('My first small step'), onTap: () => _go(2)),
+                ListRow(
+                  icon: LucideIcons.calendarClock,
+                  title: [
+                    dayName(day, today),
+                    if (min != null) hhmm(min!),
+                    durationText(length),
+                    if (where.text.trim().isNotEmpty) where.text.trim(),
+                  ].join('  ·  '),
+                  detail: tr('When and where'),
+                  onTap: () => _go(2),
+                ),
+                ListRow(
+                  icon: LucideIcons.construction,
+                  title: trMsg(o!.title),
+                  detail: tr('What usually gets in my way'),
+                  onTap: () => _go(3),
+                ),
+              ],
+            ),
+            SectionHeader(tr('What Apogee does about it')),
+            RowGroup(
+              children: [
+                ListRow(icon: LucideIcons.check, iconColor: context.c.successText, title: trMsg(blocks ? o.help : o.helpWithout ?? o.help)),
+                SwitchRow(
+                  icon: LucideIcons.bell,
+                  title: tr('Remind me to choose my 3'),
+                  detail: tr('Every morning, shortly after you wake up'),
+                  value: remind,
+                  onChanged: (v) => setState(() => remind = v),
+                ),
+              ],
+            ),
+            if (o.tool != null)
+              Padding(
+                padding: const EdgeInsets.only(top: Space.md),
+                child: Text(
+                  tr('{tool} waits under your profile. Set it up when you are ready.', {'tool': trMsg(toolInfo(o.tool!).title)}),
+                  style: context.t.caption,
+                ),
+              ),
+          ],
+        ),
+        day == today ? tr('Start with my first step') : tr('Open Apogee'),
+        _finish,
       ),
     };
     return PopScope(
       canPop: false,
-
       child: RitualPage(
         step: step,
-        steps: 5,
+        steps: _last + 1,
         title: title,
         subtitle: subtitle,
         close: false,
-        onBack: () => step == 4 ? unawaited(_reopen()) : _back(),
-        trailing: step < 3
+        onBack: _back,
+        trailing: step < 4
             ? AppButton(
                 tr('Skip'),
                 kind: ButtonKind.ghost,
                 compact: true,
                 onTap: () {
                   skipped = true;
-                  _go(3);
+                  _go(4);
                 },
               )
             : const SizedBox(width: Space.sm, height: 44),
-        actions: actions,
+        actions: [AppButton(action, onTap: busy ? null : onAction, busy: busy)],
         child: child,
       ),
     );
   }
 }
 
-class _Option extends StatelessWidget {
-  const _Option({required this.title, this.detail, this.icon, required this.on, required this.onTap});
+/// One answer out of a few.
+class OptionTile extends StatelessWidget {
+  const OptionTile({super.key, required this.title, this.detail, required this.on, required this.onTap});
   final String title;
   final String? detail;
-  final IconData? icon;
   final bool on;
   final VoidCallback onTap;
   @override
@@ -355,13 +359,16 @@ class _Option extends StatelessWidget {
         ),
         child: Row(
           children: [
-            if (icon != null) ...[Icon(icon, size: 21, color: on ? c.primaryText : c.textMuted), const SizedBox(width: Space.md)],
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(title, style: context.t.bodyStrong),
-                  if (detail != null) Text(detail!, style: context.t.secondary),
+                  if (detail != null)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 2),
+                      child: Text(detail!, style: context.t.secondary),
+                    ),
                 ],
               ),
             ),
@@ -373,72 +380,6 @@ class _Option extends StatelessWidget {
           ],
         ),
       ),
-    );
-  }
-}
-
-class _Time extends StatelessWidget {
-  const _Time(this.title, this.icon, this.value, this.onChanged);
-  final String title;
-  final IconData? icon;
-  final int value;
-  final ValueChanged<int> onChanged;
-  @override
-  Widget build(BuildContext context) => ListRow(
-    icon: icon,
-    title: title,
-    trailing: Text(hhmm(value), style: context.t.section),
-    onTap: () async {
-      final v = await pickTime(context, title: title, initial: value);
-      if (v != null) onChanged(v);
-    },
-  );
-}
-
-/// Read from the finished plan, not from the answers: what is shown here is what tomorrow will be.
-class _Tomorrow extends ConsumerWidget {
-  const _Tomorrow({required this.goal});
-  final String goal;
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final day = Day.add(ref.watch(todayProvider), 1), plan = ref.watch(dayPlanProvider(day)).value;
-    final habits = ref.watch(habitsProvider).value ?? const <Habit>[], sleep = ref.watch(sleepPlanProvider).value;
-    if (plan == null || sleep == null) return const Skeleton(height: 240);
-    final work = plan.planDay.workHours;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        RowGroup(
-          children: [
-            ListRow(
-              icon: LucideIcons.sunrise,
-              title: tr('Wake up'),
-              trailing: Text(hhmm(SleepEngine.wakeMinOn(sleep, day)), style: context.t.section),
-            ),
-            if (work != null)
-              ListRow(
-                icon: LucideIcons.briefcase,
-                title: tr('Work or study'),
-                trailing: Text(span(work.start, work.end), style: context.t.section),
-              ),
-            ListRow(
-              icon: LucideIcons.moon,
-              title: tr('Bedtime'),
-              trailing: Text(hhmm(plan.night.bedMin), style: context.t.section),
-            ),
-          ],
-        ),
-        if (plan.slots.isNotEmpty) ...[SectionHeader(tr('With a fixed place')), IgnorePointer(child: Timeline(plan))],
-        if (plan.untimed.isNotEmpty || habits.isNotEmpty) ...[
-          SectionHeader(tr('Somewhere in the day')),
-          RowGroup(
-            children: [
-              for (final t in plan.untimed) ListRow(icon: LucideIcons.flag, title: t.title, detail: goal.isEmpty ? null : goal),
-              for (final h in habits) ListRow(icon: iconOf(h.icon), title: h.title, detail: h.cue.isEmpty ? null : h.cue),
-            ],
-          ),
-        ],
-      ],
     );
   }
 }

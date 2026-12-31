@@ -40,18 +40,17 @@ void main() {
     final d = days(await snap()), m = of(d[0], 'moments');
     expect(d.map((x) => x['day']), ['2026-07-15', '2026-07-16']);
     expect(m.first['title'], 'Essay');
-    expect(m.first['label'], 'Up next at 11:00');
-    final running = m.firstWhere((x) => x['label'] == 'Now' && x['title'] == 'Essay');
-    expect(running['at'], h.app.clock.at('2026-07-15', 660));
-    expect(running['detail'], 'until 12:00');
-    expect(m.map((x) => x['kind']), contains('landing'));
+    expect(m.first['detail'], 'planned for 11:00');
+    // Its time has passed: back to choosing, and in the evening to closing.
+    expect(m.firstWhere((x) => x['kind'] == 'choose')['at'], h.app.clock.at('2026-07-15', 720));
+    expect(m.map((x) => x['kind']), contains('close'));
     expect(
       [for (final x in m) x['at']],
       [
         ...[for (final x in m) x['at']! as int]..sort(),
       ],
     );
-    expect(of(d[1], 'moments').map((x) => x['title']), containsAllInOrder(['Set the course for today', 'Letter']));
+    expect(of(d[1], 'moments').map((x) => x['title']), containsAllInOrder(['Choose your 3']));
     expect(of(d[0], 'list').single['title'], 'Essay');
   });
 

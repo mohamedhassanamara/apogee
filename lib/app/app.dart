@@ -37,7 +37,10 @@ class ApogeeApp extends ConsumerWidget {
         // Celebrations and the lock lie above every page. Without a Material of their own, their text gets yellow lines.
         child: Material(
           type: MaterialType.transparency,
-          child: LockLayer(child: CelebrationLayer(child: child!)),
+          child: AppRoot(
+            navigator: ref.watch(rootKeyProvider),
+            child: LockLayer(child: CelebrationLayer(child: child!)),
+          ),
         ),
       ),
       routerConfig: ref.watch(routerProvider),

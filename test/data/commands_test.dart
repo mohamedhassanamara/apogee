@@ -26,7 +26,7 @@ void main() {
       await h.run('task.complete', {'id': id});
       await h.run('task.complete', {'id': id}, null, 'laptop');
       expect(await h.xpOf('task:$id'), Economy.taskXp(30));
-      expect(await h.xpOf('task:$id:coin'), Economy.coinsFor(Economy.taskXp(30)));
+      expect(await h.xpOf('task:$id:coin'), 0, reason: 'coins come with a completed day, see clarity_test.dart');
     });
     test('a retried operation is applied once and returns the same result', () async {
       final a = await h.run('task.create', {

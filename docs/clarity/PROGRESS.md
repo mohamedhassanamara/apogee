@@ -3,11 +3,11 @@
 Branch `feature/clarity-redesign`. Read `DECISIONS.md`, `WORDS.md`, `INVENTORY.md` first.
 
 - [x] 1 Use the app, before images, inventory, decisions
-- [ ] 2 Words, three tabs, safe migration
-- [ ] 3 Today, Start, stuck, overwhelmed, Close
-- [ ] 4 Onboarding, Your plan, Getting set up, How Apogee works
-- [ ] 5 Plan, Tools, each tool's screens
-- [ ] 6 Progress, simplified game
+- [x] 2 Words, three tabs, safe migration
+- [x] 3 Today, Start, stuck, overwhelmed, Close
+- [x] 4 Onboarding, Your plan, Getting set up, How Apogee works
+- [x] 5 Plan, Tools, each tool's screens
+- [x] 6 Progress, simplified game
 - [ ] 7 Mission Control
 - [ ] 8 Tutorials on both platforms
 - [ ] 9 Clarity checks, fixes, full tests

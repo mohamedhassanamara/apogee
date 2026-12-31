@@ -12,6 +12,9 @@ import 'reward_rules.dart';
 
 const maxPriorities = 3;
 
+/// Marks a task that waits for someone else. Its day is the day to ask again.
+const waitingTag = 'waiting';
+
 Future<Task> createTask(Tx tx, Map<String, Object?> data, {String? id, List<String> subtasks = const []}) async {
   final status = rEnum(TaskStatus.values, data['status']);
   if (status == TaskStatus.done || status == TaskStatus.dropped) {
@@ -166,7 +169,7 @@ Future<Task> scheduleTask(Tx tx, Task t, String? day, {int? min, bool clearTime 
 }
 
 Future<void> setFocus(Tx tx, List<String> ids, String day) async {
-  if (ids.toSet().length > maxPriorities) throw const InvalidInput('Choose up to 3 priorities', 'ids');
+  if (ids.toSet().length > maxPriorities) throw const InvalidInput('Choose up to 3 tasks', 'ids');
   for (final t in await tx.store.list<Task>(where: "focus_day = ? AND status <> 'done'", args: [day])) {
     if (!ids.contains(t.id)) await tx.put(t.copyWith(focusDay: null));
   }
@@ -195,8 +198,27 @@ void registerTasks(Map<String, CommandSpec> r) {
     final c = CaptureParser(today: tx.today).parse(a.str('text', max: 1000), ignore: ignore);
     final data = await captureToData(tx, c);
     if (a.raw['data'] is Map) data.addAll(a.map('data'));
-    final t = await createTask(tx, data, id: a.optStr('id'));
-    tx.say('Task added');
+    final first = a.optStr('firstStep', max: 300)?.trim() ?? '';
+    var t = await createTask(tx, data, id: a.optStr('id'), subtasks: [first]);
+    if (a.flag('today')) {
+      final chosen = await tx.store.list<Task>(where: "focus_day = ? AND status <> 'done'", args: [tx.today]);
+      if (chosen.length < maxPriorities) {
+        await setFocus(tx, [for (final x in chosen) x.id, t.id], tx.today);
+      } else {
+        await scheduleTask(tx, t, tx.today, clearTime: false);
+      }
+      t = await tx.need<Task>(t.id);
+    }
+    // Where it went is part of the answer, so nobody has to search for it.
+    tx.say(
+      t.focusDay == tx.today
+          ? 'Chosen for today'
+          : t.scheduledDay == tx.today
+          ? 'Added to today'
+          : t.scheduledDay != null
+          ? 'Added to your plan'
+          : 'Saved in your Inbox',
+    );
     return t.toJson();
   });
 
@@ -295,13 +317,13 @@ void registerTasks(Map<String, CommandSpec> r) {
         to == TaskStatus.todo ? n.copyWith(status: to) : n.copyWith(status: to, scheduledDay: null, scheduledMin: null, focusDay: null),
       );
     }
-    tx.say(to == TaskStatus.someday ? 'Moved to Someday' : 'Task moved');
+    tx.say(to == TaskStatus.someday ? 'Moved to Later' : 'Task moved');
     return null;
   });
 
   r['task.focus'] = CommandSpec((tx, a) async {
     await setFocus(tx, a.strings('ids', max: 20), a.optDay('day') ?? tx.today);
-    tx.say('Priorities chosen');
+    tx.say('Your 3 for today are set');
     return null;
   });
 
@@ -313,8 +335,9 @@ void registerTasks(Map<String, CommandSpec> r) {
       case 'split':
         final parts = a.strings('parts', max: 20).where((p) => p.trim().isNotEmpty).toList();
         if (parts.length < 2) throw const InvalidInput('Name at least two smaller tasks', 'parts');
+        final made = <Task>[];
         for (final p in parts) {
-          await createTask(tx, {
+          final n = await createTask(tx, {
             'title': p.trim(),
             'status': 'todo',
             'scheduledDay': tx.today,
@@ -324,20 +347,42 @@ void registerTasks(Map<String, CommandSpec> r) {
             'projectId': ?t.projectId, //
             'goalId': ?t.goalId, 'dueDay': ?t.dueDay,
           });
+          made.add(n);
         }
         await tx.trash(handled);
+        // A task that was chosen for today hands its place to the first smaller one.
+        if (t.focusDay == tx.today) {
+          final chosen = await tx.store.list<Task>(where: "focus_day = ? AND status <> 'done'", args: [tx.today], order: 'sort_order');
+          await setFocus(tx, [
+            for (final x in chosen)
+              if (x.id != t.id) x.id,
+            made.first.id,
+          ], tx.today);
+        }
         tx.say('Split into {n} smaller tasks', {'n': parts.length});
       case 'schedule':
         await tx.put(handled.copyWith(scheduledDay: a.day('day'), scheduledMin: a.integer('min', min: 0, max: 1439), locked: true));
         tx.say('Task has a fixed time now');
       case 'someday':
         await tx.put(handled.copyWith(status: TaskStatus.someday, scheduledDay: null, scheduledMin: null, focusDay: null));
-        tx.say('Moved to Someday');
+        tx.say('Moved to Later');
       case 'delete':
         await trashWithChildren(tx, handled);
-        tx.say('Moved to trash');
+        tx.say('Removed. One thing less to carry.');
       case 'keep':
         tx.say('Task kept');
+      // "Not sure how": the question becomes the first step, and the task can start.
+      case 'question' || 'firstStep':
+        final first = await tx.store.scalar('SELECT COALESCE(MIN(sort_order), 0) FROM subtasks WHERE task_id = ?', [t.id]);
+        await tx.put(Subtask(id: tx.newId(), taskId: t.id, title: a.str('text', max: 300).trim(), sortOrder: first - 1));
+        tx.say('First step added');
+      case 'waiting':
+        final day = a.day('day');
+        if (day.compareTo(tx.today) <= 0) throw const InvalidInput('Choose a day after today', 'day');
+        final s = await scheduleTask(tx, handled, day);
+        // Waiting for someone else is not putting it off.
+        await tx.put(s.copyWith(tags: {...s.tags, waitingTag}.toList(), postponeCount: t.postponeCount, status: TaskStatus.todo));
+        tx.say('It comes back on that day');
       default:
         throw const InvalidInput('Unknown choice', 'choice');
     }

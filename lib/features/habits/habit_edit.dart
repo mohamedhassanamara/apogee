@@ -18,7 +18,7 @@ class HabitNewPage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) => AppPage(
     title: tr('Choose a habit'),
-    subtitle: tr('Every habit has a minimum version for hard days.'),
+    subtitle: tr('Every habit has a small version for hard days.'),
     bottom: AppButton(
       tr('Create my own'),
       icon: LucideIcons.pencil,
@@ -181,7 +181,7 @@ class _HabitEditPageState extends ConsumerState<HabitEditPage> {
                     Expanded(
                       child: AppField(
                         controller: minimum,
-                        label: tr('Minimum'),
+                        label: tr('Small version'),
                         decimal: true,
                         suffix: type == HabitType.duration ? tr('min') : null,
                       ),
@@ -196,7 +196,7 @@ class _HabitEditPageState extends ConsumerState<HabitEditPage> {
                 )
               : (type == HabitType.avoid
                     ? Text(tr('Mark the day when you stayed away from it. A slip is just an empty day.'), style: context.t.secondary)
-                    : AppField(controller: minLabel, label: tr('Minimum version'), hint: tr('Put on running shoes'))),
+                    : AppField(controller: minLabel, label: tr('Small version'), hint: tr('Put on running shoes'))),
         ),
         SectionHeader(tr('How often?')),
         SegmentedTabs<HabitSchedule>(
@@ -317,7 +317,7 @@ String sourceText(HabitSource s) => switch (s) {
   HabitSource.manual => tr('I check it off myself'),
   HabitSource.workout => tr('Counts logged workouts'),
   HabitSource.reading => tr('Counts logged reading'),
-  HabitSource.focus => tr('Counts focus time'),
+  HabitSource.focus => tr('Counts time in sessions'),
   HabitSource.work => tr('Counts work sessions'),
   HabitSource.sleep => tr('Counts sleep'),
 };
