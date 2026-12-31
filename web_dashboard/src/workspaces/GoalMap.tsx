@@ -8,6 +8,7 @@ import type { Area, Goal, Milestone, Project } from '../api/types.gen';
 import { msg, tr } from '../i18n';
 import { addDays, dayMini, dayShort, diffDays, weekStart } from '../lib/day';
 import { isOpen } from '../lib/plan';
+import { SeasonPanel } from './Season';
 import { Bar, CheckButton, cx, Dialog, Empty, Seg, TextInput } from '../ui';
 
 const isPlanned = (g: Goal) => g.status === 'active' || g.status === 'paused';
@@ -19,6 +20,7 @@ export function GoalMap() {
   const online = useOnline(), goals = useList('goal', isPlanned), paces = usePaces();
   return (
     <div className="col" style={{ gap: 14 }}>
+      <SeasonPanel />
       <div className="row wrap">
         <span data-tour="goals.view"><Seg label={tr('View')} value={view} onChange={setView} options={[['time', tr('Timeline')], ['tree', tr('Tree')]]} /></span>
         <span className="muted small grow">{view === 'time' ? tr('Drag a milestone or the end of a goal to change its date.') : tr('Drag a goal to another area, or a project to another goal.')}</span>

@@ -68,8 +68,16 @@ class PlanTask {
     this.blockedBy = const [],
     this.order = 0,
     this.where = PlanWhere.anywhere,
+    this.frogDay,
+    this.rock = false,
   });
   final PlanWhere where;
+
+  /// The day it is the most important task. It gets the first free place of that day.
+  final String? frogDay;
+
+  /// Moves a goal, so it is placed before small things of the same weight.
+  final bool rock;
   final String id, title;
   final int minutes, priority;
   final Energy? energy;
@@ -191,6 +199,7 @@ class AutoPlanner {
             if (t.energy != null) cost += (t.energy!.index - e.index).abs() * 45;
             if (t.energy == null && t.priority >= 2) cost += (Energy.high.index - e.index) * 12;
             if (t.focusDay == d.day) cost -= 400;
+            if (t.frogDay == d.day) cost += s - d.window.start;
             if (t.dueDay != null && d.day.compareTo(t.dueDay!) > 0) cost += 1000;
             if (best == null || cost < best.cost - 1e-9) best = (cost: cost, day: d.day, start: s, energy: e);
           }
@@ -242,7 +251,9 @@ class AutoPlanner {
   static int _compare(PlanTask a, PlanTask b, String today) {
     double score(PlanTask t) {
       final u = _urgency(t, today);
-      return (t.focusDay != null && t.focusDay!.compareTo(today) <= 0 ? 60 : 0) +
+      return (t.frogDay != null && t.frogDay!.compareTo(today) <= 0 ? 200 : 0) +
+          (t.rock ? 10 : 0) +
+          (t.focusDay != null && t.focusDay!.compareTo(today) <= 0 ? 60 : 0) +
           (u <= 0
               ? 50
               : u <= 2
@@ -262,6 +273,7 @@ class AutoPlanner {
   Msg _reason(PlanTask t, String day, Energy e, bool afterOther, String today) {
     if (t.dueDay != null && day.compareTo(t.dueDay!) > 0) return const Msg('Past its due date, earliest free slot');
     if (afterOther) return const Msg('Right after the task it waits for');
+    if (t.frogDay == day) return const Msg('Your frog goes first');
     if (t.dueDay == day) return const Msg('Due this day');
     if (t.focusDay == day) return const Msg('One of your priorities');
     if (t.energy != null && t.energy == e) {
@@ -273,6 +285,7 @@ class AutoPlanner {
     }
     if (t.dueDay != null) return Msg('{n, plural, one{# day} other{# days}} before it is due', {'n': Day.diff(day, t.dueDay!)});
     if (t.priority == 3) return const Msg('High priority, first good slot');
+    if (t.rock) return const Msg('Big rock, placed before the small tasks');
     return const Msg('First free slot that fits');
   }
 }

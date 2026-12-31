@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:apogee/app/format.dart';
 import 'package:apogee/core/ui.dart';
 import 'package:apogee/domain/content/tutorials.gen.dart';
 import 'package:apogee/features/learn/learn_page.dart';
@@ -17,13 +18,14 @@ void main() {
       own,
       containsAll([
         'flight', 'today', 'capture', 'launch', 'focus', 'stuck', 'landing', 'day', 'goals', 'habits', 'routines', 'sleep', 'social', //
-        'reading', 'sport', 'work', 'station', 'review', 'laptop',
+        'reading', 'sport', 'work', 'station', 'review', 'laptop', 'frog', 'comeback', 'limit', 'season', 'identity', 'urge',
       ]),
     );
     expect({for (final t in tutorials) t.id}.length, tutorials.length);
     for (final t in tutorials) {
       expect(t.steps.length, inInclusiveRange(2, 5), reason: t.id);
       expect(t.sec, lessThanOrEqualTo(60), reason: t.id);
+      if (t.phone) expect(lineIcon(t.icon), isNot(LucideIcons.circle), reason: t.id);
     }
   });
 

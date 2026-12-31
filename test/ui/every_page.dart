@@ -24,6 +24,8 @@ const mainPaths = [
   '/work',
   '/notifications', //
   '/screentime',
+  '/urge',
+  '/season',
   '/shop',
   '/achievements',
   '/arrange',

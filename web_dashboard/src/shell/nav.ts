@@ -9,8 +9,9 @@ export const go = (p: Place) => { location.hash = `/${p}`; };
 export const usePlace = () => useSyncExternalStore((f) => { window.addEventListener('hashchange', f); return () => window.removeEventListener('hashchange', f); }, read);
 
 /** Small shared view state: which task is open, which dialog is up. */
-type Ui = { task: string | null; stuck: string | null; dialog: null | 'palette' | 'keys' | 'capture' | 'data' };
-let ui: Ui = { task: null, stuck: null, dialog: null };
+export interface Asking { task: string; why: 'step' | 'limit'; then: () => void }
+type Ui = { task: string | null; stuck: string | null; ask: Asking | null; dialog: null | 'palette' | 'keys' | 'capture' | 'data' };
+let ui: Ui = { task: null, stuck: null, ask: null, dialog: null };
 const subs = new Set<() => void>();
 export const setUi = (p: Partial<Ui>) => { ui = { ...ui, ...p }; subs.forEach((f) => f()); };
 export const useUi = () => useSyncExternalStore((f) => { subs.add(f); return () => subs.delete(f); }, () => ui);
@@ -31,8 +32,8 @@ export function useIntent(name: string, f: () => void) {
 }
 
 export type Theme = 'dark' | 'light';
-const mq = window.matchMedia('(prefers-color-scheme: light)');
+const mq = globalThis.matchMedia?.('(prefers-color-scheme: light)');
 let chosen: Theme | null = null;
-export const applyTheme = (t?: Theme) => { if (t) chosen = t; document.documentElement.dataset.theme = chosen ?? (mq.matches ? 'light' : 'dark'); };
+export const applyTheme = (t?: Theme) => { if (t) chosen = t; document.documentElement.dataset.theme = chosen ?? (mq?.matches ? 'light' : 'dark'); };
 export const toggleTheme = () => applyTheme(document.documentElement.dataset.theme === 'light' ? 'dark' : 'light');
-mq.addEventListener('change', () => applyTheme());
+mq?.addEventListener('change', () => applyTheme());

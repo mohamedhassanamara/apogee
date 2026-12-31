@@ -9,6 +9,7 @@ import '../metrics.dart';
 import '../store.dart';
 import 'body_commands.dart';
 import 'reward_rules.dart';
+import 'season_commands.dart';
 import 'tx.dart';
 
 /// Runs after every command, inside its transaction. Everything here is computed from recorded facts,
@@ -18,6 +19,7 @@ Future<void> derive(Tx tx, Metrics metrics) async {
   if (!real && tx.touchedDays.isEmpty) return;
   await _streak(tx, metrics);
   await _quests(tx, metrics);
+  await settleSeason(tx);
   await _modules(tx, metrics);
   await _achievements(tx, metrics);
   await _levels(tx);
@@ -108,7 +110,14 @@ Future<void> _quests(Tx tx, Metrics metrics) async {
     await tx.put(q.copyWith(progress: p, status: done ? QuestStatus.done : QuestStatus.active));
     await pay(tx, 'quest:${q.id}', done ? q.xp : 0, reason: 'quest', refId: q.id);
     if (done && q.status != QuestStatus.done) {
-      tx.emit(q.kind == QuestKind.boss ? 'bossDefeated' : 'questDone', {'id': q.id, 'title': q.title, 'args': q.args});
+      tx.emit(
+        switch (q.kind) {
+          QuestKind.boss => 'bossDefeated',
+          QuestKind.comeback => 'backOnBoard',
+          _ => 'questDone',
+        },
+        {'id': q.id, 'title': q.title, 'args': q.args},
+      );
     }
   }
 }

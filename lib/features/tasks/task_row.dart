@@ -10,6 +10,7 @@ import '../../core/ui.dart';
 import '../../domain/entities/entities.dart';
 import '../../domain/tasks/planner.dart' show isStuck;
 import '../../domain/time/day.dart';
+import '../today/ready.dart' show frogIcon, isFrog;
 import 'stuck.dart';
 import 'task_actions.dart';
 
@@ -48,7 +49,9 @@ class _TaskRowState extends ConsumerState<TaskRow> {
     final c = context.c, today = ref.watch(todayProvider);
     final project = widget.showProject ? ref.watch(projectMapProvider)[t.projectId] : null;
     final late = t.dueDay != null && t.dueDay!.compareTo(today) < 0 && !done;
+    final frog = isFrog(t, t.completedDay ?? today);
     final meta = <(String, Color)>[
+      if (frog) (tr('Frog'), c.primaryText),
       if (widget.showDay && t.scheduledDay != null)
         (dayName(t.scheduledDay!, today), t.scheduledDay!.compareTo(today) < 0 && !done ? c.warningText : c.textMuted),
       if (t.scheduledMin != null) (hhmm(t.scheduledMin!), c.textMuted),
@@ -142,7 +145,12 @@ class _TaskRowState extends ConsumerState<TaskRow> {
                   Icon(LucideIcons.repeat, size: 15, color: c.textFaint, semanticLabel: tr('Repeats'))
                 else if (t.locked)
                   Icon(LucideIcons.lock, size: 15, color: c.textFaint, semanticLabel: tr('Fixed time')),
-                if (widget.star && t.focusDay != null)
+                if (frog)
+                  Padding(
+                    padding: const EdgeInsetsDirectional.only(start: Space.sm),
+                    child: ExcludeSemantics(child: Icon(frogIcon, size: 17, color: c.primaryText)),
+                  )
+                else if (widget.star && t.focusDay != null)
                   Padding(
                     padding: const EdgeInsetsDirectional.only(start: Space.sm),
                     child: Icon(LucideIcons.star, size: 16, color: c.primaryText, semanticLabel: tr('Priority today')),

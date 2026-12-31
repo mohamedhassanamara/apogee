@@ -66,13 +66,17 @@ class Settings {
     'tipDay': null,
     // The length the last session was started with. Start uses it.
     'focusMin': 25,
+    // How many tasks may be begun at once. 0 means no limit.
+    'openLimit': 0,
+    // Tasks whose first step was already asked for, so the question comes only once.
+    'stepAsked': <String>[],
   };
 
   /// Settings the laptop may read and change. Everything else belongs to the phone.
   static const laptop = {'peak', 'workStart', 'workEnd', 'workDays', 'bufferMin', 'dayStartMin'};
 
   /// Shown on the laptop, changed on the phone only.
-  static const laptopReads = {'learned', 'offered', 'tipDay', 'firstDay', 'focusMin'};
+  static const laptopReads = {'learned', 'offered', 'tipDay', 'firstDay', 'focusMin', 'openLimit', 'stepAsked'};
 
   Object? operator [](String k) => _v.containsKey(k) ? _v[k] : defaults[k];
   Map<String, Object?> toJson() => {for (final k in defaults.keys) k: this[k]};
@@ -101,6 +105,7 @@ class Settings {
       'serverPort' => v is int && v >= 1024 && v <= 65000,
       'serverIdleMin' => v is int && v >= 5 && v <= 480,
       'bufferMin' => v is int && v >= 0 && v <= 60,
+      'openLimit' => v is int && v >= 0 && v <= 9,
       'focusMin' => v is int && v >= 5 && v <= 240,
       'blockCustom' => v is List && v.length <= ShieldPlanner.maxCustom && v.every((e) => BlockPeriod.parse(e) != null),
       'workDays' => v is List && v.every((e) => e is int && e >= 1 && e <= 7),

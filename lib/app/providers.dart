@@ -126,7 +126,7 @@ final prioritiesProvider = FutureProvider((ref) {
     'task',
     where: "focus_day = ? OR (focus_day < ? AND status = 'todo')",
     args: [today, today],
-    order: "status = 'done', priority DESC, sort_order",
+    order: "status = 'done', frog_day IS NOT NULL AND frog_day <= '$today' DESC, priority DESC, sort_order",
   );
 });
 final summaryProvider = FutureProvider((ref) async {

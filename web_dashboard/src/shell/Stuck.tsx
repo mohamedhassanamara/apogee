@@ -1,9 +1,10 @@
 import { useState } from 'react';
-import { run, startSession, useTable, useToday } from '../api/store';
+import { run, useTable, useToday } from '../api/store';
 import { tr } from '../i18n';
 import { addDays, parseHhmm } from '../lib/day';
 import { Dialog } from '../ui';
-import { go, setUi } from './nav';
+import { begin } from './Begin';
+import { setUi } from './nav';
 
 type Reason = 'big' | 'how' | 'mood' | 'wait' | 'when' | 'later' | 'gone';
 
@@ -23,7 +24,7 @@ export function Stuck({ id }: { id: string }) {
     ['later', tr('Not now'), tr('Move it to Someday. Out of sight, not lost.')],
     ['gone', tr('It is not important anymore'), tr('Delete it. It stays in the trash for 30 days.')],
   ];
-  const pick = (r: Reason) => { if (r === 'mood') { close(); void startSession(t.id, 5).then((ok) => { if (ok) go('wall'); }); } else if (r === 'later') act({ choice: 'someday' }); else if (r === 'gone') act({ choice: 'delete' }); else setWhy(r); };
+  const pick = (r: Reason) => { if (r === 'mood') { close(); begin(t.id, 5); } else if (r === 'later') act({ choice: 'someday' }); else if (r === 'gone') act({ choice: 'delete' }); else setWhy(r); };
   return (
     <Dialog title={why ? reasons.find((r) => r[0] === why)![2] : tr('What is in the way?')} onClose={close}>
       {!why && <div className="col">{reasons.map(([k, a, b]) => <button type="button" key={k} className="btn choice" onClick={() => pick(k)}><b>{a}</b><span className="muted small">{b}</span></button>)}</div>}

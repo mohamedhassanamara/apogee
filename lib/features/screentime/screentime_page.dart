@@ -15,6 +15,7 @@ import '../../domain/screentime/shield_plan.dart';
 import '../../domain/time/day.dart';
 import '../../platform/device.dart';
 import '../../platform/screen_time.dart';
+import 'urge.dart';
 
 class ScreenTimePage extends ConsumerWidget {
   const ScreenTimePage({super.key});
@@ -90,6 +91,7 @@ class ScreenTimePage extends ConsumerWidget {
           if (st.mode == ScreenMode.ios && st.allowed) const _Exact(),
           if (!manual) const _Blocks(),
         ],
+        const UrgeCard(),
         if (kDebugMode && st.mode == ScreenMode.fake && groups.isNotEmpty) _Simulate(groups),
       ],
     );

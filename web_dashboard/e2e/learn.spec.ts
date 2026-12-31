@@ -133,6 +133,35 @@ test('by hand: many tasks, a routine and an import', async ({ page, phone }) => 
   await done(page);
 });
 
+test('by hand: big rocks and a season', async ({ page, phone }) => {
+  await open(page, phone, 'mc-rocks');
+  const card = key(page, 'plan.rocks').locator('.pcard').first();
+  const a = (await card.boundingBox())!, c = (await page.getByTestId('day-2026-07-16').boundingBox())!;
+  await page.mouse.move(a.x + 30, a.y + 12);
+  await page.mouse.down();
+  await page.mouse.move(a.x + 60, a.y + 20, { steps: 3 });
+  await page.mouse.move(c.x + 40, 420, { steps: 8 });
+  await page.mouse.up();
+  await at(page, 'mc-rocks', 1);
+  await coach(page).getByRole('button', { name: 'Finish' }).click();
+  await done(page);
+  await untouched(page, 'mc-rocks');
+  await page.getByTestId('practices').getByRole('button', { name: by('mc-season').title }).click();
+  await at(page, 'mc-season', 0);
+  await key(page, 'season.new').click();
+  await key(page, 'season.form').getByRole('checkbox').first().check();
+  await key(page, 'season.form').getByLabel('Name of the season').fill('Spring');
+  await key(page, 'season.form').getByRole('button', { name: 'Start the season' }).click();
+  await at(page, 'mc-season', 1);
+  await expect(page.getByTestId('season')).toContainText('Week 1 of 12');
+  await coach(page).getByRole('button', { name: 'Next' }).click();
+  await at(page, 'mc-season', 2);
+  await expect(page.getByTestId('season')).toContainText('Spring');
+  await coach(page).getByRole('button', { name: 'Finish' }).click();
+  await done(page);
+  await untouched(page, 'mc-season');
+});
+
 test('back repeats a step, and the way out leaves nothing behind', async ({ page, phone }) => {
   await open(page, phone, 'mc-offline');
   await coach(page).getByRole('button', { name: 'Skip this step' }).click();

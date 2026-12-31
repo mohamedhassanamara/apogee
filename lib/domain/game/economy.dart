@@ -4,6 +4,9 @@ import 'dart:math' as math;
 abstract final class Economy {
   // XP
   static const priorityTask = 30;
+
+  /// The frog pays a little more XP and clearly more coins, so ranks keep their pace and the shop feels it.
+  static const frogTask = 35, frogCoins = 15;
   static const taskMin = 5, taskMax = 20;
   static const habitNormal = 15, habitMinimum = 6;
   static const routineFull = 25, routineShort = 12;
@@ -113,7 +116,10 @@ abstract final class Economy {
   static const comebackWindow = 21;
 
   // Quests
-  static const dailyQuestXp = 12, weeklyQuestXp = 60, bossXp = 120;
+  static const dailyQuestXp = 12, weeklyQuestXp = 60, bossXp = 120, comebackXp = 25;
+
+  // Seasons
+  static const strongWeekXp = 40, seasonXp = 150, seasonShortXp = 60;
 }
 
 class RankPosition {

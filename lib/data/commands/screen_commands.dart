@@ -1,6 +1,7 @@
 import '../../domain/entities/entities.dart';
 import '../../domain/game/economy.dart';
 import '../../domain/screentime/screentime.dart';
+import '../../domain/screentime/urges.dart';
 import '../../domain/time/day.dart';
 import '../errors.dart';
 import 'commands.dart';
@@ -42,6 +43,9 @@ Future<void> updateBaselines(Tx tx) async {
     }
   }
 }
+
+Future<void> _urge(Tx tx, Feeling f, {String? groupId, required bool opened}) =>
+    tx.put(Urge(id: tx.newId(), groupId: groupId, logicalDay: tx.today, feeling: f.name, opened: opened, at: tx.now));
 
 void registerScreen(Map<String, CommandSpec> r) {
   r['screen.group'] = CommandSpec((tx, a) async {
@@ -130,6 +134,15 @@ void registerScreen(Map<String, CommandSpec> r) {
     return null;
   });
 
+  // The app stayed closed, or there is no block and somebody just wanted to notice the urge.
+  r['screen.urge'] = CommandSpec((tx, a) async {
+    final group = a.optStr('groupId');
+    if (group != null) await tx.need<ScreenGroup>(group);
+    await _urge(tx, a.choice('feeling', Feeling.values), groupId: group, opened: a.flag('opened'));
+    tx.undoable = false;
+    return null;
+  }, laptop: false);
+
   r['screen.pass'] = CommandSpec((tx, a) async {
     final g = await tx.need<ScreenGroup>(a.raw['groupId']);
     final minutes = a.integer('minutes');
@@ -137,6 +150,8 @@ void registerScreen(Map<String, CommandSpec> r) {
     final used = await tx.store.scalar('SELECT COUNT(*) FROM screen_passes WHERE logical_day = ? AND deleted_at IS NULL', [tx.today]);
     if (used >= ScreenTimeEngine.passesPerDay) throw const NotAllowed('All 3 passes of today are used.');
     tx.undoable = false;
+    final feeling = a.optChoice('feeling', Feeling.values);
+    if (feeling != null) await _urge(tx, feeling, groupId: g.id, opened: true);
     return (await tx.put(
       ScreenPass(
         id: tx.newId(),

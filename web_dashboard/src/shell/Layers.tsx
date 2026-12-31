@@ -37,6 +37,9 @@ function describe(e: GameEvent): { icon: typeof Award; title: string; text: stri
     case 'questDone': return { icon: Target, title: tr('Quest done'), text: title };
     case 'achievement': return { icon: Award, title, text: tr(String(e.detail ?? '')) };
     case 'streak': return { icon: Flame, title: tr('{n, plural, one{# day in a row} other{# days in a row}}', { n: e.days }), text: tr('Today counts.') };
+    case 'strongWeek': return { icon: Sparkles, title: tr('A strong week'), text: tr('Week {n} of your season: {p}%', { n: e.week, p: e.percent }) };
+    case 'seasonDone': return { icon: Rocket, title: tr('Season landed: {title}', { title: String(e.title ?? '') }), text: e.beacon ? tr('The season beacon now shines on your station.') : tr('{n, plural, one{# strong week} other{# strong weeks}}', { n: e.strong }) };
+    case 'backOnBoard': return { icon: Rocket, title: tr('Back on board'), text: tr('One small thing was enough.') };
     case 'milestone': return { icon: Flag, title: tr('Milestone reached'), text: title };
     case 'goalReached': return { icon: Flag, title: tr('Goal reached'), text: title };
     default: return { icon: Flame, title: tr('Today counts'), text: tr('Your daily minimum is done.') };

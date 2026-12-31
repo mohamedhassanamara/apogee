@@ -69,7 +69,7 @@ class NoteBook {
               key: 'task:${t.id}',
               at: c.at(d.day, s.start),
               title: Msg('{title}', {'title': t.title}),
-              body: Msg('Planned for {time}', {'time': hhmm(s.start)}),
+              body: t.cue == null ? Msg('Planned for {time}', {'time': hhmm(s.start)}) : Msg('{cue}', {'cue': t.cue!}),
               priority: t.focusDay != null || t.priority == 3 ? 2 : 1,
               actions: const ['done', 'snooze'],
               payload: '/task/${t.id}',

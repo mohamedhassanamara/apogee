@@ -39,6 +39,7 @@ class EntityStore {
   static final Map<Type, String> _types = {
     Area: 'area',
     Goal: 'goal',
+    Season: 'season',
     Milestone: 'milestone',
     Project: 'project',
     Task: 'task',
@@ -55,6 +56,7 @@ class EntityStore {
     ScreenGroup: 'screenGroup',
     ScreenSample: 'screenSample',
     ScreenPass: 'screenPass',
+    Urge: 'urge',
     Book: 'book',
     BookNote: 'bookNote',
     ReadingSession: 'readingSession', Workout: 'workout', WorkSession: 'workSession', CheckIn: 'checkIn', Review: 'review', Quest: 'quest',

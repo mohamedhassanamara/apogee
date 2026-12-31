@@ -5,7 +5,8 @@ desktop web workspace (`web_dashboard/`) on the local network. No cloud, no acco
 
 **Look and structure:** Apogee is a control station, not a to-do list with three buttons. Five tabs on the phone (Today, Plan, Focus,
 Station, Me), the Bridge and every workspace on the laptop, and the station names stay (`docs/WORDS.md`). Do not hide or simplify them
-to explain them: the tutorials explain. The method is Capture, Morning launch (up to three priorities), Focus, Evening landing, Weekly review.
+to explain them: the tutorials explain. The method is Capture, Morning launch (up to three priorities, one of them the frog), Focus, Evening landing, Weekly review, inside a
+12-week season.
 
 If your context was reset: read this file, then `PROGRESS.md`, then `docs/DECISIONS.md`; continue at the first unchecked item.
 

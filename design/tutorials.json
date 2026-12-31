@@ -71,7 +71,7 @@
      ]
     },
     {
-     "text": "Start the day with the Morning launch. Press Begin and answer: sleep, energy, then up to three priorities.",
+     "text": "Start the day with the Morning launch. Press Begin and answer: sleep, energy, up to three priorities, and how you will start.",
      "ring": [
       "today.card",
       "launch.energy",
@@ -135,7 +135,7 @@
      ]
     },
     {
-     "text": "In the evening this card becomes the Evening landing. It clears the rest and picks where tomorrow starts.",
+     "text": "In the evening this card becomes the Evening landing. It clears the rest and picks tomorrow's frog, the task you do first.",
      "ring": [
       "today.card"
      ],
@@ -567,12 +567,12 @@
    "feature": "launch",
    "group": "day",
    "icon": "sunrise",
-   "sec": 45,
+   "sec": 50,
    "title": "Morning launch",
-   "what": "Sleep, energy, up to three priorities, and a plan for the day. About a minute.",
+   "what": "Sleep, energy, up to three priorities, your frog, and a plan for the day. About a minute.",
    "when": "Once a day, before you begin.",
    "how": "You decide while your head is clear, and only follow the plan afterwards.",
-   "mistake": "Choosing three big things. One big and two small ones is a full day.",
+   "mistake": "Choosing three big things. One frog and two small ones is a full day.",
    "setup": "/launch",
    "seeds": [
     {
@@ -631,10 +631,13 @@
      ]
     },
     {
-     "text": "Confirm the night, choose your energy, then tap up to three priorities. What is due comes first.",
+     "text": "Confirm the night, choose your energy, tap up to three priorities and mark one as your frog. Then say how you will start it.",
      "ring": [
       "launch.energy",
       "launch.list",
+      "priorities.frog",
+      "ready.step",
+      "ready.cue",
       "ritual.next"
      ],
      "at": "/launch",
@@ -649,13 +652,14 @@
         "priorities": [
          "$a",
          "$b"
-        ]
+        ],
+        "frog": "$b"
        }
       }
      ]
     },
     {
-     "text": "Your priorities stand here all day. Apogee also offers times for them, and you can move everything later.",
+     "text": "The frog stands first all day. Apogee also offers times for everything, and you can move it later.",
      "ring": [
       "today.priorities"
      ],
@@ -663,6 +667,142 @@
     }
    ],
    "offer": "/launch"
+  },
+  {
+   "id": "frog",
+   "platform": "phone",
+   "feature": "frog",
+   "group": "day",
+   "icon": "crown",
+   "sec": 60,
+   "title": "One frog a day",
+   "what": "The one task that matters most goes first, with a first action and a moment to start.",
+   "when": "Every day. Best chosen the evening before.",
+   "how": "When the hard thing is done early, the rest of the day is light.",
+   "mistake": "Making everything a frog. There is one a day, that is the point.",
+   "setup": "/today",
+   "seeds": [
+    {
+     "run": "task.create",
+     "args": {
+      "data": {
+       "title": "Website",
+       "status": "todo",
+       "estimateMin": 40
+      }
+     },
+     "as": "a"
+    },
+    {
+     "run": "task.create",
+     "args": {
+      "data": {
+       "title": "Reply to Alex",
+       "status": "todo",
+       "estimateMin": 15
+      }
+     },
+     "as": "b"
+    },
+    {
+     "run": "checkin.morning",
+     "args": {
+      "energy": 4,
+      "priorities": [
+       "$b",
+       "$a"
+      ]
+     }
+    }
+   ],
+   "steps": [
+    {
+     "text": "Press Choose. Tap Frog next to the task that matters most, here \"Website\", and save.",
+     "ring": [
+      "today.priorities",
+      "priorities.frog"
+     ],
+     "at": "/today",
+     "until": [
+      "task.focus"
+     ],
+     "skip": [
+      {
+       "run": "task.focus",
+       "args": {
+        "ids": [
+         "$b",
+         "$a"
+        ],
+        "frog": "$a"
+       }
+      }
+     ]
+    },
+    {
+     "text": "Press Start. \"Website\" hides its first action, so Apogee asks once: write one small thing and go.",
+     "ring": [
+      "today.start",
+      "step.first",
+      "step.start"
+     ],
+     "at": "/today",
+     "until": [
+      "focus.start"
+     ],
+     "skip": [
+      {
+       "run": "task.prepare",
+       "args": {
+        "id": "$a",
+        "step": "Write three words for the headline"
+       }
+      },
+      {
+       "run": "focus.start",
+       "args": {
+        "taskId": "$a",
+        "plannedMin": 25
+       }
+      }
+     ]
+    },
+    {
+     "text": "An if-then plan names the moment. Write one here, like \"When I sit down at my desk\", and press done.",
+     "ring": [
+      "task.cue"
+     ],
+     "at": "/task/$a",
+     "before": [
+      {
+       "run": "focus.cancel",
+       "args": {}
+      }
+     ],
+     "until": [
+      "entity.update"
+     ],
+     "skip": [
+      {
+       "run": "entity.update",
+       "args": {
+        "type": "task",
+        "id": "$a",
+        "patch": {
+         "cue": "When I sit down at my desk"
+        }
+       }
+      }
+     ]
+    },
+    {
+     "text": "Now the big card says when to start and what comes first. A finished frog pays the most of all tasks.",
+     "ring": [
+      "today.card"
+     ],
+     "at": "/today"
+    }
+   ]
   },
   {
    "id": "stuck",
@@ -764,6 +904,119 @@
    ]
   },
   {
+   "id": "limit",
+   "platform": "phone",
+   "feature": "limit",
+   "group": "day",
+   "icon": "layers",
+   "sec": 45,
+   "title": "Fewer tasks at once",
+   "what": "An optional limit for tasks you have begun and not finished.",
+   "when": "When many things are half done and none gets ready.",
+   "how": "Finishing one frees more of your head than starting another.",
+   "mistake": "Limiting your ideas. What only waits does not count, just what you have begun.",
+   "setup": "/today",
+   "seeds": [
+    {
+     "run": "settings.set",
+     "args": {
+      "key": "openLimit",
+      "value": 1
+     }
+    },
+    {
+     "run": "task.create",
+     "args": {
+      "data": {
+       "title": "Write the summary",
+       "status": "todo",
+       "estimateMin": 45
+      }
+     },
+     "as": "a"
+    },
+    {
+     "run": "focus.start",
+     "args": {
+      "taskId": "$a",
+      "plannedMin": 25
+     }
+    },
+    {
+     "run": "practice.wait",
+     "args": {
+      "min": 12
+     }
+    },
+    {
+     "run": "focus.finish",
+     "args": {
+      "outcome": "partly"
+     }
+    },
+    {
+     "run": "task.create",
+     "args": {
+      "data": {
+       "title": "Call the bank",
+       "status": "todo",
+       "estimateMin": 10
+      }
+     },
+     "as": "b"
+    },
+    {
+     "run": "checkin.morning",
+     "args": {
+      "energy": 4,
+      "priorities": [
+       "$b"
+      ]
+     }
+    }
+   ],
+   "steps": [
+    {
+     "text": "Here the limit is one, and one task is begun. Press Start, finish or park that one, then start.",
+     "ring": [
+      "today.start",
+      "limit.go"
+     ],
+     "at": "/today",
+     "until": [
+      "focus.start"
+     ],
+     "skip": [
+      {
+       "run": "task.status",
+       "args": {
+        "id": "$a",
+        "status": "someday"
+       }
+      },
+      {
+       "run": "focus.start",
+       "args": {
+        "taskId": "$b",
+        "plannedMin": 10
+       }
+      }
+     ]
+    },
+    {
+     "text": "The limit is off until you set it: Me, Settings, \"Tasks begun at once\". Five is a good number to try.",
+     "ring": [],
+     "at": "/today",
+     "before": [
+      {
+       "run": "focus.cancel",
+       "args": {}
+      }
+     ]
+    }
+   ]
+  },
+  {
    "id": "landing",
    "platform": "phone",
    "feature": "landing",
@@ -771,9 +1024,9 @@
    "icon": "moon",
    "sec": 50,
    "title": "Evening landing",
-   "what": "Brings the day in: what got done, what is left, and where tomorrow starts.",
+   "what": "Brings the day in: what got done, what is left, and tomorrow's frog.",
    "when": "In the evening, about an hour before you slow down.",
-   "how": "Nothing hangs over, and the morning starts without searching.",
+   "how": "Nothing hangs over, and tomorrow starts without a decision.",
    "mistake": "Carrying everything over to tomorrow. Letting go is allowed.",
    "setup": "/landing",
    "clock": 1290,
@@ -863,10 +1116,12 @@
      ]
     },
     {
-     "text": "Write one line if you like, choose where tomorrow starts, and land the day.",
+     "text": "Write one line if you like, choose tomorrow's frog, and say how you will start it. Then land the day.",
      "ring": [
       "ritual.next",
-      "landing.first"
+      "landing.first",
+      "ready.step",
+      "ready.cue"
      ],
      "at": "/landing",
      "until": [
@@ -876,13 +1131,110 @@
       {
        "run": "checkin.evening",
        "args": {
-        "nextTaskId": "$d"
+        "nextTaskId": "$d",
+        "step": "Open the agenda",
+        "cue": "After breakfast"
        }
       }
      ]
     }
    ],
    "offer": "/landing"
+  },
+  {
+   "id": "comeback",
+   "platform": "phone",
+   "feature": "comeback",
+   "group": "day",
+   "icon": "rocket",
+   "sec": 40,
+   "title": "Never miss twice",
+   "what": "A small mission on the day after an empty one.",
+   "when": "It shows up by itself when yesterday did not count.",
+   "how": "One missed day changes little. The second one starts a new habit of missing.",
+   "mistake": "Making up for yesterday. Today only needs one small thing.",
+   "setup": "/today",
+   "seeds": [
+    {
+     "run": "habit.create",
+     "args": {
+      "data": {
+       "title": "Read before bed",
+       "minLabel": "One page"
+      }
+     },
+     "as": "h"
+    },
+    {
+     "run": "habit.create",
+     "args": {
+      "data": {
+       "title": "Stretch",
+       "minLabel": "One minute"
+      }
+     },
+     "as": "i"
+    },
+    {
+     "run": "task.create",
+     "args": {
+      "data": {
+       "title": "Reply to Alex",
+       "status": "todo",
+       "estimateMin": 15
+      }
+     },
+     "as": "b"
+    },
+    {
+     "run": "habit.log",
+     "args": {
+      "id": "$h"
+     }
+    },
+    {
+     "run": "habit.log",
+     "args": {
+      "id": "$i"
+     }
+    },
+    {
+     "run": "practice.wait",
+     "args": {
+      "days": 2
+     }
+    }
+   ],
+   "steps": [
+    {
+     "text": "Yesterday stayed empty, so today has a Comeback mission. Tap one of the small things on it.",
+     "ring": [
+      "today.comeback"
+     ],
+     "at": "/today",
+     "until": [
+      "habit.log",
+      "focus.start",
+      "task.complete"
+     ],
+     "skip": [
+      {
+       "run": "habit.log",
+       "args": {
+        "id": "$h",
+        "minimum": true
+       }
+      }
+     ]
+    },
+    {
+     "text": "That was enough, and it pays extra XP. It also works with any finished task or kept habit.",
+     "ring": [
+      "station.quests"
+     ],
+     "at": "/station"
+    }
+   ]
   },
   {
    "id": "day",
@@ -1084,6 +1436,121 @@
    "offer": "/goal"
   },
   {
+   "id": "season",
+   "platform": "phone",
+   "feature": "season",
+   "group": "plan",
+   "icon": "flag",
+   "sec": 60,
+   "title": "A 12-week season",
+   "what": "One to three goals for twelve weeks, with a map, a weekly score and a reward.",
+   "when": "When a year feels too long to begin.",
+   "how": "The end is close enough to feel from the first week.",
+   "mistake": "Putting everything into it. Goals outside the season are allowed to be slow.",
+   "setup": "/season",
+   "seeds": [
+    {
+     "run": "goal.create",
+     "args": {
+      "data": {
+       "title": "Run 10 km",
+       "mode": "tasks"
+      }
+     },
+     "as": "g"
+    },
+    {
+     "run": "goal.create",
+     "args": {
+      "data": {
+       "title": "Learn Spanish",
+       "mode": "tasks"
+      }
+     },
+     "as": "k"
+    },
+    {
+     "run": "habit.create",
+     "args": {
+      "data": {
+       "title": "Run",
+       "minLabel": "Around the block",
+       "goalId": "$g"
+      }
+     },
+     "as": "h"
+    },
+    {
+     "run": "habit.log",
+     "args": {
+      "id": "$h"
+     }
+    },
+    {
+     "run": "task.create",
+     "args": {
+      "data": {
+       "title": "Buy running shoes",
+       "status": "todo",
+       "goalId": "$g",
+       "scheduledDay": "$today"
+      }
+     },
+     "as": "a"
+    }
+   ],
+   "steps": [
+    {
+     "text": "Seasons live with your goals. Open the card.",
+     "ring": [
+      "season.card"
+     ],
+     "at": "/plan?view=goals",
+     "until": [
+      "path:/season"
+     ]
+    },
+    {
+     "text": "Choose one goal, give the season a name and start it.",
+     "ring": [
+      "season.goals",
+      "season.name",
+      "season.start"
+     ],
+     "at": "/season",
+     "until": [
+      "season.start"
+     ],
+     "skip": [
+      {
+       "run": "season.start",
+       "args": {
+        "title": "Summer of running",
+        "goalIds": [
+         "$g"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "text": "This is your map: twelve stops to the beacon. A strong week becomes a star.",
+     "ring": [
+      "season.map"
+     ],
+     "at": "/season"
+    },
+    {
+     "text": "The score counts the tasks and habits of your season goals. From 80% on a week is strong, and six strong weeks light the beacon.",
+     "ring": [
+      "season.week"
+     ],
+     "at": "/season"
+    }
+   ],
+   "offer": "/season"
+  },
+  {
    "id": "habits",
    "platform": "phone",
    "feature": "habits",
@@ -1182,6 +1649,80 @@
     }
    ],
    "offer": "/habit-new"
+  },
+  {
+   "id": "identity",
+   "platform": "phone",
+   "feature": "identity",
+   "group": "plan",
+   "icon": "star",
+   "sec": 45,
+   "title": "Who you are becoming",
+   "what": "Every kept habit counts as a vote for the person you want to be.",
+   "when": "When a habit feels like a chore.",
+   "how": "\"I am a reader\" lasts longer than \"I have to read\".",
+   "mistake": "Writing something you do not believe. Choose words that already fit a little.",
+   "setup": "/plan?view=habits",
+   "seeds": [
+    {
+     "run": "habit.create",
+     "args": {
+      "data": {
+       "title": "Read before bed",
+       "minLabel": "One page"
+      }
+     },
+     "as": "h"
+    },
+    {
+     "run": "habit.log",
+     "args": {
+      "id": "$h"
+     }
+    }
+   ],
+   "steps": [
+    {
+     "text": "Tap the habit to open it.",
+     "ring": [
+      "habits.today"
+     ],
+     "at": "/plan?view=habits",
+     "until": [
+      "path:/habit/"
+     ]
+    },
+    {
+     "text": "Press the pencil, write who the habit makes you, for example \"I am a reader\", and save.",
+     "ring": [
+      "habit.edit",
+      "habit.identity",
+      "habit.save"
+     ],
+     "at": "/habit/$h",
+     "until": [
+      "habit.update"
+     ],
+     "skip": [
+      {
+       "run": "habit.update",
+       "args": {
+        "id": "$h",
+        "patch": {
+         "identity": "I am a reader"
+        }
+       }
+      }
+     ]
+    },
+    {
+     "text": "The Station counts your votes. Goals have the same field: every task of the goal is a vote then.",
+     "ring": [
+      "identity.card"
+     ],
+     "at": "/station"
+    }
+   ]
   },
   {
    "id": "routines",
@@ -1389,9 +1930,10 @@
      ]
     },
     {
-     "text": "Need a closed app anyway? Take a pass: breathe once, then choose a few minutes.",
+     "text": "Need a closed app anyway? Breathe once, say what is behind it if you like, then choose a few minutes.",
      "ring": [
       "pass.breathe",
+      "urge.feeling",
       "pass.choose"
      ],
      "at": "/pass?group=$s",
@@ -1418,6 +1960,93 @@
     }
    ],
    "offer": "/screentime"
+  },
+  {
+   "id": "urge",
+   "platform": "phone",
+   "feature": "urge",
+   "group": "life",
+   "icon": "wind",
+   "sec": 50,
+   "title": "Urge check",
+   "what": "Ten seconds between wanting to scroll and doing it, and one honest word about why.",
+   "when": "When your hand goes to the phone by itself.",
+   "how": "A week of answers shows what you were really looking for.",
+   "mistake": "Judging yourself for the answer. \"Bored\" is a fine answer.",
+   "setup": "/urge",
+   "seeds": [
+    {
+     "run": "screen.urge",
+     "args": {
+      "feeling": "tired",
+      "opened": true
+     }
+    },
+    {
+     "run": "practice.wait",
+     "args": {
+      "days": 1
+     }
+    },
+    {
+     "run": "screen.urge",
+     "args": {
+      "feeling": "bored"
+     }
+    },
+    {
+     "run": "practice.wait",
+     "args": {
+      "days": 1
+     }
+    },
+    {
+     "run": "screen.urge",
+     "args": {
+      "feeling": "bored"
+     }
+    }
+   ],
+   "steps": [
+    {
+     "text": "Do you feel like scrolling? Press this first, before you open anything.",
+     "ring": [
+      "urge.start"
+     ],
+     "at": "/screentime",
+     "until": [
+      "path:/urge"
+     ]
+    },
+    {
+     "text": "Breathe with the circle, say what it is right now, then leave it closed. Or open it anyway, that is allowed.",
+     "ring": [
+      "pass.breathe",
+      "urge.feeling",
+      "pass.leave"
+     ],
+     "at": "/urge",
+     "until": [
+      "screen.urge"
+     ],
+     "skip": [
+      {
+       "run": "screen.urge",
+       "args": {
+        "feeling": "bored"
+       }
+      }
+     ]
+    },
+    {
+     "text": "After a few answers you see your pattern: what it was and when. It stays on this iPhone.",
+     "ring": [
+      "urge.card"
+     ],
+     "at": "/screentime"
+    }
+   ],
+   "offer": "/urge"
   },
   {
    "id": "reading",
@@ -1690,7 +2319,7 @@
      "at": "/station"
     },
     {
-     "text": "Coins buy decorations, colours and treats you set for yourself. The shop is further down.",
+     "text": "Your 12-week season and the shop are further down. Coins buy decorations, colours and treats you set for yourself.",
      "ring": [],
      "at": "/station"
     }
@@ -1900,6 +2529,41 @@
     }
    ],
    "offer": "planner"
+  },
+  {
+   "id": "mc-rocks",
+   "platform": "laptop",
+   "feature": "plan",
+   "group": "laptop",
+   "icon": "calendar-range",
+   "sec": 45,
+   "title": "Big rocks first",
+   "what": "Gives the tasks that move your goals a place before the small ones.",
+   "when": "At the start of the week, before you plan anything else.",
+   "how": "Small things fit around big ones. The other way round there is no room.",
+   "mistake": "Placing ten rocks. Three or four a week are plenty.",
+   "setup": "planner",
+   "seeds": [],
+   "steps": [
+    {
+     "text": "Big rocks are the tasks of your goals, with high priority, or your frog. Drag one onto a day.",
+     "ring": [
+      "plan.rocks",
+      "plan.week"
+     ],
+     "at": "planner",
+     "until": [
+      "task.schedule"
+     ]
+    },
+    {
+     "text": "The line shows how many have a place. Once they are in, everything else fills the gaps.",
+     "ring": [
+      "plan.rocks"
+     ],
+     "at": "planner"
+    }
+   ]
   },
   {
    "id": "mc-auto",
@@ -2122,6 +2786,68 @@
     }
    ],
    "offer": "goals"
+  },
+  {
+   "id": "mc-season",
+   "platform": "laptop",
+   "feature": "season",
+   "group": "laptop",
+   "icon": "flag",
+   "sec": 50,
+   "title": "A 12-week season on the map",
+   "what": "One to three goals, twelve weeks, and a score every week.",
+   "when": "When you plan the next months.",
+   "how": "Twelve weeks are long enough to get somewhere and short enough to feel the end.",
+   "mistake": "Changing the goals every week. Give them the twelve weeks.",
+   "setup": "goals",
+   "seeds": [],
+   "steps": [
+    {
+     "text": "Press \"Choose the goals\", tick one, give the season a name and start it.",
+     "ring": [
+      "season.new",
+      "season.form"
+     ],
+     "at": "goals",
+     "until": [
+      "season.start"
+     ],
+     "skip": [
+      {
+       "click": "season.new"
+      },
+      {
+       "click": "season.form",
+       "of": "input[type=checkbox]",
+       "nth": 0
+      },
+      {
+       "type": "season.form",
+       "nth": 0,
+       "text": "Spring of the website"
+      },
+      {
+       "click": "season.form",
+       "of": "button.primary",
+       "nth": 0
+      }
+     ]
+    },
+    {
+     "text": "Twelve stops lead to the beacon. A week with 80% of its plan done becomes a star, and six stars light it.",
+     "ring": [
+      "season.track"
+     ],
+     "at": "goals"
+    },
+    {
+     "text": "The Bridge shows the same line, so you see it whenever you sit down.",
+     "ring": [
+      "season.track"
+     ],
+     "at": "bridge"
+    }
+   ]
   },
   {
    "id": "mc-insights",

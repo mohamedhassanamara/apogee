@@ -15,6 +15,7 @@ import '../features/habits/habit_page.dart';
 import '../features/routines/player_page.dart';
 import '../features/routines/routine_pages.dart';
 import '../features/screentime/pass_page.dart';
+import '../features/season/season_page.dart';
 import '../features/screentime/screentime_page.dart';
 import '../features/settings/me_tab.dart';
 import '../features/tasks/plan_tab.dart';
@@ -138,6 +139,8 @@ final routerProvider = Provider<GoRouter>((ref) {
       page('/arrange', (_, _) => const ArrangePage()),
       page('/screentime', (_, _) => const ScreenTimePage()),
       page('/pass', (_, s) => PassPage(s.uri.queryParameters['group'] ?? '')),
+      page('/urge', (_, _) => const PassPage(null)),
+      page('/season', (_, _) => const SeasonPage()),
       page('/mission', (_, _) => const MissionPage()),
       page('/learn', (_, _) => const LearnPage()),
       page('/learn/:id', (_, s) => TutorialPage(s.pathParameters['id']!, go: s.uri.queryParameters['go'] != null)),

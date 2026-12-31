@@ -272,7 +272,7 @@ function after(r: CommandReply) {
   refreshSoon();
 }
 
-const BIG = new Set(['levelUp', 'rankUp', 'divisionUp', 'moduleUp', 'bossDefeated', 'questDone', 'achievement', 'goalReached', 'dayComplete', 'streak', 'milestone']);
+const BIG = new Set(['levelUp', 'rankUp', 'divisionUp', 'moduleUp', 'bossDefeated', 'questDone', 'achievement', 'goalReached', 'dayComplete', 'streak', 'milestone', 'strongWeek', 'seasonDone', 'backOnBoard']);
 let celebrationId = 0;
 function celebrate(events: GameEvent[]) {
   const e = events.filter((x) => BIG.has(x.kind)).map((event) => ({ id: ++celebrationId, event }));

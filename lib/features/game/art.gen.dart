@@ -382,6 +382,16 @@ const decorArt = <String, List<Shape>>{
     Shape('p', [], 'panel', path: 'M28 7.4 L33 4 L38.4 12 L33.4 15.4 Z'),
     Shape('c', [20, 22, 3], 'area1'),
   ],
+  'beacon': [
+    Shape('c', [20, 9, 13], 'windowLit', opacity: 0.28, anim: 'pulse'),
+    Shape('p', [], 'hull', path: 'M12 40 L16 16 H24 L28 40 Z'),
+    Shape('p', [], 'hullShade', path: 'M20 16 H24 L28 40 H20 Z'),
+    Shape('p', [], 'area1', path: 'M15 22 H25 L25.8 27 H14.2 Z'),
+    Shape('p', [], 'area1', path: 'M13.6 31 H26.4 L27.2 36 H12.8 Z'),
+    Shape('r', [13, 13, 14, 3.4, 1.4], 'hullDark'),
+    Shape('r', [15.6, 4.6, 8.8, 8.8, 2.4], 'windowLit', anim: 'blink'),
+    Shape('p', [], 'hullDark', path: 'M14 5.4 Q20 -1.6 26 5.4 Z'),
+  ],
   'kite': [
     Shape('s', [1.4], 'hullDark', path: 'M20 24 Q14 32 22 36 T20 48', anim: 'sway', ox: 20, oy: 24),
     Shape('p', [], 'panel', path: 'M20 0 L33 12 L20 28 L7 12 Z', anim: 'sway', ox: 20, oy: 14),
@@ -440,4 +450,4 @@ const backlogArt = <Shape>[
   Shape('r', [8, 85, 124, 5, 2.5], 'hullDark', opacity: 0.5),
 ];
 const sceneSlots = <(double, double)>[(147, 14), (34, 96), (260, 96), (34, 196), (260, 196), (34, 292), (260, 292)];
-const decorSpots = <String, (double, double)>{'flag': (232, 48), 'lamp': (137, 158), 'antenna': (214, 338), 'garden': (212, 158), 'telescope': (140, 330), 'kite': (326, 34)};
+const decorSpots = <String, (double, double)>{'flag': (232, 48), 'lamp': (137, 158), 'antenna': (214, 338), 'garden': (212, 158), 'telescope': (140, 330), 'kite': (326, 34), 'beacon': (22, 46)};

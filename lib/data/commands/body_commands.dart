@@ -217,6 +217,7 @@ void registerBody(Map<String, CommandSpec> r) {
   r['checkin.morning'] = CommandSpec((tx, a) async {
     await _checkIn(tx, CheckInKind.morning, (c) => c.copyWith(energy: a.optInt('energy', min: 1, max: 5)));
     if (a.raw['priorities'] != null) await setFocus(tx, a.strings('priorities', max: 20), tx.today);
+    if (a.raw.containsKey('frog')) await setFrog(tx, a.optStr('frog'), tx.today);
     tx
       ..say('Day started')
       ..emit('launch');
@@ -226,7 +227,12 @@ void registerBody(Map<String, CommandSpec> r) {
     final next = a.optStr('nextTaskId');
     if (next != null) {
       final t = await tx.need<Task>(next);
-      if (t.status != TaskStatus.done) await setFocus(tx, [next], Day.add(tx.today, 1));
+      if (t.status != TaskStatus.done) {
+        final tomorrow = Day.add(tx.today, 1);
+        await setFocus(tx, [next], tomorrow);
+        await setFrog(tx, next, tomorrow);
+        await prepareTask(tx, next, step: a.optStr('step', max: 300), cue: a.optStr('cue', max: 200));
+      }
     }
     await _checkIn(
       tx,

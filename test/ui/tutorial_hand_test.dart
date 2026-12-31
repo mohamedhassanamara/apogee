@@ -17,6 +17,7 @@ void main() {
     await u.tap(find.text('Next'));
     await u.tap(find.text('Book the dentist'));
     await u.tap(find.text('Next'));
+    await u.tap(find.text('Next'));
     await at(u, x, 2);
     await u.tap(find.text('Start, 10m'));
     await at(u, x, 3);
@@ -51,6 +52,8 @@ void main() {
     await u.tap(find.text('Next').first);
     await u.tap(find.text('Next').first);
     await u.tap(find.text('Prepare the meeting'));
+    await u.tap(find.text('Next').first);
+    await u.tap(find.text('After breakfast'));
     await u.tap(find.text('Land the day'));
     await endOf(u);
   });

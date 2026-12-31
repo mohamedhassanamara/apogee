@@ -7,6 +7,7 @@ import 'package:shelf_router/shelf_router.dart';
 import '../data/commands/commands.dart' hide Handler;
 import '../data/commands/calendar_commands.dart';
 import '../data/commands/import_commands.dart';
+import '../data/read/seasons.dart';
 import '../data/read/views.dart';
 import '../data/errors.dart';
 import '../data/settings.dart';
@@ -77,6 +78,7 @@ Future<Map<String, Object?>> _body(Request r, int limit) async {
 const _bootstrap = <String, String>{
   'area': '1',
   'goal': '1',
+  'season': '1',
   'milestone': '1',
   'project': '1',
   'task': '1',
@@ -216,6 +218,8 @@ List<ApiRoute> apiRoutes(MissionServer m) {
     'notesVisible': m.showNotes,
     'healthVisible': m.showHealth,
     'station': (await views.station()).toJson(),
+    'season': (await SeasonView.active(app.store, app.clock.today))?.toJson(),
+    'identities': [for (final i in await IdentityVotes.all(app.store, app.clock.today)) i.toJson()],
     'reclaimedWeekMin': await views.reclaimedMinutes(Day.weekStart(app.clock.today), app.clock.today),
     'sleep': (await views.sleepStats(health: m.showHealth))?.toJson(),
   };

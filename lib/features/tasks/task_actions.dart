@@ -6,6 +6,7 @@ import '../../core/ui.dart';
 import '../../domain/entities/entities.dart';
 import '../../domain/time/day.dart';
 import '../focus/start.dart';
+import '../today/ready.dart' show frogIcon, isFrog;
 import 'pickers.dart';
 import 'stuck.dart';
 
@@ -55,6 +56,12 @@ Future<void> showTaskMenu(BuildContext context, WidgetRef ref, Task t) {
                   if (!isFocus) t.id,
                 ],
               }),
+            ),
+          if (open)
+            row(
+              frogIcon,
+              isFrog(t, today) ? tr('Not the frog any more') : tr('Make it the frog today'),
+              () => act(app, 'task.frog', {'id': t.id, 'on': !isFrog(t, today)}),
             ),
           if (open && t.scheduledDay != today)
             row(LucideIcons.sun, tr('Do it today'), () => act(app, 'task.schedule', {'id': t.id, 'day': today})),

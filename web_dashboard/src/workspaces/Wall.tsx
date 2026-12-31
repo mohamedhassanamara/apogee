@@ -6,6 +6,8 @@ import { dayAt, elapsedMs, isOpen, type Break } from '../api/wall';
 import { tr } from '../i18n';
 import { duration } from '../lib/day';
 import { onTick } from '../lib/ticker';
+import { isFrog } from '../lib/plan';
+import { mayBegin } from '../shell/Begin';
 import { cx } from '../ui';
 
 /** The phone's clock, because both screens have to show the same second. */
@@ -109,9 +111,10 @@ function Running({ s }: { s: FocusSession }) {
 
 function Start() {
   const phone = useApp((s) => s.phone), today = phone ? dayAt(phoneNow(), phone) : '', [task, setTask] = useState(''), [aim, setAim] = useState('');
-  const tasks = useList('task', (t) => t.scheduledDay === today && t.status !== 'done' && t.status !== 'dropped', [today]).sort((a, b) => Number(b.focusDay === today) - Number(a.focusDay === today));
+  const tasks = useList('task', (t) => t.scheduledDay === today && t.status !== 'done' && t.status !== 'dropped', [today]).sort((a, b) => Number(isFrog(b, today)) - Number(isFrog(a, today)) || Number(b.focusDay === today) - Number(a.focusDay === today));
   const past = useList('focusSession', (f) => f.logicalDay === today && f.status === 'done', [today]), sum = past.reduce((n, f) => n + f.focusedMin, 0);
-  const start = (plannedMin: number, breakMin: number, countUp = false) => void focusAct('start', { plannedMin, breakMin, countUp, taskId: task || null, intention: aim.trim() }).then((ok) => { if (ok) setAim(''); });
+  const start = (plannedMin: number, breakMin: number, countUp = false) => { const f = () => begin(plannedMin, breakMin, countUp); if (task) mayBegin(task, f); else f(); };
+  const begin = (plannedMin: number, breakMin: number, countUp: boolean) => void focusAct('start', { plannedMin, breakMin, countUp, taskId: task || null, intention: aim.trim() }).then((ok) => { if (ok) setAim(''); });
   return (
     <div className="col startbox">
       <h1>{tr('What will be finished at the end?')}</h1>

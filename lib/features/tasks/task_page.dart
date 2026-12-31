@@ -235,6 +235,17 @@ class TaskPage extends ConsumerWidget {
         ),
         const SizedBox(height: Space.lg),
         SavedField(value: t.notes, hint: tr('Notes'), maxLines: null, onSave: (v) => set({'notes': v})),
+        const SizedBox(height: Space.sm),
+        Anchor(
+          'task.cue',
+          child: SavedField(
+            value: t.cue ?? '',
+            label: tr('If-then plan'),
+            hint: tr('When it is 9:00 and I am at my desk'),
+            maxLines: null,
+            onSave: (v) => set({'cue': v.trim().isEmpty ? null : v.trim()}),
+          ),
+        ),
         SectionHeader(tr('Steps')),
         AppCard(
           padding: const EdgeInsets.symmetric(horizontal: Space.sm, vertical: Space.xs),

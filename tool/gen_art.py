@@ -161,6 +161,7 @@ decor = { # 40 x 40, standing on y = 40
     'antenna': [s('M20 40 V10', 'area8', 2.6), s('M10 16 H30 M13 23 H27 M16 30 H24', 'area8', 2.2), c(20, 7, 3.2, 'area1', a='blink')],
     'garden': [c(9, 23, 5, 'success'), c(18, 20, 6, 'area3'), c(28, 22, 5.6, 'success'), c(8, 18, 2.4, 'area5'), c(18, 14, 2.6, 'warning'), c(29, 17, 2.4, 'area5'), r(3, 26, 34, 10, 3, 'area8'), r(3, 26, 34, 3, 1.5, 'hull')],
     'telescope': [s('M20 24 L11 40 M20 24 L29 40 M20 24 V40', 'hullDark', 2.4), p('M6 22 L30 6 L35 13.4 L11 29 Z', 'hull'), p('M28 7.4 L33 4 L38.4 12 L33.4 15.4 Z', 'panel'), c(20, 22, 3, 'area1')],
+    'beacon': [c(20, 9, 13, 'windowLit', o=.28, a='pulse'), p('M12 40 L16 16 H24 L28 40 Z', 'hull'), p('M20 16 H24 L28 40 H20 Z', 'hullShade'), p('M15 22 H25 L25.8 27 H14.2 Z', 'area1'), p('M13.6 31 H26.4 L27.2 36 H12.8 Z', 'area1'), r(13, 13, 14, 3.4, 1.4, 'hullDark'), r(15.6, 4.6, 8.8, 8.8, 2.4, 'windowLit', a='blink'), p('M14 5.4 Q20 -1.6 26 5.4 Z', 'hullDark')],
     'kite': [s('M20 24 Q14 32 22 36 T20 48', 'hullDark', 1.4, a='sway', ax=20, ay=24), p('M20 0 L33 12 L20 28 L7 12 Z', 'panel', a='sway', ax=20, ay=14), p('M20 0 L33 12 H7 Z', 'calm', a='sway', ax=20, ay=14), s('M20 0 V28 M7 12 H33', 'hull', 1.2, a='sway', ax=20, ay=14)],
 }
 badge = [ # 100 x 100, level = rank
@@ -189,7 +190,7 @@ ART = {
 # Scene, 390 x 440. Module boxes are 100 x 100, scaled by 0.96. Slot 0 is the top.
 SCENE = {'w': 390, 'h': 440, 'scale': .96, 'core': [175, 92], 'solar': [30, 366],
     'slots': [[147, 14], [34, 96], [260, 96], [34, 196], [260, 196], [34, 292], [260, 292]],
-    'decor': {'flag': [232, 48], 'lamp': [137, 158], 'antenna': [214, 338], 'garden': [212, 158], 'telescope': [140, 330], 'kite': [326, 34]}}
+    'decor': {'flag': [232, 48], 'lamp': [137, 158], 'antenna': [214, 338], 'garden': [212, 158], 'telescope': [140, 330], 'kite': [326, 34], 'beacon': [22, 46]}}
 COLORS = sorted({x[2] for v in ART.values() for g in (v.values() if isinstance(v, dict) else [v]) for x in g})
 
 def dart(v):

@@ -12,6 +12,7 @@ import 'package:timezone/timezone.dart' as tz;
 import '../app/widget_service.dart' show applyWidgetTaps;
 import '../data/commands/commands.dart';
 import '../data/db/database.dart';
+import '../data/db/safety.dart';
 import '../data/settings.dart';
 import '../data/store.dart';
 import '../domain/time/day.dart';
@@ -43,7 +44,9 @@ Future<AppCommands> openApp({bool roll = true}) async {
   tzdata.initializeTimeZones();
   final dir = await getApplicationSupportDirectory();
   await dir.create(recursive: true);
-  final db = AppDatabase(NativeDatabase.createInBackground(File('${dir.path}/apogee.sqlite')));
+  final file = File('${dir.path}/apogee.sqlite');
+  keepBeforeUpgrade(file);
+  final db = AppDatabase(NativeDatabase.createInBackground(file));
   final settings = SettingsStore(db);
   await settings.load();
   final app = AppCommands(
@@ -91,10 +94,12 @@ class DayKeeper {
     await _roll();
   }
 
-  /// An earlier version kept one copy of the database. "Delete everything" means that copy too.
+  /// Copies kept before an upgrade. "Delete everything" means those too.
   Future<void> _dropCopy() async {
-    final f = File('${(await getApplicationSupportDirectory()).path}/apogee-before-clarity.sqlite');
-    if (f.existsSync()) await f.delete();
+    final dir = (await getApplicationSupportDirectory()).path;
+    for (final f in [File('$dir/apogee-before-clarity.sqlite'), ...copiesOf(File('$dir/apogee.sqlite'))]) {
+      if (f.existsSync()) await f.delete();
+    }
   }
 
   int? _version;

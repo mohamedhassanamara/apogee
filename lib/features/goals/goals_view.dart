@@ -8,6 +8,7 @@ import '../../core/ui.dart';
 import '../../data/read/views.dart';
 import '../../domain/entities/entities.dart';
 import '../../domain/goals/pace.dart';
+import '../season/season_page.dart';
 
 String paceText(PaceStatus s) => switch (s) {
   PaceStatus.ahead => tr('Ahead'),
@@ -49,6 +50,8 @@ class GoalsView extends ConsumerWidget {
             onAction: () => context.push('/goal-edit'),
           )
         else ...[
+          const SeasonCard(),
+          const SizedBox(height: Space.md),
           Anchor(
             'goals.list',
             child: AnimatedItems<GoalView>(

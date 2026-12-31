@@ -32,3 +32,12 @@ The three-tab version on `feature/clarity-redesign` was rejected (decision 56). 
 - [x] Laptop: Bridge and all workspaces, Start and I'm stuck in the task details, Learn
 - [x] Tutorials: 19 on the phone, 10 on the laptop, rewritten for these screens
 - [x] Website, words and pictures match
+
+## Ten methods (same branch)
+- [x] Data: version 2 of the database (frog, if-then plan, identity, seasons, urges), a copy of the old file before the upgrade
+- [x] Daily loop: one frog, first action, if-then plan, Evening landing chooses tomorrow's frog
+- [x] Never miss twice (Comeback mission), urge check with weekly pattern
+- [x] 12-week season with map, weekly score and beacon, identity votes, Big rocks in the Week Planner
+- [x] Optional limit for tasks begun at once
+- [x] Tutorials: 25 on the phone, 12 on the laptop
+- [ ] On a real iPhone, by hand: the urge check inside a pass of the Full version, real alarms

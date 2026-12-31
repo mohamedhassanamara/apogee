@@ -197,6 +197,30 @@ Future<void> _makeQuests(Tx tx, Metrics m) async {
   }
 }
 
+/// Never miss twice: the day after a missed one gets a small mission of its own.
+Future<void> _makeComeback(Tx tx) async {
+  final today = tx.today, id = 'c-$today';
+  if (await tx.store.getByType('quest', id) != null) return;
+  final y = (await tx.store.list<DaySummary>(where: 'logical_day = ?', args: [Day.add(today, -1)])).firstOrNull;
+  if (y == null || !y.closed || y.qualified) return;
+  // Somebody who never had a good day yet has nothing to come back to.
+  if (await tx.store.scalar('SELECT COUNT(*) FROM day_summaries WHERE qualified = 1 AND deleted_at IS NULL') == 0) return;
+  final d = QuestMaker.comeback;
+  await tx.put(
+    Quest(
+      id: id,
+      kind: d.kind,
+      template: d.template,
+      periodDay: today,
+      endDay: today,
+      title: d.title.text,
+      args: {'metric': d.metric.name},
+      xp: d.xp,
+      coins: Economy.coinsFor(d.xp),
+    ),
+  );
+}
+
 /// Safe to call at any time. Closes finished days, prepares today and empties old trash.
 Future<int> rollDay(Tx tx) async {
   tx.undoable = false;
@@ -212,6 +236,16 @@ Future<int> rollDay(Tx tx) async {
   await updateBaselines(tx);
   await _seedShop(tx);
   await _makeQuests(tx, m);
+  await _makeComeback(tx);
+  // The newest mark wins. An unfinished frog stays one only while no other was chosen.
+  final frogs = await tx.store.list<Task>(
+    where: "frog_day <= ? AND status NOT IN ('done','dropped')",
+    args: [today],
+    order: 'frog_day DESC, sort_order',
+  );
+  for (final t in frogs.skip(1)) {
+    await tx.put(t.copyWith(frogDay: null));
+  }
   if (closed > 0 || tx.prefs.text('lastRolledDay') == null) {
     await reconcileStreak(tx);
     for (final h in await tx.store.list<Habit>(where: 'archived_at IS NULL')) {
@@ -244,6 +278,7 @@ void registerGame(Map<String, CommandSpec> r) {
 
   r['shop.buy'] = CommandSpec((tx, a) async {
     final item = await tx.need<ShopItem>(a.raw['id']);
+    if (item.price <= 0) throw const NotAllowed('This one is earned, not bought.');
     final once = item.kind != ShopKind.reward && item.kind != ShopKind.boost;
     if (once && item.owned) throw const NotAllowed('You already own this.');
     if (item.kind == ShopKind.boost && item.lastBoughtDay != null && Day.weekStart(item.lastBoughtDay!) == Day.weekStart(tx.today)) {

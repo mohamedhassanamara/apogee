@@ -207,6 +207,7 @@ class _FocusSetupState extends ConsumerState<FocusSetup> {
             expand: true,
             onTap: () async {
               FocusScope.of(context).unfocus();
+              if (target != null && !await mayBegin(context, ref.app, target)) return;
               final r = await ref.act('focus.start', {
                 'taskId': ?target?.id,
                 'bookId': ?book,

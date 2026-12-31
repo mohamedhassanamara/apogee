@@ -17,21 +17,33 @@ class PracticeApp extends AppCommands {
   final _ran = StreamController<String>.broadcast();
   final _names = <String, String>{};
 
+  /// How far the pretended time was moved on. Some things only show on the next day.
+  int _passed = 0;
+
   /// Handles names that are not commands of the data layer, like switching on the pretend Mission Control.
   void Function(String name)? outside;
 
   /// Every command the person finished, by name.
   Stream<String> get ran => _ran.stream;
 
+  static const _wait = 'practice.wait';
+
   static Future<PracticeApp> open(Tutorial t, LogicalClock real, {Map<String, Object?> look = const {}}) async {
     driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
     final db = AppDatabase(NativeDatabase.memory()), settings = SettingsStore(db);
     await settings.load();
-    final started = DateTime.now().millisecondsSinceEpoch, at = real.at(real.today, t.clock);
-    final app = PracticeApp._(
+    // Practice data that lets days go by starts early enough to end today.
+    final days = t.seeds.where((c) => c.run == _wait).fold(0, (n, c) => n + (c.args['days'] as int? ?? 0));
+    final started = DateTime.now().millisecondsSinceEpoch, at = real.at(Day.add(real.today, -days), t.clock);
+    late final PracticeApp app;
+    app = PracticeApp._(
       store: EntityStore(db),
       settings: settings,
-      clock: LogicalClock(real.location, dayStartMin: real.dayStartMin, now: () => at + DateTime.now().millisecondsSinceEpoch - started),
+      clock: LogicalClock(
+        real.location,
+        dayStartMin: real.dayStartMin,
+        now: () => at + app._passed + DateTime.now().millisecondsSinceEpoch - started,
+      ),
     );
     for (final e in {...look, 'dayStartMin': real.dayStartMin, 'onboarded': true, 'serverNoticeSeen': true}.entries) {
       await settings.set(e.key, e.value);
@@ -65,6 +77,11 @@ class PracticeApp extends AppCommands {
     for (final c in l) {
       if (c.run.startsWith('mission.')) {
         outside?.call(c.run);
+        continue;
+      }
+      if (c.run == _wait) {
+        _passed += ((c.args['days'] as int? ?? 0) * 1440 + (c.args['min'] as int? ?? 0)) * 60000;
+        await super.run('day.roll');
         continue;
       }
       try {

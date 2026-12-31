@@ -1,12 +1,12 @@
 import { DndContext, DragOverlay, PointerSensor, useDraggable, useDroppable, useSensor, useSensors } from '@dnd-kit/core';
 import { useVirtualizer } from '@tanstack/react-virtual';
-import { ArrowDown, ArrowUp, Bookmark, CalendarDays, Check, ClipboardList, Search, Star, Trash2, X } from 'lucide-react';
+import { ArrowDown, ArrowUp, Bookmark, CalendarDays, Check, ClipboardList, Crown, Search, Star, Trash2, X } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { run, toast, useList, useTable, useToday } from '../api/store';
 import type { Task, TaskStatus } from '../api/types.gen';
 import { tr } from '../i18n';
 import { addDays, dayMini, duration, hhmm, weekStart } from '../lib/day';
-import { isOpen, matches, noFilter, type SortKey, type TaskFilter } from '../lib/plan';
+import { isFrog, isOpen, matches, noFilter, type SortKey, type TaskFilter } from '../lib/plan';
 import { setUi, useIntent, useUi } from '../shell/nav';
 import { priorityName, statusName } from '../shell/TaskDrawer';
 import { CheckButton, cx, Dialog, Empty, layerOpen, Seg, typing } from '../ui';
@@ -146,7 +146,7 @@ export function Tasks() {
                     {renaming === t.id ? <Rename t={t} done={() => setRenaming(null)} /> : (
                       <span className="cut title" role="cell" onDoubleClick={() => setRenaming(t.id)}>
                         <button type="button" className="linkish" onClick={(e) => { if (e.shiftKey || e.metaKey || e.ctrlKey) return; e.stopPropagation(); setCursor(v.index); setUi({ task: t.id }); }}>{t.title}</button>
-                        {t.focusDay === today && <Star size={12} className="hot" />}{t.tags.map((x) => <span key={x} className="faint small"> #{x}</span>)}
+                        {isFrog(t, today) ? <Crown size={12} className="hot" aria-label={tr('Frog')} /> : t.focusDay === today && <Star size={12} className="hot" />}{t.tags.map((x) => <span key={x} className="faint small"> #{x}</span>)}
                       </span>
                     )}
                     <Cell label={tr('Project')} value={t.projectId ?? ''} text={projects[t.projectId ?? '']?.title ?? ''} list={[['', tr('None')], ...Object.values(projects).map((p) => [p.id, p.title] as const)]} on={(x) => patch(t, { projectId: x || null })} />

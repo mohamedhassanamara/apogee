@@ -31,9 +31,12 @@ class HabitPage extends ConsumerWidget {
     final log = ref.watch(habitLogsProvider).value?[id]?[today];
     return AppPage(
       title: h.title,
-      subtitle: [scheduleText(h), if (h.cue.isNotEmpty) h.cue].join('  ·  '),
+      subtitle: [scheduleText(h), if (h.cue.isNotEmpty) h.cue, ?h.identity].join('  ·  '),
       actions: [
-        AppIconButton(LucideIcons.pencil, size: 20, label: tr('Edit habit'), onTap: () => context.push('/habit-edit?id=$id')),
+        Anchor(
+          'habit.edit',
+          child: AppIconButton(LucideIcons.pencil, size: 20, label: tr('Edit habit'), onTap: () => context.push('/habit-edit?id=$id')),
+        ),
         AppIconButton(
           LucideIcons.archive,
           size: 20,

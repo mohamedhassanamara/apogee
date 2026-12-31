@@ -111,6 +111,40 @@
   "offer": "planner"
  },
  {
+  "id": "mc-rocks",
+  "platform": "laptop",
+  "feature": "plan",
+  "group": "laptop",
+  "icon": "calendar-range",
+  "sec": 45,
+  "title": "Big rocks first",
+  "what": "Gives the tasks that move your goals a place before the small ones.",
+  "when": "At the start of the week, before you plan anything else.",
+  "how": "Small things fit around big ones. The other way round there is no room.",
+  "mistake": "Placing ten rocks. Three or four a week are plenty.",
+  "setup": "planner",
+  "steps": [
+   {
+    "text": "Big rocks are the tasks of your goals, with high priority, or your frog. Drag one onto a day.",
+    "ring": [
+     "plan.rocks",
+     "plan.week"
+    ],
+    "at": "planner",
+    "until": [
+     "task.schedule"
+    ]
+   },
+   {
+    "text": "The line shows how many have a place. Once they are in, everything else fills the gaps.",
+    "ring": [
+     "plan.rocks"
+    ],
+    "at": "planner"
+   }
+  ]
+ },
+ {
   "id": "mc-auto",
   "platform": "laptop",
   "feature": "autoplan",
@@ -327,6 +361,67 @@
    }
   ],
   "offer": "goals"
+ },
+ {
+  "id": "mc-season",
+  "platform": "laptop",
+  "feature": "season",
+  "group": "laptop",
+  "icon": "flag",
+  "sec": 50,
+  "title": "A 12-week season on the map",
+  "what": "One to three goals, twelve weeks, and a score every week.",
+  "when": "When you plan the next months.",
+  "how": "Twelve weeks are long enough to get somewhere and short enough to feel the end.",
+  "mistake": "Changing the goals every week. Give them the twelve weeks.",
+  "setup": "goals",
+  "steps": [
+   {
+    "text": "Press \"Choose the goals\", tick one, give the season a name and start it.",
+    "ring": [
+     "season.new",
+     "season.form"
+    ],
+    "at": "goals",
+    "until": [
+     "season.start"
+    ],
+    "skip": [
+     {
+      "click": "season.new"
+     },
+     {
+      "click": "season.form",
+      "of": "input[type=checkbox]",
+      "nth": 0
+     },
+     {
+      "type": "season.form",
+      "nth": 0,
+      "text": "Spring of the website"
+     },
+     {
+      "click": "season.form",
+      "of": "button.primary",
+      "nth": 0
+     }
+    ]
+   },
+   {
+    "text": "Twelve stops lead to the beacon. A week with 80% of its plan done becomes a star, and six stars light it.",
+    "ring": [
+     "season.track"
+    ],
+    "at": "goals"
+   },
+   {
+    "text": "The Bridge shows the same line, so you see it whenever you sit down.",
+    "ring": [
+     "season.track"
+    ],
+    "at": "bridge"
+   }
+  ]
  },
  {
   "id": "mc-insights",

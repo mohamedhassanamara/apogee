@@ -169,6 +169,13 @@ class _WorkPageState extends ConsumerState<WorkPage> {
                   ? context.push('/routine-edit?template=shutdown')
                   : startRoutine(context, ref, shutdown.id, RunVersion.full),
             ),
+            ListRow(
+              icon: LucideIcons.moon,
+              title: tr('Evening landing'),
+              detail: tr('Clear what is left and choose tomorrow\'s frog'),
+              chevron: true,
+              onTap: () => context.push('/landing'),
+            ),
           ],
         ),
         if (list.any((w) => w.endedAt != null)) ...[

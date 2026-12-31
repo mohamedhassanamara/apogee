@@ -74,6 +74,8 @@ Future<void> main() async {
   final boot = await call('GET', 'bootstrap'), entities = (boot['entities']! as Map).cast<String, Object?>();
   entities.removeWhere((k, _) => !kept.contains(k));
   entities['focusSession'] = <Object>[];
+  // The practice starts its own season.
+  boot['season'] = null;
   bool open(Map<Object?, Object?> t) =>
       t['status'] == 'todo' || t['status'] == 'inbox' || (t['completedDay'] as String? ?? '').compareTo(Day.add(monday, -7)) >= 0;
   entities['task'] = [

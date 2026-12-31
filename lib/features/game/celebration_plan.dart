@@ -37,6 +37,13 @@ class Celebration {
           small.add(tr('{rank}, division {n}', {'rank': tr(t('title')), 'n': a['division']!}));
         case 'questDone':
           small.add(tr('Quest done: {title}', {'title': tr(t('title'), (a['args'] as Map?)?.cast<String, Object>() ?? const {})}));
+        case 'backOnBoard':
+          small.add(tr('Back on board. One small thing was enough.'));
+        case 'strongWeek':
+          small.add(tr('Week {n} of your season was strong: {p}%', {'n': a['week']!, 'p': a['percent']!}));
+        case 'seasonDone':
+          big.add((Show.goal, tr('Season landed: {title}', {'title': t('title')}), a));
+          if (a['beacon'] == true) small.add(tr('The season beacon now shines on your station.'));
         case 'achievement':
           small.add(tr('Achievement: {title}', {'title': tr(t('title'))}));
         case 'milestone':
@@ -50,7 +57,7 @@ class Celebration {
         case 'shieldUsed':
           small.add(tr('A shield covered your day off. {n, plural, one{# day} other{# days}} and counting.', {'n': a['days']!}));
         case 'comeback':
-          small.add(tr('Comeback complete. Your streak is at {n, plural, one{# day} other{# days}}.', {'n': a['days']!}));
+          small.add(tr('Streak repaired. It is at {n, plural, one{# day} other{# days}}.', {'n': a['days']!}));
       }
     }
     if (big.isEmpty && small.isEmpty) return null;

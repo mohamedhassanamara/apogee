@@ -6,7 +6,7 @@ by a calm space station that grows with what you finish.
 **Mission Control** is the special part. The iPhone serves a full desktop workspace to any laptop on the same network. There is no cloud,
 no account and no tracking. Everything stays on the phone.
 
-**Learn** explains the station by flying it: 19 practices on the phone and 10 on the laptop use the real screens with sample data.
+**Learn** explains the station by flying it: 25 practices on the phone and 12 on the laptop use the real screens with sample data.
 
 | | |
 |---|---|

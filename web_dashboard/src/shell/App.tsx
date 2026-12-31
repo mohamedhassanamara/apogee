@@ -5,6 +5,7 @@ import { tr } from '../i18n';
 import { downloadFile } from '../lib/id';
 import { layerOpen, typing } from '../ui';
 import { Offer } from '../learn/Offer';
+import { Ask } from './Begin';
 import { Capture } from './Capture';
 import { Bell, Celebrations, Conflicts, Decision, Toasts } from './Layers';
 import { go, setUi, toggleTheme, usePlace, useUi } from './nav';
@@ -79,6 +80,7 @@ function Workspace() {
       {ui.dialog === 'keys' && <Keys />}
       {ui.task && <TaskDrawer id={ui.task} />}
       {ui.stuck && <Stuck id={ui.stuck} />}
+      {ui.ask && <Ask key={ui.ask.task + ui.ask.why} a={ui.ask} />}
       <Conflicts /><Decision /><Toasts /><Celebrations />
     </div>
   );

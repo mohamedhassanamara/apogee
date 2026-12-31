@@ -1,22 +1,24 @@
 import { useQuery } from '@tanstack/react-query';
-import { ArrowRight, Coins, Flame, Minus, Play, Shield } from 'lucide-react';
+import { ArrowRight, Coins, Crown, Flame, Minus, Play, Shield } from 'lucide-react';
 import { get, type Pace } from '../api/client';
-import { run, startSession, useApp, useList, useTable, useToday } from '../api/store';
+import { run, useApp, useList, useTable, useToday } from '../api/store';
 import type { Habit, Quest } from '../api/types.gen';
 import { StationArt } from '../art/Station';
 import { msg, tr } from '../i18n';
 import { dayLong, duration, hhmm, range, weekday, weekdayName, weekStart } from '../lib/day';
-import { isOpen } from '../lib/plan';
+import { isFrog, isOpen } from '../lib/plan';
+import { begin } from '../shell/Begin';
 import { go, setUi } from '../shell/nav';
 import { Bar, Card, CheckButton, cx, Empty } from '../ui';
 import { useDays } from './Planner';
+import { SeasonCard } from './Season';
 
 export function Bridge() {
   return (
     <div className="bridge">
       <div className="col" style={{ gap: 14 }}><Today /><Habits /></div>
-      <div className="col" style={{ gap: 14 }}><Week /><Goals /><Rest /></div>
-      <div className="col" style={{ gap: 14 }}><Station /><Quests /></div>
+      <div className="col" style={{ gap: 14 }}><Week /><SeasonCard onOpen={() => go('goals')} /><Goals /><Rest /></div>
+      <div className="col" style={{ gap: 14 }}><Station /><Quests /><Identity /></div>
     </div>
   );
 }
@@ -26,7 +28,7 @@ const More = ({ to, label }: { to: Parameters<typeof go>[0]; label: string }) =>
 function Today() {
   const today = useToday(), usual = useApp((s) => s.phone!.settings.focusMin);
   const tasks = useList('task', (t) => (t.scheduledDay === today && t.status !== 'dropped') || (t.completedDay === today && t.status === 'done'), [today]);
-  const rank = (t: (typeof tasks)[number]) => (t.status === 'done' ? 3 : t.focusDay === today ? 0 : t.scheduledMin !== null ? 1 : 2);
+  const rank = (t: (typeof tasks)[number]) => (t.status === 'done' ? 3 : isFrog(t, today) ? -1 : t.focusDay === today ? 0 : t.scheduledMin !== null ? 1 : 2);
   tasks.sort((a, b) => rank(a) - rank(b) || (a.scheduledMin ?? 1440) - (b.scheduledMin ?? 1440));
   return (
     <Card title={dayLong(today)} testId="today" tour="bridge.today" action={<More to="planner" label={tr('Plan')} />}>
@@ -34,10 +36,10 @@ function Today() {
       {tasks.map((t) => (
         <div key={t.id} className={cx('li', t.status === 'done' && 'done')}>
           <CheckButton done={t.status === 'done'} label={t.title} onChange={() => void run(t.status === 'done' ? 'task.reopen' : 'task.complete', { id: t.id })} />
-          <button type="button" className="linkish title grow cut" onClick={() => setUi({ task: t.id })}>{t.title}</button>
-          {t.focusDay === today && t.status !== 'done' && <span className="chip hot">{tr('Priority')}</span>}
+          <button type="button" className="linkish title grow cut" onClick={() => setUi({ task: t.id })}>{t.title}{t.cue && t.status !== 'done' && <><br /><span className="faint small">{t.cue}</span></>}</button>
+          {t.status !== 'done' && (isFrog(t, today) ? <span className="chip hot"><Crown size={12} />{tr('Frog')}</span> : t.focusDay === today && <span className="chip hot">{tr('Priority')}</span>)}
           <span className="faint small num">{t.scheduledMin !== null ? hhmm(t.scheduledMin) : ''} {t.estimateMin ? duration(t.estimateMin) : ''}</span>
-          {t.status !== 'done' && <button type="button" className="btn quiet icon small" title={tr('Start')} aria-label={tr('Start {title}', { title: t.title })} onClick={() => void startSession(t.id, Math.min(usual, Math.max(5, t.estimateMin ?? usual))).then((ok) => { if (ok) go('wall'); })}><Play size={15} /></button>}
+          {t.status !== 'done' && <button type="button" className="btn quiet icon small" title={tr('Start')} aria-label={tr('Start {title}', { title: t.title })} onClick={() => begin(t.id, Math.min(usual, Math.max(5, t.estimateMin ?? usual)))}><Play size={15} /></button>}
         </div>
       ))}
     </Card>
@@ -139,6 +141,17 @@ function Station() {
         <p className="faint small num" style={{ marginTop: 8 }}>{tr('{n} km high, next stop at {next} km', { n: s.altitude, next: s.nextMilestone })}</p>
       </div>
     </section>
+  );
+}
+
+/** Every kept habit, finished task and focus session is a vote for who somebody wants to be. */
+function Identity() {
+  const l = useApp((x) => x.phone!.identities), most = Math.max(1, ...l.map((v) => v.week));
+  if (!l.length) return null;
+  return (
+    <Card title={tr('Who you are becoming')} testId="identity">
+      <div className="col" style={{ gap: 12 }}>{l.map((v) => <div key={v.name}><div className="row" style={{ marginBottom: 5 }}><span className="strong grow cut">{v.name}</span><span className="faint small num">{tr('{n, plural, one{# vote} other{# votes}} this week, {total} in all', { n: v.week, total: v.total })}</span></div><Bar value={v.week / most} label={v.name} tone="primary" /></div>)}</div>
+    </Card>
   );
 }
 

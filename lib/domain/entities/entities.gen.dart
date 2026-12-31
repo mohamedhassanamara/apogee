@@ -8,6 +8,8 @@ enum Energy { low, medium, high }
 
 enum GoalStatus { active, paused, done, dropped }
 
+enum SeasonStatus { active, done, ended }
+
 enum GoalMode { manual, milestones, tasks }
 
 enum ProjectStatus { active, paused, done }
@@ -135,6 +137,7 @@ class Goal extends Entity {
     this.areaId,
     required this.title,
     this.why = '',
+    this.identity,
     this.unit = '',
     this.mode = GoalMode.manual,
     this.startValue = 0.0,
@@ -156,6 +159,7 @@ class Goal extends Entity {
     areaId: rStr(j['areaId']),
     title: need(rStr(j['title']), 'goal.title'),
     why: rStr(j['why']) ?? '',
+    identity: rStr(j['identity']),
     unit: rStr(j['unit']) ?? '',
     mode: rEnum(GoalMode.values, j['mode']) ?? GoalMode.manual,
     startValue: rDouble(j['startValue']) ?? 0.0,
@@ -171,6 +175,7 @@ class Goal extends Entity {
   final String? areaId;
   final String title;
   final String why;
+  final String? identity;
   final String unit;
   final GoalMode mode;
   final double startValue;
@@ -191,6 +196,7 @@ class Goal extends Entity {
     'areaId': areaId,
     'title': title,
     'why': why,
+    'identity': identity,
     'unit': unit,
     'mode': mode.name,
     'startValue': startValue,
@@ -210,6 +216,7 @@ class Goal extends Entity {
     Object? areaId = keep,
     String? title,
     String? why,
+    Object? identity = keep,
     String? unit,
     GoalMode? mode,
     double? startValue,
@@ -229,6 +236,7 @@ class Goal extends Entity {
     areaId: identical(areaId, keep) ? this.areaId : areaId as String?,
     title: title ?? this.title,
     why: why ?? this.why,
+    identity: identical(identity, keep) ? this.identity : identity as String?,
     unit: unit ?? this.unit,
     mode: mode ?? this.mode,
     startValue: startValue ?? this.startValue,
@@ -239,6 +247,81 @@ class Goal extends Entity {
     status: status ?? this.status,
     completedAt: identical(completedAt, keep) ? this.completedAt : completedAt as int?,
     sortOrder: sortOrder ?? this.sortOrder,
+  );
+}
+
+class Season extends Entity {
+  const Season({
+    required super.id,
+    super.createdAt,
+    super.updatedAt,
+    super.revision,
+    super.deletedAt,
+    required this.title,
+    required this.startDay,
+    this.status = SeasonStatus.active,
+    this.goalIds = const [],
+    this.weeks,
+    this.completedAt,
+  });
+
+  factory Season.fromJson(Map<String, Object?> j) => Season(
+    id: j['id']! as String,
+    createdAt: rInt(j['createdAt']) ?? 0,
+    updatedAt: rInt(j['updatedAt']) ?? 0,
+    revision: rInt(j['revision']) ?? 0,
+    deletedAt: rInt(j['deletedAt']),
+    title: need(rStr(j['title']), 'season.title'),
+    startDay: need(rStr(j['startDay']), 'season.startDay'),
+    status: rEnum(SeasonStatus.values, j['status']) ?? SeasonStatus.active,
+    goalIds: rStrings(j['goalIds']),
+    weeks: rJson(j['weeks']),
+    completedAt: rInt(j['completedAt']),
+  );
+
+  final String title;
+  final String startDay;
+  final SeasonStatus status;
+  final List<String> goalIds;
+  final Map<String, Object?>? weeks;
+  final int? completedAt;
+
+  @override
+  String get entityType => 'season';
+
+  @override
+  Map<String, Object?> toJson() => {
+    ...baseJson(),
+    'title': title,
+    'startDay': startDay,
+    'status': status.name,
+    'goalIds': goalIds,
+    'weeks': weeks,
+    'completedAt': completedAt,
+  };
+
+  Season copyWith({
+    int? updatedAt,
+    int? revision,
+    Object? deletedAt = keep,
+    String? title,
+    String? startDay,
+    SeasonStatus? status,
+    List<String>? goalIds,
+    Object? weeks = keep,
+    Object? completedAt = keep,
+  }) => Season(
+    id: id,
+    createdAt: createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+    revision: revision ?? this.revision,
+    deletedAt: identical(deletedAt, keep) ? this.deletedAt : deletedAt as int?,
+    title: title ?? this.title,
+    startDay: startDay ?? this.startDay,
+    status: status ?? this.status,
+    goalIds: goalIds ?? this.goalIds,
+    weeks: identical(weeks, keep) ? this.weeks : weeks as Map<String, Object?>?,
+    completedAt: identical(completedAt, keep) ? this.completedAt : completedAt as int?,
   );
 }
 
@@ -424,6 +507,8 @@ class Task extends Entity {
     this.tags = const [],
     this.blockedBy = const [],
     this.focusDay,
+    this.frogDay,
+    this.cue,
     this.postponeCount = 0,
     this.stuckHandledAt = 0,
     this.completedAt,
@@ -456,6 +541,8 @@ class Task extends Entity {
     tags: rStrings(j['tags']),
     blockedBy: rStrings(j['blockedBy']),
     focusDay: rStr(j['focusDay']),
+    frogDay: rStr(j['frogDay']),
+    cue: rStr(j['cue']),
     postponeCount: rInt(j['postponeCount']) ?? 0,
     stuckHandledAt: rInt(j['stuckHandledAt']) ?? 0,
     completedAt: rInt(j['completedAt']),
@@ -482,6 +569,8 @@ class Task extends Entity {
   final List<String> tags;
   final List<String> blockedBy;
   final String? focusDay;
+  final String? frogDay;
+  final String? cue;
   final int postponeCount;
   final int stuckHandledAt;
   final int? completedAt;
@@ -513,6 +602,8 @@ class Task extends Entity {
     'tags': tags,
     'blockedBy': blockedBy,
     'focusDay': focusDay,
+    'frogDay': frogDay,
+    'cue': cue,
     'postponeCount': postponeCount,
     'stuckHandledAt': stuckHandledAt,
     'completedAt': completedAt,
@@ -543,6 +634,8 @@ class Task extends Entity {
     List<String>? tags,
     List<String>? blockedBy,
     Object? focusDay = keep,
+    Object? frogDay = keep,
+    Object? cue = keep,
     int? postponeCount,
     int? stuckHandledAt,
     Object? completedAt = keep,
@@ -573,6 +666,8 @@ class Task extends Entity {
     tags: tags ?? this.tags,
     blockedBy: blockedBy ?? this.blockedBy,
     focusDay: identical(focusDay, keep) ? this.focusDay : focusDay as String?,
+    frogDay: identical(frogDay, keep) ? this.frogDay : frogDay as String?,
+    cue: identical(cue, keep) ? this.cue : cue as String?,
     postponeCount: postponeCount ?? this.postponeCount,
     stuckHandledAt: stuckHandledAt ?? this.stuckHandledAt,
     completedAt: identical(completedAt, keep) ? this.completedAt : completedAt as int?,
@@ -748,6 +843,7 @@ class Habit extends Entity {
     this.days = const [],
     this.perWeek = 3,
     this.cue = '',
+    this.identity,
     this.unit = '',
     this.target = 1.0,
     this.minTarget = 1.0,
@@ -776,6 +872,7 @@ class Habit extends Entity {
     days: rInts(j['days']),
     perWeek: rInt(j['perWeek']) ?? 3,
     cue: rStr(j['cue']) ?? '',
+    identity: rStr(j['identity']),
     unit: rStr(j['unit']) ?? '',
     target: rDouble(j['target']) ?? 1.0,
     minTarget: rDouble(j['minTarget']) ?? 1.0,
@@ -798,6 +895,7 @@ class Habit extends Entity {
   final List<int> days;
   final int perWeek;
   final String cue;
+  final String? identity;
   final String unit;
   final double target;
   final double minTarget;
@@ -825,6 +923,7 @@ class Habit extends Entity {
     'days': days,
     'perWeek': perWeek,
     'cue': cue,
+    'identity': identity,
     'unit': unit,
     'target': target,
     'minTarget': minTarget,
@@ -851,6 +950,7 @@ class Habit extends Entity {
     List<int>? days,
     int? perWeek,
     String? cue,
+    Object? identity = keep,
     String? unit,
     double? target,
     double? minTarget,
@@ -877,6 +977,7 @@ class Habit extends Entity {
     days: days ?? this.days,
     perWeek: perWeek ?? this.perWeek,
     cue: cue ?? this.cue,
+    identity: identical(identity, keep) ? this.identity : identity as String?,
     unit: unit ?? this.unit,
     target: target ?? this.target,
     minTarget: minTarget ?? this.minTarget,
@@ -1811,6 +1912,75 @@ class ScreenPass extends Entity {
     minutes: minutes ?? this.minutes,
     reason: reason ?? this.reason,
     grantedAt: grantedAt ?? this.grantedAt,
+  );
+}
+
+class Urge extends Entity {
+  const Urge({
+    required super.id,
+    super.createdAt,
+    super.updatedAt,
+    super.revision,
+    super.deletedAt,
+    this.groupId,
+    required this.logicalDay,
+    this.feeling = '',
+    this.opened = false,
+    required this.at,
+  });
+
+  factory Urge.fromJson(Map<String, Object?> j) => Urge(
+    id: j['id']! as String,
+    createdAt: rInt(j['createdAt']) ?? 0,
+    updatedAt: rInt(j['updatedAt']) ?? 0,
+    revision: rInt(j['revision']) ?? 0,
+    deletedAt: rInt(j['deletedAt']),
+    groupId: rStr(j['groupId']),
+    logicalDay: need(rStr(j['logicalDay']), 'urge.logicalDay'),
+    feeling: rStr(j['feeling']) ?? '',
+    opened: rBool(j['opened']) ?? false,
+    at: need(rInt(j['at']), 'urge.at'),
+  );
+
+  final String? groupId;
+  final String logicalDay;
+  final String feeling;
+  final bool opened;
+  final int at;
+
+  @override
+  String get entityType => 'urge';
+
+  @override
+  Map<String, Object?> toJson() => {
+    ...baseJson(),
+    'groupId': groupId,
+    'logicalDay': logicalDay,
+    'feeling': feeling,
+    'opened': opened,
+    'at': at,
+  };
+
+  Urge copyWith({
+    int? updatedAt,
+    int? revision,
+    Object? deletedAt = keep,
+    Object? groupId = keep,
+    String? logicalDay,
+    String? feeling,
+    bool? opened,
+    int? at,
+  }) => Urge(
+    id: id,
+    createdAt: createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+    revision: revision ?? this.revision,
+    deletedAt: identical(deletedAt, keep) ? this.deletedAt : deletedAt as int?,
+    groupId: identical(groupId, keep) ? this.groupId : groupId as String?,
+    logicalDay: logicalDay ?? this.logicalDay,
+    feeling: feeling ?? this.feeling,
+    opened: opened ?? this.opened,
+    at: at ?? this.at,
   );
 }
 
@@ -3221,6 +3391,7 @@ final Map<String, EntitySpec> entitySpecs = {
       'areaId': FieldSpec(FieldKind.ref, nullable: true, required: false, ref: 'area'),
       'title': FieldSpec(FieldKind.string, nullable: false, required: true, maxLength: 200),
       'why': FieldSpec(FieldKind.string, nullable: false, required: false),
+      'identity': FieldSpec(FieldKind.string, nullable: true, required: false),
       'unit': FieldSpec(FieldKind.string, nullable: false, required: false),
       'mode': FieldSpec(FieldKind.enumeration, nullable: false, required: false, values: ['manual', 'milestones', 'tasks']),
       'startValue': FieldSpec(FieldKind.double, nullable: false, required: false),
@@ -3231,6 +3402,21 @@ final Map<String, EntitySpec> entitySpecs = {
       'status': FieldSpec(FieldKind.enumeration, nullable: false, required: false, values: ['active', 'paused', 'done', 'dropped']),
       'completedAt': FieldSpec(FieldKind.ts, nullable: true, required: false),
       'sortOrder': FieldSpec(FieldKind.double, nullable: false, required: false),
+    },
+  ),
+  'season': EntitySpec(
+    name: 'season',
+    table: 'seasons',
+    internal: false,
+    readonly: false,
+    fromJson: Season.fromJson,
+    fields: const {
+      'title': FieldSpec(FieldKind.string, nullable: false, required: true, maxLength: 120),
+      'startDay': FieldSpec(FieldKind.day, nullable: false, required: true),
+      'status': FieldSpec(FieldKind.enumeration, nullable: false, required: false, values: ['active', 'done', 'ended']),
+      'goalIds': FieldSpec(FieldKind.strings, nullable: false, required: false),
+      'weeks': FieldSpec(FieldKind.json, nullable: true, required: false),
+      'completedAt': FieldSpec(FieldKind.ts, nullable: true, required: false),
     },
   ),
   'milestone': EntitySpec(
@@ -3290,6 +3476,8 @@ final Map<String, EntitySpec> entitySpecs = {
       'tags': FieldSpec(FieldKind.strings, nullable: false, required: false),
       'blockedBy': FieldSpec(FieldKind.strings, nullable: false, required: false),
       'focusDay': FieldSpec(FieldKind.day, nullable: true, required: false),
+      'frogDay': FieldSpec(FieldKind.day, nullable: true, required: false),
+      'cue': FieldSpec(FieldKind.string, nullable: true, required: false),
       'postponeCount': FieldSpec(FieldKind.int, nullable: false, required: false),
       'stuckHandledAt': FieldSpec(FieldKind.int, nullable: false, required: false),
       'completedAt': FieldSpec(FieldKind.ts, nullable: true, required: false),
@@ -3345,6 +3533,7 @@ final Map<String, EntitySpec> entitySpecs = {
       'days': FieldSpec(FieldKind.ints, nullable: false, required: false),
       'perWeek': FieldSpec(FieldKind.int, nullable: false, required: false),
       'cue': FieldSpec(FieldKind.string, nullable: false, required: false),
+      'identity': FieldSpec(FieldKind.string, nullable: true, required: false),
       'unit': FieldSpec(FieldKind.string, nullable: false, required: false),
       'target': FieldSpec(FieldKind.double, nullable: false, required: false),
       'minTarget': FieldSpec(FieldKind.double, nullable: false, required: false),
@@ -3549,6 +3738,20 @@ final Map<String, EntitySpec> entitySpecs = {
       'minutes': FieldSpec(FieldKind.int, nullable: false, required: true),
       'reason': FieldSpec(FieldKind.string, nullable: false, required: false),
       'grantedAt': FieldSpec(FieldKind.ts, nullable: false, required: true),
+    },
+  ),
+  'urge': EntitySpec(
+    name: 'urge',
+    table: 'urges',
+    internal: false,
+    readonly: false,
+    fromJson: Urge.fromJson,
+    fields: const {
+      'groupId': FieldSpec(FieldKind.ref, nullable: true, required: false, ref: 'screenGroup'),
+      'logicalDay': FieldSpec(FieldKind.day, nullable: false, required: true),
+      'feeling': FieldSpec(FieldKind.string, nullable: false, required: false, private: true),
+      'opened': FieldSpec(FieldKind.bool, nullable: false, required: false),
+      'at': FieldSpec(FieldKind.ts, nullable: false, required: true),
     },
   ),
   'book': EntitySpec(
