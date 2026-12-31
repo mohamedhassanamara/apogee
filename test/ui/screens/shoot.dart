@@ -63,7 +63,7 @@ void shootAll(String device, Size size, Brightness b) {
     await u.go('/player');
     await u.shot('$device-${b.name}/player');
     await u.back();
-    await u.run('focus.start', {'plannedMin': 25, 'intention': 'Finish the first paragraph'});
+    await u.run('focus.start', {'plannedMin': 25, 'taskId': await first('tasks', "title = 'Write the services page'")});
     await u.go('/focus');
     await u.shot('$device-${b.name}/session');
     expect(tester.takeException(), isNull);

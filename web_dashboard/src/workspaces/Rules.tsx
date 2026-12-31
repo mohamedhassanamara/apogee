@@ -10,7 +10,7 @@ import { Card, cx, Empty } from '../ui';
 
 type Args = Record<string, string | number | boolean | undefined>;
 interface Draft { id?: string; name: string; trigger: string; triggerArgs: Args; action: string; actionArgs: Args }
-const triggers = () => [['routineDone', tr('I finish a routine')], ['habitKept', tr('I keep a habit')], ['taskDone', tr('I complete a task')], ['focusDone', tr('a focus session ends')], ['launch', tr('I finish the morning launch')], ['landing', tr('I finish the evening landing')]] as const;
+const triggers = () => [['routineDone', tr('I finish a routine')], ['habitKept', tr('I keep a habit')], ['taskDone', tr('I complete a task')], ['focusDone', tr('a focus session ends')], ['launch', tr('I choose my 3')], ['landing', tr('I close the day')]] as const;
 const actions = () => [['startFocus', tr('start a session')], ['startRoutine', tr('start a routine')], ['createTask', tr('add a task')], ['logHabit', tr('keep a habit')]] as const;
 const blank = (): Draft => ({ name: '', trigger: 'routineDone', triggerArgs: {}, action: 'startFocus', actionArgs: { plannedMin: 50 } });
 
@@ -105,7 +105,7 @@ function Editor({ draft, onClose }: { draft: Draft; onClose: () => void }) {
             <>
               <p className="strong">{sentence(d as unknown as Rule, names)}</p>
               <p className="muted">{q.days.length ? tr('In the last {back} days this would have happened {n, plural, one{once} other{# times}}.', { back: q.back, n: capped }) : tr('In the last {back} days nothing would have set it off.', { back: q.back })}</p>
-              <div className="dots" role="img" aria-label={tr('{n, plural, one{# day with a run} other{# days with runs}}', { n: new Set(q.days).size })}>{range(from, q.back).map((day) => <i key={day} className={per(day) ? 'hit' : undefined} title={`${dayShort(day)}: ${per(day)}`} />)}</div>
+              <div className="drydots" role="img" aria-label={tr('{n, plural, one{# day with a run} other{# days with runs}}', { n: new Set(q.days).size })}>{range(from, q.back).map((day) => <i key={day} className={per(day) ? 'hit' : undefined} title={`${dayShort(day)}: ${per(day)}`} />)}</div>
               <div className="row between faint small" style={{ maxWidth: q.back * 15 }}><span>{dayMini(from)}</span><span>{diffDays(from, today) ? tr('Today') : ''}</span></div>
               <p className="faint small">{tr('At most {n} times a day. Nothing was changed by this trial.', { n: q.maxPerDay })}</p>
             </>

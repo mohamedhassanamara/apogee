@@ -59,7 +59,7 @@ const tutorials = <Tutorial>[
         ],
       ),
       TutorialStep(
-        Msg('Finish it whenever you like. Press "It is finished".'),
+        Msg('Finish it whenever you like. Press "The task is finished".'),
         at: '/focus',
         ring: ['session.done'],
         until: ['focus.finish'],
@@ -225,7 +225,7 @@ const tutorials = <Tutorial>[
         ],
       ),
       TutorialStep(
-        Msg('Press "It is finished". The next task is offered right away.'),
+        Msg('Press "The task is finished". The next task is offered right away.'),
         at: '/focus',
         ring: ['session.done'],
         until: ['focus.finish'],

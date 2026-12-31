@@ -124,7 +124,7 @@ class _InboxViewState extends ConsumerState<InboxView> {
   /// Long lists are lazy: thousands of rows stay smooth.
   static Widget _rows(List<Task> tasks) => SliverPadding(
     padding: const EdgeInsets.symmetric(horizontal: Space.lg),
-    sliver: SliverAnimatedItems<Task>(items: tasks, idOf: (t) => t.id, builder: (_, t, _) => TaskRow(t)),
+    sliver: SliverAnimatedItems<Task>(items: tasks, idOf: (t) => t.id, builder: (_, t, _) => TaskRow(t, plan: true)),
   );
   static Widget _box(Widget w) => SliverPadding(
     padding: const EdgeInsets.symmetric(horizontal: Space.lg),
@@ -149,7 +149,7 @@ class _InboxViewState extends ConsumerState<InboxView> {
           _box(
             Padding(
               padding: const EdgeInsets.only(bottom: Space.md),
-              child: Text(tr('Not planned yet. Swipe left to give a task a day.'), style: context.t.secondary),
+              child: Text(tr('Not planned yet. Tap the calendar to give a task a day.'), style: context.t.secondary),
             ),
           ),
           _rows(tasks),

@@ -222,7 +222,7 @@ function Backlog({ over }: { over: boolean }) {
   return (
     <aside className={cx('side', over && 'over')} data-drop="backlog" data-day="" aria-label={tr('Not planned yet')} data-testid="backlog" data-tour="plan.list">
       <div className="row between"><h2>{tr('Not planned yet')}</h2><span className="faint small num">{list.length}</span></div>
-      {list.length > 0 && <p className="muted small">{tr('Drag a task onto a day.')}</p>}
+      
       {list.length > 8 && <div className="searchbox"><Search size={15} /><input className="field" aria-label={tr('Search what is not planned')} placeholder={tr('Search')} value={q} onChange={(e) => setQ(e.target.value)} /></div>}
       <div className="scroll">
         {shown.slice(0, 200).map((t) => <BacklogCard key={t.id} t={t} today={today} />)}
@@ -242,7 +242,7 @@ function BacklogCard({ t, today }: { t: Task; today: string }) {
   return (
     <button type="button" ref={setNodeRef} {...listeners} className={cx('pcard', isDragging && 'gone')} onClick={() => setUi({ task: t.id })} onKeyDown={(e) => { if (e.key === 't') { e.preventDefault(); void run('task.schedule', { id: t.id, day: today, min: null }); } }}>
       <span className="strong">{t.title}</span>
-      <span className="row faint small num">{duration(minutesOf(t))}{t.priority > 0 && <span className={t.priority === 3 ? 'chip hot' : 'chip'}>{'!'.repeat(t.priority)}</span>}{t.dueDay && <span className={late ? 'chip bad' : undefined}>{tr('Due {day}', { day: dayMini(t.dueDay) })}</span>}{t.scheduledDay && <span className="chip warn">{tr('From {day}', { day: dayMini(t.scheduledDay) })}</span>}</span>
+      <span className="row faint small num">{duration(minutesOf(t))}{t.priority === 3 && <span className="chip hot">{tr('High priority')}</span>}{t.dueDay && <span className={late ? 'chip bad' : undefined}>{tr('Due {day}', { day: dayMini(t.dueDay) })}</span>}{t.scheduledDay && <span className="chip warn">{tr('From {day}', { day: dayMini(t.scheduledDay) })}</span>}</span>
     </button>
   );
 }
@@ -269,7 +269,7 @@ function Head(p: { day: string; today: string; plan?: DayPlan; extra: number; ov
 }
 function Untimed({ t }: { t: Task }) {
   const { setNodeRef, listeners, isDragging } = useTaskDrag(t);
-  return <button type="button" ref={setNodeRef} {...listeners} className={cx('ut cut', t.status === 'done' && 'done', isDragging && 'gone')} title={t.title} onClick={() => setUi({ task: t.id })}>{t.title}</button>;
+  return <button type="button" ref={setNodeRef} {...listeners} className={cx('ut', t.status === 'done' && 'done', isDragging && 'gone')} title={t.title} onClick={() => setUi({ task: t.id })}>{t.title}</button>;
 }
 
 const Column = memo(function Column(p: {
@@ -290,7 +290,7 @@ const Column = memo(function Column(p: {
   return (
     <div className={cx('column', isToday && 'now')} data-drop="time" data-day={p.day} data-testid={`day-${p.day}`} style={{ height: 1440 * PX }}
       onDoubleClick={(e) => { if (e.target === e.currentTarget || (e.target as HTMLElement).classList.contains('band')) p.onCreate(snap((e.clientY - e.currentTarget.getBoundingClientRect().top) / PX - 7)); }}>
-      {p.plan?.work && band('work', p.plan.work.start, p.plan.work.end)}
+      {p.plan?.work && band('work', p.plan.work.start, p.plan.work.end, tr('Work hours'))}
       {w && band('sleep', Math.max(0, lastBed), w.start, tr('Sleep'))}
       {n && band('wind', 1440 + n.windDownOffset, 1440 + Math.min(0, n.bedOffset), tr('Wind-down'))}
       {n && n.bedOffset < 0 && band('sleep', 1440 + n.bedOffset, 1440, tr('Sleep'))}

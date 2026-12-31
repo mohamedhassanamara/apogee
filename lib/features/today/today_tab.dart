@@ -42,7 +42,7 @@ class TodayTab extends ConsumerWidget {
             const _Header(),
             const SizedBox(height: Space.lg),
             const NowCard(),
-            if (others.isNotEmpty) ...[SectionHeader(tr('Also chosen for today')), Anchor('today.others', child: TaskGroup(others))],
+            if (others.isNotEmpty) ...[SectionHeader(tr('The rest of your 3')), Anchor('today.others', child: TaskGroup(others))],
             if (!quiet && step != null && !timed) ...[
               const SizedBox(height: Space.lg),
               SetupCard(step),
@@ -84,7 +84,7 @@ class _Header extends ConsumerWidget {
         ),
         if (streak != null && streak > 0)
           AppChip(
-            '$streak',
+            tr('{n, plural, one{# day} other{# days}}', {'n': streak}),
             icon: LucideIcons.flame,
             selected: true,
             semanticLabel: tr('{n, plural, =0{No streak yet} one{# day streak} other{# day streak}}', {'n': streak}),
@@ -121,7 +121,8 @@ class NowCard extends ConsumerWidget {
     final c = context.c, app = ref.app, t = n.task, minute = ref.watch(minuteProvider);
     final chosen = ref.watch(chosenProvider) ?? const <Task>[];
     AppButton main(String l, VoidCallback f, [IconData? i]) => AppButton(l, icon: i, expand: true, onTap: f);
-    AppButton second(String l, VoidCallback f, [ButtonKind k = ButtonKind.tonal]) => AppButton(l, kind: k, onTap: f);
+    AppButton second(String l, VoidCallback f, [ButtonKind k = ButtonKind.tonal]) =>
+        AppButton(l, kind: k, compact: true, tight: true, onTap: f);
     void close() => context.push('/close');
 
     final (String label, String title, String detail, Widget? button, List<Widget> small) = switch (n.kind) {

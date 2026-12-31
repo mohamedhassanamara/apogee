@@ -70,7 +70,7 @@ void main() {
     await u.tap(find.text('Start'));
     expect(find.text('25:00'), findsOneWidget);
     u.h.forward(min: 4);
-    await u.tap(find.text('It is finished'));
+    await u.tap(find.text('The task is finished'));
     expect(find.text('Everything you chose is done'), findsOneWidget);
     await u.tap(find.text('Back to Today'));
     expect(find.text('Everything you chose is finished'), findsOneWidget);

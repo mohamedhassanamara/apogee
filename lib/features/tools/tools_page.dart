@@ -33,7 +33,7 @@ class ToolsPage extends ConsumerWidget {
       subtitle: tr('Extras for one specific problem. You do not need any of them to get things done.'),
       children: [
         if (on.isNotEmpty) ...[
-          SectionHeader(tr('You use'), top: 0),
+          SectionHeader(tr('Your tools'), top: 0),
           RowGroup(children: [for (final t in on) row(t)]),
         ],
         if (off.isNotEmpty) ...[

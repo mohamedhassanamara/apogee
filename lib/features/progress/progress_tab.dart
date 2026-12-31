@@ -65,7 +65,7 @@ class ProgressTab extends ConsumerWidget {
             onTap: () => context.push('/review'),
             child: Row(
               children: [
-                Icon(LucideIcons.rotateCcw, color: context.c.calmText),
+                Icon(LucideIcons.calendarCheck, color: context.c.calmText),
                 const SizedBox(width: Space.lg),
                 Expanded(
                   child: Column(
@@ -74,7 +74,7 @@ class ProgressTab extends ConsumerWidget {
                       Text(tr('Weekly Reset'), style: context.t.section),
                       Text(
                         reset
-                            ? tr('Done for this week. Open it again any time.')
+                            ? tr('Done for this week. You looked back and set up the next one.')
                             : tr('Ten minutes: look back, clear out, set up next week.'),
                         style: context.t.secondary,
                       ),
@@ -123,10 +123,9 @@ class _WeekCard extends StatelessWidget {
                         }),
                         style: context.t.section,
                       ),
+                      Text(tr('From the 3 you choose each day.'), style: context.t.secondary),
                       if (done.length > before && before > 0)
-                        Text(tr('{n} more than last week', {'n': done.length - before}), style: context.t.secondary)
-                      else if (done.isEmpty)
-                        Text(tr('Tasks you choose for a day count here.'), style: context.t.secondary),
+                        Text(tr('{n} more than last week', {'n': done.length - before}), style: context.t.secondary),
                     ],
                   ),
                 ),
@@ -186,6 +185,8 @@ class _StationCard extends ConsumerWidget {
               width: double.infinity,
               child: FittedBox(
                 fit: BoxFit.cover,
+                alignment: Alignment.topCenter,
+                clipBehavior: Clip.hardEdge,
                 child: SizedBox(
                   width: 380,
                   child: IgnorePointer(
@@ -200,7 +201,15 @@ class _StationCard extends ConsumerWidget {
               padding: const EdgeInsets.all(Space.lg),
               child: Row(
                 children: [
-                  Expanded(child: Text(tr('Your station'), style: context.t.section)),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(tr('Your station'), style: context.t.section),
+                        Text(tr('A small game. It grows when you finish things.'), style: context.t.secondary),
+                      ],
+                    ),
+                  ),
                   Text(tr('Level {n}', {'n': s.level}), style: context.t.label.copyWith(color: context.c.textMuted)),
                   const SizedBox(width: Space.sm),
                   Icon(LucideIcons.chevronRight, size: 18, color: context.c.textFaint),

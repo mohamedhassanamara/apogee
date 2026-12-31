@@ -113,7 +113,7 @@
      ]
     },
     {
-     "text": "Finish it whenever you like. Press \"It is finished\".",
+     "text": "Finish it whenever you like. Press \"The task is finished\".",
      "ring": [
       "session.done"
      ],
@@ -442,7 +442,7 @@
      ]
     },
     {
-     "text": "Press \"It is finished\". The next task is offered right away.",
+     "text": "Press \"The task is finished\". The next task is offered right away.",
      "ring": [
       "session.done"
      ],

@@ -17,7 +17,7 @@ void main() {
     await at(u, x, 2);
     await u.tap(find.text('Start'));
     await at(u, x, 3);
-    await u.tap(find.text('It is finished'));
+    await u.tap(find.text('The task is finished'));
     await at(u, x, 4);
     await read(u, 'Finish');
     await endOf(u);
@@ -31,7 +31,7 @@ void main() {
     await at(u, x, 2);
     await u.tap(find.text('Start'));
     await at(u, x, 3);
-    await u.tap(find.text('It is finished'));
+    await u.tap(find.text('The task is finished'));
     await endOf(u);
   });
 

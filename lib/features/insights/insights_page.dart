@@ -93,7 +93,7 @@ class _InsightsPageState extends ConsumerState<InsightsPage> {
             ),
           )
         else ...[
-          for (final x in f.facts.take(5))
+          for (final x in f.facts.take(3))
             Padding(
               padding: const EdgeInsets.only(bottom: Space.md),
               child: _FactCard(x, factText(x, sleepHours: hours)),

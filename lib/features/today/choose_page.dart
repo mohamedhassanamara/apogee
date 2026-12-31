@@ -160,7 +160,7 @@ class _ChoosePageState extends ConsumerState<ChoosePage> {
           ),
           const SizedBox(height: Space.md),
           if (!more)
-            AppButton(tr('Low on energy?'), kind: ButtonKind.ghost, onTap: () => setState(() => more = true))
+            AppButton(tr('Make it an easy day'), kind: ButtonKind.ghost, onTap: () => setState(() => more = true))
           else ...[
             EnergyPicker(value: energy, onChanged: (v) => setState(() => energy = v)),
             const HeavyWeekCard(),

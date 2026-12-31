@@ -21,12 +21,12 @@ final firstStepProvider = Provider<FirstStep?>((ref) {
 });
 
 (IconData, String, String, String) firstStepText(FirstStep s) => switch (s) {
-  FirstStep.finish => (LucideIcons.check, tr('Finish one task'), tr('Press Start on Today, do it, press "It is finished".'), '/today'),
+  FirstStep.finish => (LucideIcons.flag, tr('Finish one task'), tr('Press Start on Today, do it, press "The task is finished".'), '/today'),
   FirstStep.choose => (LucideIcons.star, tr('Choose your 3'), tr('Pick up to 3 things that matter today.'), '/choose'),
   FirstStep.close => (LucideIcons.moon, tr('Close a day'), tr('This evening. It takes less than a minute.'), '/close'),
   FirstStep.tool => (LucideIcons.blocks, tr('Add one tool'), tr('Habits, sleep, social media limits: only what you want.'), '/tools'),
   FirstStep.reset => (
-    LucideIcons.rotateCcw,
+    LucideIcons.calendarCheck,
     tr('Do your first Weekly Reset'),
     tr('Ten minutes to look back and clear the next week.'),
     '/review',
@@ -53,7 +53,7 @@ class SetupCard extends ConsumerWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(tr('Getting set up, {n} of {all}', {'n': n, 'all': FirstStep.values.length}), style: context.t.caption),
+                Text(tr('Getting set up, step {n} of {all}', {'n': n, 'all': FirstStep.values.length}), style: context.t.caption),
                 Text(title, style: context.t.bodyStrong),
                 Text(line, style: context.t.secondary),
               ],

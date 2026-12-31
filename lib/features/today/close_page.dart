@@ -68,8 +68,8 @@ class _ClosePageState extends ConsumerState<ClosePage> {
         [Anchor('close.next', child: AppButton(tr('Next'), expand: true, onTap: () => setState(() => step = left.isEmpty ? 2 : 1)))],
       ),
       1 => (
-        tr('What about these?'),
-        tr('One tap each. Moving something is a decision, not a failure.'),
+        tr('Not finished today'),
+        tr('One tap each. Later keeps a task without a day. Remove can be undone.'),
         Anchor(
           'close.left',
           child: AnimatedItems<Task>(
@@ -81,8 +81,17 @@ class _ClosePageState extends ConsumerState<ClosePage> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    Text(t.title, style: context.t.bodyStrong),
-                    const SizedBox(height: Space.md),
+                    Row(
+                      children: [
+                        Expanded(child: Text(t.title, style: context.t.bodyStrong)),
+                        CheckCircle(
+                          done: false,
+                          label: tr('Complete {title}', {'title': t.title}),
+                          onTap: () => ref.act('task.complete', {'id': t.id}),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: Space.sm),
                     Row(
                       children: [
                         for (final (i, (label, f)) in <(String, VoidCallback)>[
@@ -92,7 +101,14 @@ class _ClosePageState extends ConsumerState<ClosePage> {
                         ].indexed) ...[
                           if (i > 0) const SizedBox(width: Space.sm),
                           Expanded(
-                            child: AppButton(label, compact: true, kind: ButtonKind.tonal, onTap: f),
+                            flex: i == 0 ? 4 : 3,
+                            child: AppButton(
+                              label,
+                              compact: true,
+                              tight: true,
+                              kind: i == 2 ? ButtonKind.ghost : ButtonKind.tonal,
+                              onTap: f,
+                            ),
                           ),
                         ],
                       ],

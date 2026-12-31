@@ -81,11 +81,11 @@ void main() {
     expect(sleep.single.targetMin, greaterThanOrEqualTo(480));
     await u.tap(find.text('Start'));
     expect(find.text('15:00'), findsOneWidget);
-    await u.tap(find.text('It is finished'));
+    await u.tap(find.text('The task is finished'));
     await u.tap(find.text('Back to Today'));
     // Doing the step moves the set-up on.
     expect(find.text('Finish one task'), findsNothing);
-    expect(find.text('Getting set up, 2 of 6'), findsOneWidget);
+    expect(find.text('Getting set up, step 2 of 6'), findsOneWidget);
     await u.go('/my-plan');
     expect(find.text('Kitchen table'), findsOneWidget);
     expect(find.text('Done. What is the next one?'), findsOneWidget);
@@ -292,7 +292,7 @@ void main() {
     }
     await u.restart();
     await u.go('/choose');
-    await u.tap(find.text('Low on energy?'));
+    await u.tap(find.text('Make it an easy day'));
     expect(find.text('A lighter week is a good plan'), findsOneWidget);
     await u.tap(find.text('Close'));
     expect(find.text('A lighter week is a good plan'), findsNothing);

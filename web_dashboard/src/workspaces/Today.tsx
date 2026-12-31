@@ -61,7 +61,7 @@ export function Today() {
                     <button type="button" className="btn quiet" onClick={() => setUi({ stuck: now.id })}><LifeBuoy size={16} />{tr('I\'m stuck')}</button>
                     <span className="grow" /><button type="button" className="btn quiet" onClick={() => void run('task.complete', { id: now.id })}><Check size={16} />{tr('Done')}</button>
                   </>)}
-      {others.length > 0 && !evening && !closed && <Card title={tr('Also chosen for today')} testId="today" action={<button type="button" className="btn quiet small" onClick={() => setChoosing(true)}>{tr('Change')}</button>}>{others.map((t) => <Line key={t.id} t={t} />)}</Card>}
+      {others.length > 0 && !evening && !closed && <Card title={tr('The rest of your 3')} testId="today" action={<button type="button" className="btn quiet small" onClick={() => setChoosing(true)}>{tr('Change')}</button>}>{others.map((t) => <Line key={t.id} t={t} />)}</Card>}
       {only ? <div className="row"><span className="muted grow">{tr('Everything else is put away.')}</span><button type="button" className="btn quiet" onClick={() => void run('calm.end')}>{tr('Bring it back')}</button></div> : <><Rest skip={chosen} />{tools.includes('habits') && <Habits />}</>}
     </div>
   );
@@ -150,7 +150,7 @@ function CloseDay({ done }: { done: () => void }) {
     <div className="slim" data-testid="close">
       <div><h2 className="bigline">{finished.length ? tr('{n, plural, one{You finished # thing} other{You finished # things}}', { n: finished.length }) : tr('Close the day')}</h2><p className="muted">{finished.map((t) => t.title).join(', ')}</p></div>
       {left.length > 0 && (
-        <Card title={tr('What about these?')}>
+        <Card title={tr('Not finished today')}>
           {left.map((t) => (
             <div key={t.id} className="li"><span className="grow cut strong">{t.title}</span>
               <button type="button" className="btn small" onClick={() => void run('task.schedule', { id: t.id, day: tomorrow, min: null }, { toast: false })}>{tr('Tomorrow')}</button>

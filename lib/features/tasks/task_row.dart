@@ -15,9 +15,11 @@ import 'task_actions.dart';
 
 /// One task in any list. The check settles first, then the row leaves.
 class TaskRow extends ConsumerStatefulWidget {
-  const TaskRow(this.task, {super.key, this.showDay = false, this.showProject = true, this.star = false});
+  const TaskRow(this.task, {super.key, this.showDay = false, this.showProject = true, this.star = false, this.plan = false});
   final Task task;
-  final bool showDay, showProject, star;
+
+  /// [plan] shows a button that gives the task a day.
+  final bool showDay, showProject, star, plan;
   @override
   ConsumerState<TaskRow> createState() => _TaskRowState();
 }
@@ -142,6 +144,13 @@ class _TaskRowState extends ConsumerState<TaskRow> {
                   Icon(LucideIcons.repeat, size: 15, color: c.textFaint, semanticLabel: tr('Repeats'))
                 else if (t.locked)
                   Icon(LucideIcons.lock, size: 15, color: c.textFaint, semanticLabel: tr('Fixed time')),
+                if (widget.plan)
+                  AppIconButton(
+                    LucideIcons.calendarPlus,
+                    label: tr('Give {title} a day', {'title': t.title}),
+                    color: c.textFaint,
+                    onTap: () => showReschedule(context, ref, t),
+                  ),
                 if (widget.star && t.focusDay != null)
                   Padding(
                     padding: const EdgeInsetsDirectional.only(start: Space.sm),

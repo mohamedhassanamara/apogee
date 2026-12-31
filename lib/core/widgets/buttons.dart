@@ -16,6 +16,7 @@ class AppButton extends StatelessWidget {
     this.kind = ButtonKind.primary,
     this.expand = false,
     this.compact = false,
+    this.tight = false,
     this.busy = false,
   });
   final String label;
@@ -23,6 +24,9 @@ class AppButton extends StatelessWidget {
   final IconData? icon;
   final ButtonKind kind;
   final bool expand, compact, busy;
+
+  /// For buttons that share a row: less space at the sides, so words stay whole on small phones.
+  final bool tight;
 
   @override
   Widget build(BuildContext context) {
@@ -49,7 +53,10 @@ class AppButton extends StatelessWidget {
         duration: Motion.quick,
         constraints: BoxConstraints(minHeight: compact ? 44 : 54),
         width: expand ? double.infinity : null,
-        padding: EdgeInsetsDirectional.symmetric(horizontal: compact ? Space.lg : Space.xl, vertical: compact ? 10 : 14),
+        padding: EdgeInsetsDirectional.symmetric(
+          horizontal: tight ? Space.xs : (compact ? Space.lg : Space.xl),
+          vertical: compact ? 10 : 14,
+        ),
         decoration: BoxDecoration(color: enabled ? bg : c.surfaceSunken, borderRadius: BorderRadius.circular(compact ? Radii.md : 18)),
         child: Row(
           mainAxisSize: expand ? MainAxisSize.max : MainAxisSize.min,

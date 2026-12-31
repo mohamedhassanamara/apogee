@@ -105,7 +105,7 @@ List<SoonItem> soonItems({
         habitsLeft.length == 1
             ? _plain(habitsLeft.single.title)
             : Msg('{n, plural, one{# habit left} other{# habits left}}', {'n': habitsLeft.length}),
-        Msg('{done} of {all} today', {'done': habitsAll - habitsLeft.length, 'all': habitsAll}),
+        Msg('{done} of {all} habits done today', {'done': habitsAll - habitsLeft.length, 'all': habitsAll}),
         '/habits',
         tool: ToolKey.habits,
       ),

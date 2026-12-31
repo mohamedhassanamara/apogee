@@ -252,7 +252,7 @@ class _RunningState extends ConsumerState<_Running> {
             onTap: () => ref.act('focus.extend', {'min': 20}, true).then((_) => cued = false),
           ),
           AppButton(
-            tr('It is finished'),
+            tr('The task is finished'),
             icon: LucideIcons.check,
             kind: ButtonKind.tonal,
             onTap: () => widget.onFinish(s, FocusOutcome.done),
@@ -265,7 +265,7 @@ class _RunningState extends ConsumerState<_Running> {
           Anchor(
             'session.done',
             child: AppButton(
-              t == null ? tr('Finish') : tr('It is finished'),
+              t == null ? tr('Finish') : tr('The task is finished'),
               icon: LucideIcons.check,
               expand: true,
               onTap: () => widget.onFinish(s, FocusOutcome.done),
@@ -321,7 +321,8 @@ class _RunningState extends ConsumerState<_Running> {
             ),
           const SizedBox(height: Space.xl),
           ProgressRing(
-            value: s.countUp ? (elapsed % 3600) / 3600 : (over ? 1 : elapsed / (s.plannedMin * 60)),
+            // Full at the start and empty at the end, like a kitchen timer.
+            value: s.countUp ? (elapsed % 3600) / 3600 : (over ? 1 : 1 - elapsed / (s.plannedMin * 60)),
             size: (MediaQuery.sizeOf(context).height * 0.3).clamp(170, 270),
             stroke: 14,
             color: over ? c.success : c.primary,

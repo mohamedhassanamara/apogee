@@ -92,7 +92,7 @@ void main() {
     final u = await UiHarness.start(tester, at: '/screentime');
     await u.run('screen.group', {'name': 'Feeds'});
     expect(find.text('Closed times'), findsNothing);
-    await u.tap(find.text('Enter yesterday'));
+    await u.tap(find.text('Enter minutes'));
     await u.tap(find.text('Save'));
     final s = await u.real(() => u.h.app.store.list<ScreenSample>());
     expect((s.single.minutes, s.single.logicalDay, s.single.source), (60, '2026-07-14', DataSource.manual));
