@@ -526,28 +526,3 @@ class _SkeletonState extends State<Skeleton> with SingleTickerProviderStateMixin
     ),
   );
 }
-
-/// Details that few people need, closed until asked for.
-class MoreFold extends StatefulWidget {
-  const MoreFold({super.key, required this.children});
-  final List<Widget> children;
-  @override
-  State<MoreFold> createState() => _MoreFoldState();
-}
-
-class _MoreFoldState extends State<MoreFold> {
-  var open = false;
-  @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [
-      AppButton(
-        open ? tr('Fewer details') : tr('More details'),
-        icon: open ? LucideIcons.chevronUp : LucideIcons.chevronDown,
-        kind: ButtonKind.ghost,
-        onTap: () => setState(() => open = !open),
-      ),
-      if (open) ...widget.children,
-    ],
-  );
-}

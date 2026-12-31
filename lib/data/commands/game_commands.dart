@@ -13,7 +13,6 @@ import '../../domain/time/day.dart';
 import '../errors.dart';
 import '../metrics.dart';
 import 'body_commands.dart';
-import 'clarity_commands.dart';
 import 'commands.dart';
 import 'derive.dart';
 import 'habit_commands.dart';
@@ -180,6 +179,7 @@ Future<void> _makeQuests(Tx tx, Metrics m) async {
       args: {'metric': d.metric.name, ...?d.title.args},
       target: d.target,
       xp: d.xp,
+      coins: Economy.coinsFor(d.xp),
       refId: d.refId,
     ), //
   );
@@ -201,7 +201,6 @@ Future<void> _makeQuests(Tx tx, Metrics m) async {
 Future<int> rollDay(Tx tx) async {
   tx.undoable = false;
   final m = Metrics(tx.store), today = tx.today;
-  await adoptClarity(tx);
   if (tx.prefs.text('firstDay') == null) await tx.settings.set('firstDay', today);
   final last = tx.prefs.text('lastRolledDay') ?? today;
   var closed = 0;
@@ -351,7 +350,6 @@ const _derived = {'quest', 'daySummary', 'stationModule', 'achievement'};
 Future<void> _revert(Tx tx, Change c) async {
   if (c.type == 'ledgerEntry') {
     final base = c.after!['baseKey']! as String, kind = LedgerKind.values.byName(c.after!['kind']! as String);
-    if (base.startsWith('day:') || base.startsWith('level:')) return;
     if (kind == LedgerKind.streak || kind == LedgerKind.shield || kind == LedgerKind.altitude || base.startsWith('quest:')) return;
     final now = await tx.store.scalar('SELECT COALESCE(SUM(amount), 0) FROM ledger WHERE base_key = ?', [base]);
     await tx.setReward(base, kind, now.toInt() - (c.after!['amount']! as int));

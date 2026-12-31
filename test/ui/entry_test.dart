@@ -3,16 +3,15 @@ import 'package:apogee/app/mission_service.dart';
 import 'package:apogee/app/providers.dart';
 import 'package:apogee/core/ui.dart';
 import 'package:apogee/domain/entities/entities.dart';
+import 'package:apogee/domain/time/day.dart';
 import 'package:apogee/features/settings/data_page.dart';
 import 'package:apogee/platform/files.dart';
 import 'package:apogee/server/addresses.dart';
 import 'package:apogee/server/assets.dart';
 import 'package:apogee/server/mission_server.dart';
 import 'package:flutter/services.dart';
-import 'package:apogee/app/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'tutorial_kit.dart' show spy;
 import 'ui_harness.dart';
 
 class FakeGuard extends Guard {
@@ -47,54 +46,52 @@ class NoAssets implements AssetSource {
 }
 
 void main() {
-  testWidgets('the welcome writes one plan, and every line of it is real', (t) async {
-    final u = await UiHarness.start(t, onboarded: false, overrides: [noteGatewayProvider.overrideWithValue(spy)]);
-    await u.tap(find.text('Let\'s start'));
-    await u.tap(find.text('Pass my exams').last);
-    await u.tap(find.text('Next'));
-    await t.enterText(find.byType(TextField).first, 'List the topics');
-    await u.settle(2);
-    await t.enterText(find.byType(TextField).last, 'Kitchen table');
-    await u.tap(find.text('Next'));
-    await u.tap(find.text('I put it off'));
-    await u.tap(find.text('Next'));
+  testWidgets('the welcome builds a real tomorrow, and going back leaves no doubles', (t) async {
+    final u = await UiHarness.start(t, onboarded: false);
+    expect(find.text('What do you want to change?'), findsOneWidget);
+    await u.tap(find.text('Move more'));
+    await u.tap(find.text('Continue'));
+    await u.tap(find.text('Continue'));
+    await u.tap(find.text('Run 5 km without stopping'));
+    await t.enterText(find.byType(TextField).last, 'Buy running shoes');
+    await u.tap(find.text('Work out'));
+    await u.tap(find.text('Continue'));
     // Under 13 cannot go on.
     await u.tap(find.text('Under 13'));
     expect(find.textContaining('not made for people under 13'), findsOneWidget);
-    await u.tap(find.text('See my plan'));
-    expect(find.text('Your plan'), findsNothing);
+    await u.tap(find.text('Show me tomorrow'));
+    expect(find.text('This is your tomorrow'), findsNothing);
     await u.tap(find.text('13 to 17'));
-    await u.tap(find.text('See my plan'));
-    for (final x in ['Pass my exams', 'List the topics', 'Today  ·  15m  ·  Kitchen table', 'I put it off']) {
-      expect(find.text(x), findsOneWidget, reason: x);
-    }
-    await u.tap(find.text('Start with my first step'));
-    // The reminder in the plan is a promise, so it asks for what it needs, once.
-    expect(find.text('Allow reminders?'), findsOneWidget);
-    await u.tap(find.text('Continue'));
-    // The first task is written down and chosen. One tap starts it, with the length promised for people who put things off.
-    expect(find.text('List the topics'), findsOneWidget);
-    expect(find.text('Finish one task'), findsOneWidget);
-    final app = u.h.app, s = app.settings.current;
-    final (goals, areas, tasks, sleep) = await u.real(
-      () async =>
-          (await app.store.list<Goal>(), await app.store.list<Area>(), await app.store.list<Task>(), await app.store.list<SleepPlan>()),
+    await u.tap(find.text('Show me tomorrow'));
+    expect(find.text('This is your tomorrow'), findsOneWidget);
+    expect(find.text('Calm morning'), findsOneWidget);
+    await u.seek(find.text('Buy running shoes'));
+    expect(find.text('Buy running shoes'), findsOneWidget);
+    await u.tap(find.bySemanticsLabel('Back'));
+    await u.tap(find.text('Show me tomorrow'));
+    final app = u.h.app;
+    final (habits, goals, routines, areas, tasks) = await u.real(
+      () async => (
+        await app.store.list<Habit>(),
+        await app.store.list<Goal>(),
+        await app.store.list<Routine>(),
+        await app.store.list<Area>(),
+        await app.store.list<Task>(),
+      ),
     );
-    expect((goals.single.title, areas.length, tasks.single.focusDay), ('Pass my exams', 4, app.clock.today));
-    expect((s.text('ageBand'), s.integer('focusMin')), ('teen', 10));
-    expect(s.strings('tools'), isEmpty);
-    expect(s.flag('morningBrief'), isTrue);
-    expect(sleep.single.targetMin, greaterThanOrEqualTo(480));
+    expect((habits.length, goals.length, routines.length, areas.length, tasks.length), (1, 1, 2, 4, 1));
+    expect(tasks.single.scheduledDay, Day.add(app.clock.today, 1));
+    final plan = await u.real(() => app.store.list<SleepPlan>());
+    expect(plan.single.targetMin, greaterThanOrEqualTo(480));
     await u.tap(find.text('Start'));
-    expect(find.text('15:00'), findsOneWidget);
-    await u.tap(find.text('The task is finished'));
-    await u.tap(find.text('Back to Today'));
-    // Doing the step moves the set-up on.
-    expect(find.text('Finish one task'), findsNothing);
-    expect(find.text('Getting set up, step 2 of 6'), findsOneWidget);
-    await u.go('/my-plan');
-    expect(find.text('Kitchen table'), findsOneWidget);
-    expect(find.text('Done. What is the next one?'), findsOneWidget);
+    expect(find.text('Priorities'), findsOneWidget);
+    expect(app.settings.current.text('ageBand'), 'teen');
+    // Every module is on the Me deck from the first day.
+    await u.go('/me');
+    for (final name in ['Learn', 'Sleep', 'Reading', 'Sport', 'Screen time', 'Work', 'Weekly review', 'Insights']) {
+      await u.seek(find.text(name));
+      expect(find.text(name), findsWidgets, reason: name);
+    }
     await u.end();
   });
 
@@ -102,37 +99,23 @@ void main() {
     final u = await UiHarness.start(t, onboarded: false);
     await u.tap(find.text('Skip'));
     await u.tap(find.text('18 or older'));
-    await u.tap(find.text('Open Apogee'));
-    expect(find.text('Write it down'), findsOneWidget);
+    await u.tap(find.text('Start'));
+    await u.tap(find.text('Start'));
+    expect(find.text('Priorities'), findsOneWidget);
     await u.end();
   });
 
-  testWidgets('a tool is off until it is added, and turning it off keeps its data', (t) async {
-    final u = await UiHarness.start(t, at: '/me');
-    expect(find.text('Reading'), findsNothing);
-    await u.tap(find.text('Add a tool'));
-    await u.tap(find.text('Reading'));
-    await u.tap(find.text('Add Reading'));
-    expect(find.text('No books yet'), findsOneWidget);
-    await u.run('book.create', {
-      'data': {'title': 'Dune', 'totalPages': 400},
-    });
-    await u.run('tool.set', {'tool': 'reading', 'on': false});
-    expect(u.h.app.settings.current.strings('tools'), isEmpty);
-    expect((await u.real(() => u.h.app.store.list<Book>())).single.title, 'Dune');
-    await u.end();
-  });
-
-  testWidgets('a fourth tool asks kindly first', (t) async {
-    final u = await UiHarness.start(t);
-    for (final k in ['habits', 'sleep', 'reading']) {
-      await u.run('tool.set', {'tool': k, 'on': true});
-    }
-    await u.go('/tool/sport');
-    await u.tap(find.text('Add Sport'));
-    expect(find.text('Are your first tools working for you?'), findsOneWidget);
-    await u.tap(find.text('Cancel'));
-    expect(u.h.app.settings.current.strings('tools'), hasLength(3));
+  testWidgets('Today offers one practice a day, in order', (t) async {
+    final u = await UiHarness.start(t, offers: true);
+    expect(find.text('Your first flight'), findsOneWidget);
+    await u.tap(find.text('Not now'));
+    expect(find.text('Your first flight'), findsNothing);
+    expect(find.textContaining('Practice 2 of'), findsNothing, reason: 'Only one a day');
+    u.h.forward(days: 1);
+    await u.run('day.roll');
+    await u.restart();
+    expect(find.text('Read the Today screen'), findsOneWidget);
+    expect(find.text('Your first flight'), findsNothing);
     await u.end();
   });
 
@@ -156,12 +139,12 @@ void main() {
     );
     await u.real(() => u.h.app.settings.set('serverPort', 19400));
     await u.go('/me');
-    await u.tap(find.text('Use Apogee on your laptop'));
-    await u.tap(find.text('Turn on Mission Control'));
+    await u.tap(find.text('Mission Control'));
+    await u.tap(find.text('Launch Mission Control'));
     expect(find.text('Use this on networks you trust'), findsOneWidget);
     await u.tap(find.text('I understand'));
     await u.settle(8);
-    expect(find.text('Mission Control is on'), findsWidgets);
+    expect(find.text('Mission Control active'), findsWidgets);
     expect(find.textContaining('192.168.1.23'), findsOneWidget);
     await u.tap(find.text('Hotspot'));
     expect(find.textContaining('172.20.10.1'), findsOneWidget);
@@ -176,10 +159,10 @@ void main() {
     expect(find.textContaining('Trusted'), findsOneWidget);
     await t.pump(const Duration(seconds: 41));
     await u.settle(6);
-    expect(find.bySemanticsLabel('Mission Control is on. Tap to wake the screen.'), findsOneWidget);
+    expect(find.bySemanticsLabel('Mission Control active. Tap to wake the screen.'), findsOneWidget);
     await t.tapAt(const Offset(200, 400));
     await u.settle();
-    await u.tap(find.text('Turn off Mission Control'));
+    await u.tap(find.text('End Mission Control'));
     await u.settle(8);
     expect(server.state.status, MissionStatus.off);
     expect(find.text('Trusted browsers'), findsOneWidget);
@@ -206,7 +189,7 @@ void main() {
     await u.tap(find.text('Delete everything').last);
     await u.tap(find.text('Yes, delete everything'));
     await u.settle(8);
-    expect(find.text('Get the important things done'), findsOneWidget);
+    expect(find.text('What do you want to change?'), findsOneWidget);
     expect(await u.real(() => u.h.app.store.list<Task>(deleted: true)), isEmpty);
     files.next = '{"not": "a backup"}';
     await u.tap(find.text('I have a backup'));
@@ -217,7 +200,7 @@ void main() {
     files.next = backup.value;
     await u.tap(find.text('I have a backup'));
     await u.tap(find.text('Replace everything'));
-    expect(find.text('Choose your 3'), findsWidgets);
+    expect(find.text('Priorities'), findsOneWidget);
     expect((await u.real(() => u.h.app.store.list<Task>())).single.title, 'Water the plants');
     await u.end();
   });
@@ -251,10 +234,10 @@ void main() {
     await u.end();
   });
 
-  testWidgets('the Weekly Reset keeps drafts, pays once and shows up under insights', (t) async {
+  testWidgets('weekly review keeps drafts, pays once and shows up under insights', (t) async {
     final u = await UiHarness.start(t, demo: true, at: '/review');
     expect(find.text('Your week'), findsOneWidget);
-    await u.seek(find.text('Where your time went'));
+    await u.seek(find.text('Time by area'));
     await u.tap(find.text('Continue'));
     await t.enterText(find.byType(TextField), 'Three calm mornings');
     await u.tap(find.text('Continue'));
@@ -262,14 +245,14 @@ void main() {
     await u.tap(find.text('Continue'));
     await t.enterText(find.byType(TextField), 'Phone in the kitchen');
     await u.tap(find.text('Continue'));
-    await u.tap(find.text('Finish the Reset'));
+    await u.tap(find.text('Finish review'));
     final r = (await u.real(() => u.h.app.store.list<Review>(order: 'week_start DESC'))).first;
     // The demo week already had a draft, and the tapped idea joins it.
     expect((r.wins, r.change), ('Three calm mornings', 'Phone in the kitchen'));
     expect(r.misses, endsWith('\nToo many plans'));
     expect(r.completedAt, isNotNull);
     await u.go('/insights');
-    await u.seek(find.text('Past Weekly Resets'));
+    await u.seek(find.text('Past reviews'));
     expect(find.text('Phone in the kitchen'), findsOneWidget);
     await u.end();
   });
@@ -297,8 +280,6 @@ void main() {
       if (i < 6) u.h.forward(days: 1);
     }
     await u.restart();
-    await u.go('/choose');
-    await u.tap(find.text('Make it an easy day'));
     expect(find.text('A lighter week is a good plan'), findsOneWidget);
     await u.tap(find.text('Close'));
     expect(find.text('A lighter week is a good plan'), findsNothing);

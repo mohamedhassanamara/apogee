@@ -170,7 +170,7 @@ export function Planner() {
         {preview ? (
           <aside className="side" aria-label={tr('Suggested plan')} data-testid="preview" data-tour="plan.preview">
             <h2>{tr('Suggested plan')}</h2>
-            <p className="muted small">{tr('Your plan is on the left of each day, the suggestion on the right. Nothing changes until you accept it.')}</p>
+            <p className="muted small">{tr('Your plan is on the left of each day, the suggestion on the right. Nothing changes until you apply it.')}</p>
             <div className="scroll">
               {preview.placed.map((p) => (
                 <label key={p.taskId} className="li first">
@@ -181,7 +181,7 @@ export function Planner() {
               {Object.keys(preview.unplaced).length > 0 && <h3 className="muted" style={{ margin: '14px 0 4px' }}>{tr('No room for')}</h3>}
               {Object.entries(preview.unplaced).map(([id, why]) => <div key={id} className="li first"><span className="grow">{tasks[id]?.title}<br /><span className="faint small">{msg(why)}</span></span></div>)}
             </div>
-            <div className="row"><button type="button" className="btn grow" onClick={() => setPreview(null)}>{tr('Cancel')}</button><button type="button" className="btn primary grow" disabled={!chosen.length} onClick={() => void apply()} data-tour="plan.accept">{tr('Accept {n}', { n: chosen.length })}</button></div>
+            <div className="row"><button type="button" className="btn grow" onClick={() => setPreview(null)}>{tr('Cancel')}</button><button type="button" className="btn primary grow" disabled={!chosen.length} onClick={() => void apply()} data-tour="plan.accept">{tr('Apply {n}', { n: chosen.length })}</button></div>
           </aside>
         ) : <Backlog over={ghost?.day === '' && drag !== null} />}
         <div className="week" data-tour="plan.week">
@@ -190,7 +190,8 @@ export function Planner() {
             <button type="button" className="btn" onClick={() => { setFrom(weekStart(today)); setPreview(null); }}>{tr('This week')}</button>
             <button type="button" className="btn quiet icon" aria-label={tr('Week after')} onClick={() => shift(1)}><ChevronRight size={18} /></button>
             <h2 className="grow">{dayMini(from)} – {dayMini(days[6]!)}</h2>
-                        <button type="button" className="btn" data-tour="plan.auto" title={tr('Suggests a time for every open task. Nothing changes until you accept.')} disabled={!online || busy} onClick={() => void auto()}><Wand2 size={16} />{tr('Auto-plan')}</button>
+            <span className="faint small">{tr('Hold Alt while dragging to copy')}</span>
+            <button type="button" className="btn" data-tour="plan.auto" disabled={!online || busy} onClick={() => void auto()}><Wand2 size={16} />{tr('Auto-plan')}</button>
           </div>
           <div className="heads">
             <span />
@@ -212,18 +213,19 @@ export function Planner() {
   );
 }
 
-/** Weeks are planned from here. Search appears when the list is long. */
+/** Weeks are planned from here. Search and sort stay simple, the workbench has the rest. */
 function Backlog({ over }: { over: boolean }) {
   const today = useToday();
   const [q, setQ] = useState('');
+  const [sort, setSort] = useState<'due' | 'priority'>('due');
   const list = useList('task', (t) => isOpen(t) && t.status !== 'someday' && (t.scheduledDay === null || (t.scheduledDay < today)), [today]);
   const shown = list.filter((t) => t.title.toLowerCase().includes(q.trim().toLowerCase()));
-  shown.sort((a, b) => (a.dueDay ?? '9').localeCompare(b.dueDay ?? '9') || b.priority - a.priority);
+  shown.sort((a, b) => sort === 'priority' ? b.priority - a.priority || (a.dueDay ?? '9').localeCompare(b.dueDay ?? '9') : (a.dueDay ?? '9').localeCompare(b.dueDay ?? '9') || b.priority - a.priority);
   return (
-    <aside className={cx('side', over && 'over')} data-drop="backlog" data-day="" aria-label={tr('Not planned yet')} data-testid="backlog" data-tour="plan.list">
-      <div className="row between"><h2>{tr('Not planned yet')}</h2><span className="faint small num">{list.length}</span></div>
-      
-      {list.length > 8 && <div className="searchbox"><Search size={15} /><input className="field" aria-label={tr('Search what is not planned')} placeholder={tr('Search')} value={q} onChange={(e) => setQ(e.target.value)} /></div>}
+    <aside className={cx('side', over && 'over')} data-drop="backlog" data-day="" aria-label={tr('Backlog')} data-testid="backlog" data-tour="plan.list">
+      <div className="row between"><h2>{tr('Backlog')}</h2><span className="faint small num">{list.length}</span></div>
+      <div className="searchbox"><Search size={15} /><input className="field" aria-label={tr('Search the backlog')} placeholder={tr('Search')} value={q} onChange={(e) => setQ(e.target.value)} /></div>
+      <Seg label={tr('Sort by')} value={sort} onChange={setSort} options={[['due', tr('Due')], ['priority', tr('Priority')]]} />
       <div className="scroll">
         {shown.slice(0, 200).map((t) => <BacklogCard key={t.id} t={t} today={today} />)}
         {!shown.length && <Empty title={q ? tr('Nothing found') : tr('Everything has a day')} text={q ? undefined : tr('Press N to add a task, or drag one here to unplan it.')} />}
@@ -242,7 +244,7 @@ function BacklogCard({ t, today }: { t: Task; today: string }) {
   return (
     <button type="button" ref={setNodeRef} {...listeners} className={cx('pcard', isDragging && 'gone')} onClick={() => setUi({ task: t.id })} onKeyDown={(e) => { if (e.key === 't') { e.preventDefault(); void run('task.schedule', { id: t.id, day: today, min: null }); } }}>
       <span className="strong">{t.title}</span>
-      <span className="row faint small num">{duration(minutesOf(t))}{t.priority === 3 && <span className="chip hot">{tr('High priority')}</span>}{t.dueDay && <span className={late ? 'chip bad' : undefined}>{tr('Due {day}', { day: dayMini(t.dueDay) })}</span>}{t.scheduledDay && <span className="chip warn">{tr('From {day}', { day: dayMini(t.scheduledDay) })}</span>}</span>
+      <span className="row faint small num">{duration(minutesOf(t))}{t.priority > 0 && <span className={t.priority === 3 ? 'chip hot' : 'chip'}>{'!'.repeat(t.priority)}</span>}{t.dueDay && <span className={late ? 'chip bad' : undefined}>{tr('Due {day}', { day: dayMini(t.dueDay) })}</span>}{t.scheduledDay && <span className="chip warn">{tr('From {day}', { day: dayMini(t.scheduledDay) })}</span>}</span>
     </button>
   );
 }
@@ -269,7 +271,7 @@ function Head(p: { day: string; today: string; plan?: DayPlan; extra: number; ov
 }
 function Untimed({ t }: { t: Task }) {
   const { setNodeRef, listeners, isDragging } = useTaskDrag(t);
-  return <button type="button" ref={setNodeRef} {...listeners} className={cx('ut', t.status === 'done' && 'done', isDragging && 'gone')} title={t.title} onClick={() => setUi({ task: t.id })}>{t.title}</button>;
+  return <button type="button" ref={setNodeRef} {...listeners} className={cx('ut cut', t.status === 'done' && 'done', isDragging && 'gone')} title={t.title} onClick={() => setUi({ task: t.id })}>{t.title}</button>;
 }
 
 const Column = memo(function Column(p: {
@@ -290,7 +292,7 @@ const Column = memo(function Column(p: {
   return (
     <div className={cx('column', isToday && 'now')} data-drop="time" data-day={p.day} data-testid={`day-${p.day}`} style={{ height: 1440 * PX }}
       onDoubleClick={(e) => { if (e.target === e.currentTarget || (e.target as HTMLElement).classList.contains('band')) p.onCreate(snap((e.clientY - e.currentTarget.getBoundingClientRect().top) / PX - 7)); }}>
-      {p.plan?.work && band('work', p.plan.work.start, p.plan.work.end, tr('Work hours'))}
+      {p.plan?.work && band('work', p.plan.work.start, p.plan.work.end)}
       {w && band('sleep', Math.max(0, lastBed), w.start, tr('Sleep'))}
       {n && band('wind', 1440 + n.windDownOffset, 1440 + Math.min(0, n.bedOffset), tr('Wind-down'))}
       {n && n.bedOffset < 0 && band('sleep', 1440 + n.bedOffset, 1440, tr('Sleep'))}
@@ -331,7 +333,7 @@ function Block(p: { i: Item; day: string; lane: number; of: number; half: '' | '
   );
 }
 
-const kinds = (): readonly (readonly [BlockKind | 'task', string])[] => [['task', tr('Task')], ['event', tr('Event')], ['work', tr('Work')], ['focus', tr('Quiet time')], ['personal', tr('Personal')]];
+const kinds = (): readonly (readonly [BlockKind | 'task', string])[] => [['task', tr('Task')], ['event', tr('Event')], ['work', tr('Work')], ['focus', tr('Focus')], ['personal', tr('Personal')]];
 
 /** New item from a double click, or an existing block. */
 function EditSlot({ e, onClose }: { e: Edit; onClose: () => void }) {

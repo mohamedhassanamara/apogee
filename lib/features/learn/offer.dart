@@ -14,7 +14,7 @@ import '../../domain/entities/entities.dart';
 final offersOnProvider = Provider((_) => true);
 
 /// Offers a tutorial once, when a feature is opened for the first time: at most one a day, never on the first day and
-/// never while a session or a routine runs. A tool somebody just added may always ask.
+/// never while a session or a routine runs.
 class TutorialOffer extends ConsumerStatefulWidget {
   const TutorialOffer(this.path, {super.key, required this.child});
   final String path;
@@ -35,12 +35,10 @@ class _TutorialOfferState extends ConsumerState<TutorialOffer> {
     if (!ref.read(offersOnProvider) || ref.read(practiceProvider)) return;
     final app = ref.app, s = app.settings.current, today = app.clock.today;
     if (!s.flag('onboarded') || s.strings('learned').contains(t.id) || s.strings('offered').contains(t.id)) return;
-    final added = ref.read(justAddedProvider) == t.tool && t.tool != null;
-    if (!added && (s.text('tipDay') == today || s.text('firstDay') == today)) return;
+    if ((s.text('tipDay') == today || s.text('firstDay') == today)) return;
     final focus = await app.store.list<FocusSession>(where: "status IN ('running','paused')");
     final run = await app.store.list<RoutineRun>(where: "status = 'running'");
     if (focus.isNotEmpty || run.isNotEmpty || !mounted) return;
-    ref.read(justAddedProvider.notifier).set(null);
     await app.run('learn.offer', {'id': t.id});
     // The page is there first, so it is clear what the question is about.
     await Future<void>.delayed(Motion.emphasized);

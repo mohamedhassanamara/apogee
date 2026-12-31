@@ -2,7 +2,6 @@ import 'dart:async';
 import 'dart:convert';
 
 import '../core/i18n/tr.dart';
-import '../data/commands/clarity_commands.dart' show calmTaskId;
 import '../data/commands/commands.dart';
 import '../data/errors.dart';
 import '../data/read/now.dart';
@@ -35,7 +34,7 @@ abstract final class WidgetSnapshot {
         'locked': tr('Hidden while Apogee is locked'),
         'free': tr('Nothing is waiting'),
         'noHabits': tr('No habits today'),
-        'priorities': tr('done'),
+        'priorities': tr('priorities'),
         'kept': tr('kept'),
         'days': tr('{n, plural, =0{No streak yet} one{day streak} other{days streak}}', {'n': station.streak.current}),
         'secured': tr('Today counts'),
@@ -107,10 +106,9 @@ abstract final class WidgetSnapshot {
     final checks = {
       for (final c in await store.list<CheckIn>(where: 'logical_day = ?', args: [day])) c.kind,
     };
-    final before = !today
-        ? null
-        : (await store.list<CheckIn>(where: "logical_day = ? AND kind = 'evening'", args: [Day.add(day, -1)])).firstOrNull;
-    final any = await store.scalar("SELECT EXISTS(SELECT 1 FROM tasks WHERE status IN ('todo','inbox') AND deleted_at IS NULL)") == 1;
+    final runs = {
+      for (final r in await store.list<RoutineRun>(where: "logical_day = ? AND status = 'done'", args: [day])) r.routineId,
+    };
     final focus = !today ? null : (await store.list<FocusSession>(where: "status IN ('running','paused')")).firstOrNull;
     final run = !today ? null : (await store.list<RoutineRun>(where: "status IN ('running','paused')")).firstOrNull;
     final first = today ? clock.logicalMinuteOf(clock.now()) : clock.dayStartMin, last = 1440 + clock.dayStartMin;
@@ -131,12 +129,10 @@ abstract final class WidgetSnapshot {
       final item = resolveNow(
         plan: plan,
         minute: m,
-        chosen: priorities,
+        priorities: priorities,
         launched: checks.contains(CheckInKind.morning),
-        closed: checks.contains(CheckInKind.evening),
-        suggested: before?.nextTaskId,
-        calm: today ? calmTaskId(app.settings.current.map('calm'), day) : null,
-        anyTasks: any,
+        landed: checks.contains(CheckInKind.evening),
+        doneRoutines: runs,
         focus: timing ? focus : null,
         run: run,
       );
@@ -151,7 +147,7 @@ abstract final class WidgetSnapshot {
     final s = n.slot, t = n.task;
     final (String label, String title, String detail, String path) = switch (n.kind) {
       NowKind.focus => (
-        tr('In session'),
+        tr('In focus'),
         await focusTitle(app, n.focus!),
         n.focus!.pausedAt != null
             ? tr('Paused')
@@ -164,19 +160,19 @@ abstract final class WidgetSnapshot {
         tr('Step {n}', {'n': n.run!.stepIndex + 1}),
         '/player',
       ),
-      NowKind.capture => (tr('Start here'), tr('Write down one thing you want done'), '', '/today'),
-      NowKind.choose => (tr('Your day'), tr('Choose your 3'), '', '/choose'),
-      NowKind.task => (
-        tr('Do this now'),
+      NowKind.launch => (tr('Morning launch'), tr('Set the course for today'), '', '/launch'),
+      NowKind.landing => (tr('Evening landing'), tr('Bring the day in'), '', '/landing'),
+      NowKind.routine => (tr('Now'), s!.title, '${hhmm(s.start)} – ${hhmm(s.end)}', '/routine/${s.id}'),
+      NowKind.task => (tr('Now'), t!.title, tr('until {time}', {'time': hhmm(s!.end)}), '/task/${t.id}'),
+      NowKind.block => (tr('Now'), s!.title, tr('until {time}', {'time': hhmm(s.end)}), '/plan'),
+      NowKind.suggestion => (
+        tr('Suggested next'),
         t!.title,
-        s != null
-            ? tr('planned for {time}', {'time': hhmm(s.start)})
-            : (t.estimateMin == null ? '' : tr('about {time}', {'time': durationText(t.estimateMin!)})),
-        '/today',
+        t.estimateMin == null ? '' : tr('about {time}', {'time': durationText(t.estimateMin!)}),
+        '/task/${t.id}',
       ),
-      NowKind.done => (tr('Well done'), tr('Everything you chose is finished'), '', '/today'),
-      NowKind.close => (tr('Evening'), tr('Close the day'), '', '/close'),
-      NowKind.closed => (tr('Day closed'), tr('That was enough for today'), '', '/today'),
+      NowKind.later => (tr('Up next at {time}', {'time': hhmm(s!.start)}), s.title, '', t == null ? '/plan' : '/task/${t.id}'),
+      NowKind.clear => (tr('Now'), tr('Nothing is waiting'), '', '/today'),
     };
     return {'at': 0, 'kind': n.kind.name, 'label': label, 'title': title, 'detail': detail, 'path': path};
   }
@@ -186,7 +182,7 @@ Future<String> focusTitle(AppCommands app, FocusSession f) async {
   final task = f.taskId == null ? null : await app.store.get<Task>(f.taskId!);
   if (task != null) return task.title;
   final book = f.bookId == null ? null : await app.store.get<Book>(f.bookId!);
-  return book?.title ?? (f.intention.isEmpty ? tr('Session') : f.intention);
+  return book?.title ?? (f.intention.isEmpty ? tr('Focus session') : f.intention);
 }
 
 /// Taps on habit buttons wait in the App Group until the app runs, then become ordinary commands.
@@ -253,7 +249,7 @@ class WidgetService {
         ? null
         : {
             'id': f.id,
-            'title': app.settings.current.flag('faceId') ? tr('Session') : await focusTitle(app, f),
+            'title': app.settings.current.flag('faceId') ? tr('Focus session') : await focusTitle(app, f),
             'countUp': f.countUp,
             'start': f.startedAt + f.pausedMs,
             'end': FocusTimer.endsAt(f),
@@ -261,7 +257,7 @@ class WidgetService {
             'pausedSec': f.pausedAt == null ? null : (f.countUp ? FocusTimer.elapsedMs(f, now) ~/ 1000 : FocusTimer.remainingSec(f, now)),
             'paused': tr('Paused'),
             'over': tr('Time is up'),
-            'label': tr('In session'),
+            'label': tr('In focus'),
           };
     final key = jsonEncode(state);
     if (key == _lastFocus) return;

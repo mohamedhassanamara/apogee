@@ -9,7 +9,7 @@ import '../../domain/entities/entities.dart';
 import 'art.dart';
 import 'art.gen.dart';
 import 'station_scene.dart';
-import 'station_page.dart';
+import 'station_tab.dart';
 
 /// Tap one module, then another: they change places. Decorations belong to the chosen module.
 class ArrangePage extends ConsumerStatefulWidget {

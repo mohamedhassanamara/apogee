@@ -110,7 +110,7 @@ void registerRules(Map<String, CommandSpec> r) {
       case RuleAction.startFocus:
         if (await activeFocus(tx) != null) throw RuleSkipped(Rules.reasons.focusBusy);
         await startFocus(tx, {'plannedMin': x['plannedMin']});
-        said = Msg('Started a session of {n} minutes', {'n': x['plannedMin']! as int});
+        said = Msg('Started a focus session of {n} minutes', {'n': x['plannedMin']! as int});
       case RuleAction.startRoutine:
         if (await activeRun(tx) != null) throw RuleSkipped(Rules.reasons.routineBusy);
         final routine = await tx.need<Routine>(x['routineId']);

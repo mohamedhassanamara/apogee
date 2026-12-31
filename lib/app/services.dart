@@ -75,7 +75,6 @@ class AppServices {
 
     Device.onOpen(() => unawaited(opened()));
     await opened();
-    if (app.settings.current.flag('whatChanged')) _open('/changed');
     await HealthImport.run(app);
     ref.onDispose(() {
       _notes?.dispose();
@@ -107,7 +106,7 @@ Future<bool> ensureNotifications(BuildContext context, WidgetRef ref, {required 
     context,
     title: tr('Allow reminders?'),
     body:
-        '$why ${tr('Apogee sends at most {n} a day, never while you sleep or during a session.', {'n': app.settings.current.integer('notifyMax')})}',
+        '$why ${tr('Apogee sends at most {n} a day, never during your sleep hours or a focus session.', {'n': app.settings.current.integer('notifyMax')})}',
     action: tr('Continue'),
   );
   if (!yes) return false;

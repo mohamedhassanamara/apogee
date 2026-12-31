@@ -8,7 +8,6 @@ import '../../app/providers.dart';
 import '../../app/screen_service.dart';
 import '../../app/services.dart';
 import '../../core/ui.dart';
-import '../../domain/content/tools.dart';
 import '../../domain/entities/entities.dart';
 import '../../domain/reading/reading.dart';
 import '../../domain/screentime/screentime.dart';
@@ -16,22 +15,21 @@ import '../../domain/screentime/shield_plan.dart';
 import '../../domain/time/day.dart';
 import '../../platform/device.dart';
 import '../../platform/screen_time.dart';
-import '../tools/tool_menu.dart';
 
 class ScreenTimePage extends ConsumerWidget {
   const ScreenTimePage({super.key});
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final groups = ref.watch(screenProvider).value, st = ref.watch(screenStatusProvider), today = ref.watch(todayProvider);
-    if (groups == null) return AppPage(title: tr('Social media limits'), children: const [Skeleton(height: 200)]);
+    if (groups == null) return AppPage(title: tr('Screen time'), children: const [Skeleton(height: 200)]);
     final manual = !st.measuring, series = ref.watch(screenSeriesProvider).value;
     final observing = groups.where((g) => g.observing).toList();
     return AppPage(
-      title: tr('Social media limits'),
+      title: tr('Screen time'),
       subtitle: manual
           ? tr('Enter your minutes once a day. You find them in iOS Settings, under Screen Time. This version does not block apps.')
           : null,
-      actions: [const ToolMenu(ToolKey.social)],
+      actions: [AppIconButton(LucideIcons.info, label: tr('How it works'), onTap: () => _about(context, st.mode))],
       bottomPadding: Space.xxxl,
       children: [
         if (st.mode != ScreenMode.manual && !st.allowed) const _Permission(),
@@ -91,10 +89,6 @@ class ScreenTimePage extends ConsumerWidget {
           ],
           if (st.mode == ScreenMode.ios && st.allowed) const _Exact(),
           if (!manual) const _Blocks(),
-          Padding(
-            padding: const EdgeInsets.only(top: Space.md),
-            child: AppButton(tr('How it works'), kind: ButtonKind.ghost, onTap: () => _about(context, st.mode)),
-          ),
         ],
         if (kDebugMode && st.mode == ScreenMode.fake && groups.isNotEmpty) _Simulate(groups),
       ],
@@ -529,7 +523,7 @@ class ReclaimedCard extends ConsumerWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(tr('Less than in your first week'), style: context.t.label.copyWith(color: context.c.successText)),
+            Text(tr('Won back this week'), style: context.t.label.copyWith(color: context.c.successText)),
             const SizedBox(height: Space.xs),
             AnimatedNumber(min, format: (v) => '≈ ${durationText(v.round())}', style: context.t.number(34)),
             const SizedBox(height: Space.xs),
@@ -607,7 +601,7 @@ class _Blocks extends ConsumerWidget {
             ),
             SwitchRow(
               icon: LucideIcons.timer,
-              title: tr('Sessions'),
+              title: tr('Focus sessions'),
               detail: tr('Opens again when the session ends'),
               value: s.flag('blockFocus'),
               onChanged: (v) => ref.set('blockFocus', v),

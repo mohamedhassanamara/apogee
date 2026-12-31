@@ -7,18 +7,17 @@ import 'package:flutter_test/flutter_test.dart';
 import 'ui_harness.dart';
 
 const mainPaths = [
-  '/today', '/plan?view=inbox', '/plan?view=days', '/plan?view=goals', '/progress', '/focus', '/station', '/me', '/choose', '/close', //
-  '/overwhelmed',
-  '/tools',
-  '/tool/habits',
-  '/my-plan',
-  '/how',
-  '/learn',
-  '/learn/method',
-  '/changed',
-  '/habits',
-  '/routines',
-  '/advanced',
+  '/today',
+  '/plan?view=today',
+  '/plan?view=inbox',
+  '/plan?view=day',
+  '/plan?view=habits',
+  '/plan?view=goals',
+  '/focus',
+  '/station',
+  '/me',
+  '/launch',
+  '/landing',
   '/sleep',
   '/books',
   '/sport',
@@ -33,6 +32,8 @@ const mainPaths = [
   '/habit-edit',
   '/routine-new',
   '/mission',
+  '/learn',
+  '/learn/flight',
   '/review', '/insights', '/settings', '/data', '/automations', '/archive',
 ];
 

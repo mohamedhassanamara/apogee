@@ -5,13 +5,11 @@ import '../../app/actions.dart';
 import '../../app/format.dart';
 import '../../app/providers.dart';
 import '../../core/ui.dart';
-import '../session/session_page.dart';
-import '../../domain/content/tools.dart';
 import '../../domain/entities/entities.dart';
 import '../../domain/reading/reading.dart';
 import '../../domain/time/day.dart';
+import '../focus/start.dart';
 import '../goals/goals_view.dart' show ColorPicker;
-import '../tools/tool_menu.dart';
 
 double bookEnd(Book b) => b.mode == BookMode.percent ? 100 : b.totalPages.toDouble();
 double bookShare(Book b) => bookEnd(b) <= 0 ? 0 : (b.position / bookEnd(b)).clamp(0, 1);
@@ -82,13 +80,12 @@ class LibraryPage extends ConsumerWidget {
           'books.add',
           child: AppIconButton(LucideIcons.plus, label: tr('Add a book'), onTap: () => editBook(context, ref)),
         ),
-        const ToolMenu(ToolKey.reading),
       ],
       children: [
         if (books != null && books.isEmpty)
           EmptyState(
             icon: LucideIcons.library,
-            title: tr('No books yet'),
+            title: tr('Your library is empty'),
             body: tr('Add the book you are reading. Apogee keeps your place and works out when you will finish.'),
             action: tr('Add a book'),
             onAction: () => editBook(context, ref),
@@ -185,7 +182,7 @@ class BookPage extends ConsumerWidget {
                   child: AppButton(
                     tr('Read now'),
                     icon: LucideIcons.play,
-                    onTap: () => startSession(context, ref, bookId: id),
+                    onTap: () => startFocusOn(context, ref, bookId: id),
                   ),
                 ),
               ],

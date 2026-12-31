@@ -176,6 +176,7 @@ class _TutorialPageState extends ConsumerState<TutorialPage> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (p == n) n.go(t!.steps[at].at!);
       moving = false;
+      unawaited(_reveal(t!.steps[at].ring));
     });
   }
 
@@ -207,6 +208,48 @@ class _TutorialPageState extends ConsumerState<TutorialPage> {
     target.value = next.ring.join(' ');
     p!.go(next.at!);
     moving = false;
+    unawaited(_reveal(next.ring));
+  }
+
+  /// Long pages only build what is near the screen. This turns the page until what the step points at is there.
+  Future<void> _reveal(List<String> ring) async {
+    if (ring.isEmpty) return;
+    final now = (p, step);
+    double? was;
+    for (var i = 0; i < 16; i++) {
+      await Future<void>.delayed(i < 4 ? Motion.standard : Motion.instant);
+      final page = p?.container.read(rootKeyProvider).currentContext;
+      if (!mounted || page == null || (p, step) != now || stage != _Stage.practice) return;
+      final (there, list) = _look(page as Element, ring);
+      if (there || list == null) return;
+      // A page that is still loading gets a moment before anything moves.
+      if (i < 3) continue;
+      final at = list.position;
+      if (was == null) {
+        was = at.pixels;
+        at.jumpTo(0);
+      } else if (at.pixels < at.maxScrollExtent) {
+        at.jumpTo((at.pixels + at.viewportDimension * 0.7).clamp(0, at.maxScrollExtent));
+      } else {
+        return at.jumpTo(was.clamp(0, at.maxScrollExtent));
+      }
+    }
+  }
+
+  /// Whether one of these names is on the page in front, and the list that page scrolls with.
+  static (bool, ScrollableState?) _look(Element page, List<String> ring) {
+    var there = false;
+    ScrollableState? list;
+    void look(Element e) {
+      // Pages behind the visible one stand still.
+      if (there || !TickerMode.getValuesNotifier(e).value.enabled) return;
+      if (e.widget case Anchor(:final id) when ring.contains(id)) there = true;
+      if (e case StatefulElement(state: final ScrollableState x) when list == null && x.axisDirection == AxisDirection.down) list = x;
+      e.visitChildren(look);
+    }
+
+    page.visitChildren(look);
+    return (there, list);
   }
 
   Future<void> _skip() async {
@@ -262,7 +305,6 @@ class _TutorialPageState extends ConsumerState<TutorialPage> {
   );
 
   Widget _done(Tutorial t) {
-    final off = t.tool != null && !ref.watch(settingsProvider).tool(t.tool!);
     return AppPage(
       title: tr('That is all there is to it'),
       subtitle: trMsg(t.title),
@@ -271,10 +313,10 @@ class _TutorialPageState extends ConsumerState<TutorialPage> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           AppButton(
-            t.tool == null ? tr('Do it for real') : tr('Set it up for real'),
+            tr('Do it for real'),
             expand: true,
             onTap: () {
-              final to = off ? '/tool/${t.tool!.name}' : t.setup, r = GoRouter.of(context);
+              final to = t.setup, r = GoRouter.of(context);
               tabPaths.contains(Uri.parse(to).path) ? r.go(to) : r.pushReplacement(to).ignore();
             },
           ),

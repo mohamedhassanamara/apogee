@@ -54,7 +54,7 @@ class IosNotes implements NoteGateway {
       for (final a in actions)
         DarwinNotificationAction.plain(a, switch (a) {
           'done' => tr('Done'),
-          'minimum' => tr('Small version'),
+          'minimum' => tr('Minimum version'),
           _ => tr('Snooze 10 minutes'),
         }),
     ],
@@ -241,7 +241,7 @@ class NoteScheduler {
         ScheduledNote(
           id: 800001,
           at: FocusTimer.endsAt(f),
-          title: tr('Time is up'),
+          title: tr('Focus finished'),
           body: tr('A {n} minute break now helps the next session.', {'n': f.breakMin}),
           payload: jsonEncode({'path': '/focus'}),
           timeSensitive: true,

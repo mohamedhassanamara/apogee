@@ -6,11 +6,11 @@ import '../../core/ui.dart';
 import '../../domain/content/juno.dart';
 import '../../domain/entities/entities.dart';
 import '../../domain/time/day.dart';
-import '../session/soundscape.dart' show soundscapes;
+import '../focus/soundscape.dart' show soundscapes;
 import 'art.dart';
 import 'art.gen.dart';
 import 'juno.dart';
-import 'station_page.dart';
+import 'station_tab.dart';
 
 class ShopPage extends ConsumerWidget {
   const ShopPage({super.key});
@@ -21,7 +21,7 @@ class ShopPage extends ConsumerWidget {
     final rewards = of(ShopKind.reward);
     return AppPage(
       title: tr('Shop'),
-      subtitle: tr('Coins arrive when you complete a day or reach a level. Nothing here costs money.'),
+      subtitle: tr('Coins come from real progress. Nothing here costs money.'),
       actions: [CoinChip(coins)],
       children: [
         SectionHeader(tr('Your own rewards'), top: 0, action: rewards.isEmpty ? null : tr('Add'), onAction: () => _edit(context, null)),
@@ -51,7 +51,7 @@ class ShopPage extends ConsumerWidget {
           (ShopKind.outfit, tr('For Juno')),
           (ShopKind.decoration, tr('For the station')),
           (ShopKind.theme, tr('Colours')),
-          (ShopKind.soundscape, tr('Session sounds')),
+          (ShopKind.soundscape, tr('Focus sounds')),
           (ShopKind.boost, tr('Boost')),
         ]) ...[
           SectionHeader(title),
@@ -250,7 +250,7 @@ class _ItemSheet extends ConsumerWidget {
             ShopKind.outfit => tr('Juno wears it everywhere, also on the laptop.'),
             ShopKind.decoration => tr('Appears on your station. You can place it under Arrange the station.'),
             ShopKind.theme => tr('Changes the main colour of the whole app.'),
-            ShopKind.soundscape => tr('A new sound for your sessions. Choose it under More while a session runs.'),
+            ShopKind.soundscape => tr('A new sound for focus sessions. Choose it on the Focus tab.'),
             ShopKind.boost => tr('Everything you do today brings half as much XP on top. Once a week.'),
           },
           style: context.t.secondary,
@@ -297,7 +297,7 @@ class _ItemSheet extends ConsumerWidget {
             onTap: () => ref.act('shop.equip', {'id': i.id, 'on': !i.equipped}, true),
           )
         else
-          Notice(tr('Yours. Choose it under More while a session runs.'), icon: LucideIcons.check),
+          Notice(tr('Yours. Choose it on the Focus tab.'), icon: LucideIcons.check),
         if (i.custom) ...[
           const SizedBox(height: Space.sm),
           Row(
@@ -368,7 +368,7 @@ class _RewardFormState extends ConsumerState<_RewardForm> {
       const SizedBox(height: Space.xs),
       NumberStepper(value: price, min: 10, max: 5000, step: 10, label: tr('Price in coins'), onChanged: (v) => setState(() => price = v)),
       const SizedBox(height: Space.sm),
-      Text(tr('A completed day brings 40 coins, a new level 60.'), style: context.t.secondary),
+      Text(tr('A good day brings roughly 30 to 50 coins.'), style: context.t.secondary),
       const SizedBox(height: Space.lg),
       AppButton(tr('Save'), expand: true, onTap: title.text.trim().isEmpty ? null : save),
     ],

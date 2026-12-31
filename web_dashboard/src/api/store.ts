@@ -532,3 +532,11 @@ export function useList<K extends EntityName>(type: K, keep?: (e: EntityMap[K]) 
 }
 export const useToday = () => useApp((s) => s.phone?.today ?? '1970-01-01');
 export const useOnline = () => useApp((s) => s.connection === 'online');
+
+/** One click to a running timer. A session that already runs is opened instead. */
+export async function startSession(taskId: string, min: number): Promise<boolean> {
+  const s = state(), cur = activeFocus(s.tables, s.wall);
+  if (!cur) return focusAct('start', { taskId, plannedMin: min, breakMin: min >= 50 ? 10 : 5 });
+  if (cur.taskId !== taskId) toast(tr('This session is still running. Finish it first.'));
+  return true;
+}

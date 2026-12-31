@@ -37,7 +37,7 @@ All paths start with `/api/v1`.
 | DELETE | `/session` | Disconnect this browser for good |
 | POST | `/stop` | End Mission Control, so the phone may be locked while a session on the laptop carries on alone |
 | GET | `/bootstrap` | Everything the dashboard needs at the start |
-| GET | `/state` | Day, settings (with the tools that are on, the game mode, finished tutorials), station, sleep average |
+| GET | `/state` | Day, settings (with the finished practices and the usual focus length), station, sleep average |
 | GET | `/entities/<type>` | All entries of one type |
 | GET | `/entities/<type>/<id>` | One entry |
 | POST | `/entities/<type>` | Create: `{data, id?, opId?}` |
@@ -78,7 +78,7 @@ The answer holds `opId`, `value`, `label` (what happened, in words), `changes`, 
 | Focus and work | `focus.start`, `focus.pause`, `focus.resume`, `focus.extend`, `focus.finish`, `focus.cancel`, `focus.sync`, `work.start`, `work.stop`, `work.log` |
 | Screen time without measuring | `screen.manual` |
 | Body and books | `sleep.plan`, `sleep.shift`, `sleep.stopShift`, `sleep.log`, `workout.log`, `book.create`, `book.status`, `reading.log` |
-| Day and review | `calm.start`, `calm.end`, `learn.done`, `learn.offer`, `checkin.morning`, `checkin.evening`, `day.lowPower`, `review.save` |
+| Day and review | `learn.done`, `learn.offer`, `checkin.morning`, `checkin.evening`, `day.lowPower`, `review.save` |
 | Game | `shop.buy`, `shop.equip`, `reward.save`, `reward.delete`, `station.arrange` |
 | Rules and import | `rule.save`, `ai.import` |
 | General | `entity.create`, `entity.update`, `entity.updateMany`, `entity.delete`, `entity.restore`, `settings.set`, `undo` |

@@ -7,22 +7,17 @@ import '../../core/ui.dart';
 import '../../domain/entities/entities.dart';
 import '../../domain/tasks/capture_parser.dart';
 import '../../domain/tasks/recurrence.dart';
-import '../../domain/tasks/vague.dart';
 import '../../domain/time/day.dart';
 
-Future<void> showCapture(BuildContext context, {String? projectId, String? day, bool today = false}) => showAppSheet<void>(
+Future<void> showCapture(BuildContext context, {String? projectId, String? day}) => showAppSheet<void>(
   context,
-  title: today ? tr('What do you want to get done?') : null,
-  builder: (_) => CaptureForm(projectId: projectId, day: day, today: today),
+  builder: (_) => CaptureForm(projectId: projectId, day: day),
 );
 
 /// One line, understood on the device. Every recognised part is a chip that can be switched back to plain text.
 class CaptureForm extends ConsumerStatefulWidget {
-  const CaptureForm({super.key, this.projectId, this.day, this.today = false});
+  const CaptureForm({super.key, this.projectId, this.day});
   final String? projectId, day;
-
-  /// Straight into today's 3, for someone who has nothing yet.
-  final bool today;
   @override
   ConsumerState<CaptureForm> createState() => _CaptureFormState();
 }
@@ -36,7 +31,6 @@ class _CaptureFormState extends ConsumerState<CaptureForm> {
   @override
   void dispose() {
     text.dispose();
-    first.dispose();
     focus.dispose();
     super.dispose();
   }
@@ -61,11 +55,6 @@ class _CaptureFormState extends ConsumerState<CaptureForm> {
     PartKind.recurrence: LucideIcons.repeat,
   };
 
-  final first = TextEditingController();
-
-  /// The task that was just saved and sounds open. It gets one optional question; closing the sheet is a fine answer.
-  Task? saved;
-  var where = '';
   static bool _several(String s) => s.trim().split('\n').where((l) => l.trim().isNotEmpty).length > 1;
 
   Future<void> save({required bool more}) async {
@@ -79,21 +68,13 @@ class _CaptureFormState extends ConsumerState<CaptureForm> {
       if (r != null) navigator.pop();
       return;
     }
-    final title = CaptureParser(today: ref.read(todayProvider)).parse(text.text.trim(), ignore: ignore).title;
-    final ask = !more && ref.read(settingsProvider).flag('askFirstStep') && Vague.isVague(title);
     final r = await act(app, 'task.capture', {
       'text': text.text.trim(),
       'ignore': ignore.toList(),
-      if (widget.today) 'today': true,
       'data': {'projectId': ?widget.projectId, 'scheduledDay': ?widget.day},
-    }, more || ask);
+    }, more);
     if (r == null || !mounted) return;
-    if (ask) {
-      setState(() {
-        saved = Task.fromJson((r.value! as Map).cast<String, Object?>());
-        where = trMsg(r.label);
-      });
-    } else if (more) {
+    if (more) {
       setState(() {
         added++;
         text.clear();
@@ -105,51 +86,8 @@ class _CaptureFormState extends ConsumerState<CaptureForm> {
     }
   }
 
-  Future<void> addStep() async {
-    final navigator = Navigator.of(context), step = first.text.trim();
-    if (step.isNotEmpty && await ref.act('task.stuck', {'id': saved!.id, 'choice': 'firstStep', 'text': step}) == null) return;
-    navigator.pop();
-  }
-
-  Widget _question(Task t) => Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [
-      Semantics(
-        liveRegion: true,
-        child: Row(
-          children: [
-            Icon(LucideIcons.check, size: 20, color: context.c.successText),
-            const SizedBox(width: Space.sm),
-            Expanded(child: Text('${t.title}  ·  $where', style: context.t.bodyStrong)),
-          ],
-        ),
-      ),
-      const SizedBox(height: Space.lg),
-      AppField(
-        controller: first,
-        autofocus: true,
-        label: tr('What is the first small step?'),
-        hint: tr('For example: open the folder'),
-        action: TextInputAction.done,
-        onChanged: (_) => setState(() {}),
-        onSubmitted: (_) => addStep(),
-      ),
-      const SizedBox(height: Space.lg),
-      Row(
-        children: [
-          Expanded(
-            child: AppButton(tr('Not needed'), kind: ButtonKind.tonal, onTap: () => Navigator.pop(context)),
-          ),
-          const SizedBox(width: Space.sm),
-          Expanded(child: AppButton(tr('Add step'), onTap: first.text.trim().isEmpty ? null : addStep)),
-        ],
-      ),
-    ],
-  );
-
   @override
   Widget build(BuildContext context) {
-    if (saved case final t?) return _question(t);
     final leading = text.text.length - text.text.trimLeft().length;
     final c = CaptureParser(today: ref.watch(todayProvider)).parse(text.text.trimLeft(), ignore: ignore);
     final parts = [...c.parts]..sort((a, b) => a.start.compareTo(b.start));
@@ -184,8 +122,8 @@ class _CaptureFormState extends ConsumerState<CaptureForm> {
             child: parts.isEmpty && off.isEmpty
                 ? Text(
                     empty
-                        ? tr('For example: Send report tomorrow 3pm')
-                        : tr('Goes to your Inbox. You can add a day or a time, like "tomorrow 3pm".'),
+                        ? tr('Try: Send report tomorrow 3pm 45m #work !high')
+                        : tr('Goes to your inbox. Add a day, a time or a length if you like.'),
                     style: context.t.caption,
                   )
                 : Wrap(

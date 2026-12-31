@@ -14,23 +14,22 @@ void shootEntry(String name, Size size, Brightness b) {
   testWidgets('$dir welcome', (t) async {
     final u = await UiHarness.start(t, size: size, brightness: b, onboarded: false);
     await u.shot('$dir/w1');
-    await u.tap(find.text('Let\'s start'));
-    await u.tap(find.text('Pass my exams').last);
+    await u.tap(find.text('Move more'));
+    await u.tap(find.text('Sleep better'));
+    await u.tap(find.text('Continue'));
     await u.shot('$dir/w2');
-    await u.tap(find.text('Next'));
-    await t.enterText(find.byType(TextField).first, 'List the topics I have to study');
-    await u.settle(2);
+    await u.tap(find.text('Continue'));
+    await u.tap(find.text('Feel rested most mornings'));
     await u.shot('$dir/w3');
-    await u.tap(find.text('Next'));
-    await u.tap(find.text('My phone distracts me'));
-    await u.shot('$dir/w4');
-    await u.tap(find.text('Next'));
+    await t.enterText(find.byType(TextField).last, 'Buy a real alarm clock');
+    await u.tap(find.text('Work out'));
+    await u.tap(find.text('Continue'));
     await u.tap(find.text('18 or older'));
+    await u.shot('$dir/w4');
+    await u.tap(find.text('Show me tomorrow'));
     await u.shot('$dir/w5');
-    await u.tap(find.text('See my plan'));
-    await u.shot('$dir/w5-plan');
     expect(t.takeException(), isNull);
-    await u.tap(find.text('Start with my first step'));
+    await u.tap(find.text('Start'));
     await u.shot('$dir/w6-today');
     expect(t.takeException(), isNull);
     await u.end();
@@ -52,7 +51,7 @@ void shootEntry(String name, Size size, Brightness b) {
         ),
       ],
     );
-    for (final p in ['me', 'insights', 'settings', 'data', 'archive', 'review', 'mission']) {
+    for (final p in ['me', 'insights', 'settings', 'data', 'archive', 'mission-tour', 'review', 'mission']) {
       await u.go('/$p');
       await u.shot('$dir/p-$p');
       expect(t.takeException(), isNull, reason: p);

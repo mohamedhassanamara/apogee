@@ -57,3 +57,11 @@ Choices made where the brief was open, newest last.
 53. **A late session belongs to the day it began.** A closed day gets its altitude, kept count and quests worked out again. Rules only react when the session ended within the last five minutes.
 54. **"Allow once" stays "allow once".** Such a browser keeps the timer in the open tab only, and the phone asks for a new code when Mission Control starts again.
 55. **Breaks live on the wall only.** Nothing is recorded for them. A break starts when at least half of the planned time was focus.
+56. **The five tabs and the Bridge stay.** A version with three tabs and tools that were off by default (branch `feature/clarity-redesign`) was tried and rejected: it looked like a hobby, not like a control station. Tutorials explain the station instead of hiding it.
+57. **Everything is visible from the first day.** Modules no longer appear one by one over ten days. Today offers one practice a day instead.
+58. **Fixes kept from that version:** Start runs the timer in one tap, a finished task leads to the next priority, "Just 5 minutes", "I'm stuck", new tasks are visible on Today at once ("Also today", "Inbox"), and social media is named next to Screen time.
+59. **The usual focus length is the last one chosen** (setting `focusMin`). A task with a shorter estimate gets the shorter time.
+60. **Tutorials live in one file**, `design/tutorials.json`, for both screens. A step names an element and the command that finishes it. Tests fail when either is gone, or when a main feature has no tutorial.
+61. **Practices never touch real data.** The phone runs the real screens on a second database in memory, without notifications or alarms. The laptop answers itself from `practice.gen.json`, so no request leaves the browser except "this practice is done".
+62. **At most one offer a day, phone and laptop together, once per practice**, never on the first day by a page and never during a session or a routine. The card on Today is the exception: it may start on day one.
+63. **No change to the database tables.** Settings the three-tab version wrote are ignored, and its reminders and widgets open the matching tab.

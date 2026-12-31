@@ -1,7 +1,6 @@
 import 'dart:io';
 
 import 'package:apogee/core/ui.dart';
-import 'package:apogee/domain/content/tools.dart';
 import 'package:apogee/domain/content/tutorials.gen.dart';
 import 'package:apogee/features/learn/learn_page.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -14,9 +13,13 @@ void main() {
 
   test('every major feature and every tool has a tutorial', () {
     final own = {for (final t in phone) t.id};
-    expect(own, containsAll(['method', 'capture', 'choose', 'session', 'stuck', 'close', 'goals', 'progress', 'laptop']));
-    expect(own, containsAll([for (final t in tools) t.tutorial]), reason: 'A new tool needs a tutorial in design/tutorials.json');
-    expect({for (final t in phone) t.tool}.nonNulls.toSet(), ToolKey.values.toSet());
+    expect(
+      own,
+      containsAll([
+        'flight', 'today', 'capture', 'launch', 'focus', 'stuck', 'landing', 'day', 'goals', 'habits', 'routines', 'sleep', 'social', //
+        'reading', 'sport', 'work', 'station', 'review', 'laptop',
+      ]),
+    );
     expect({for (final t in tutorials) t.id}.length, tutorials.length);
     for (final t in tutorials) {
       expect(t.steps.length, inInclusiveRange(2, 5), reason: t.id);
@@ -49,7 +52,7 @@ void main() {
   });
 
   testWidgets('back repeats a step, and leaving halfway leaves nothing behind', (t) async {
-    final u = await open(t, 'method'), x = by('method');
+    final u = await open(t, 'flight'), x = by('flight');
     final before = await u.real(() => dump(u));
     await read(u, 'Skip this step');
     await at(u, x, 1);
@@ -68,7 +71,7 @@ void main() {
   });
 
   testWidgets('small phone, very large text: every tutorial fits', (t) async {
-    for (final id in ['method', 'close', 'social']) {
+    for (final id in ['flight', 'landing', 'today', 'social']) {
       final u = await open(t, id, size: smallPhone, scale: 1.8);
       expect(t.takeException(), isNull, reason: id);
       for (final s in by(id).steps) {
@@ -90,7 +93,7 @@ void main() {
     await t.enterText(find.byType(TextField), 'bed');
     await u.settle(2);
     expect(find.text('Sleep and the alarm'), findsOneWidget);
-    expect(find.text('The four steps'), findsNothing);
+    expect(find.text('Your first flight'), findsNothing);
     await u.tap(find.text('Sleep and the alarm'));
     expect(find.text('When to use it'), findsOneWidget);
     await u.end();
@@ -99,7 +102,7 @@ void main() {
   testWidgets('one offer a day, once per feature, never in a session', (t) async {
     final u = await UiHarness.start(t, demo: true, offers: true);
     final offer = find.text('Not now');
-    await u.go('/habits');
+    await u.go('/work');
     await u.settle(4);
     expect(offer, findsOneWidget);
     await u.tap(offer);
@@ -110,7 +113,7 @@ void main() {
     await u.back();
     u.h.forward(days: 1);
     await u.run('day.roll');
-    await u.go('/habits');
+    await u.go('/work');
     await u.settle(4);
     expect(offer, findsNothing, reason: 'Only once');
     await u.back();

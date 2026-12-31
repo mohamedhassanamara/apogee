@@ -40,8 +40,8 @@ String factText(Fact f, {required double sleepHours}) {
   };
   final more = f.c.ratio >= 1, x = {'x': _num(f.c.ratio), 'when': when}, p = {'p': ((1 - f.c.ratio) * 100).round(), 'when': when};
   return switch (f.measure) {
-    'priorities' => more ? tr('You complete {x}× more chosen tasks {when}.', x) : tr('You complete {p}% fewer chosen tasks {when}.', p),
-    'focus' => more ? tr('You work {x}× longer in sessions {when}.', x) : tr('You work {p}% less in sessions {when}.', p),
+    'priorities' => more ? tr('You complete {x}× more priorities {when}.', x) : tr('You complete {p}% fewer priorities {when}.', p),
+    'focus' => more ? tr('You focus {x}× longer {when}.', x) : tr('You focus {p}% less {when}.', p),
     'habits' => more ? tr('You keep {x}× more habits {when}.', x) : tr('You keep {p}% fewer habits {when}.', p),
     _ => more ? tr('Your morning energy is {x}× higher {when}.', x) : tr('Your morning energy is {p}% lower {when}.', p),
   };
@@ -93,7 +93,7 @@ class _InsightsPageState extends ConsumerState<InsightsPage> {
             ),
           )
         else ...[
-          for (final x in f.facts.take(3))
+          for (final x in f.facts.take(5))
             Padding(
               padding: const EdgeInsets.only(bottom: Space.md),
               child: _FactCard(x, factText(x, sleepHours: hours)),
@@ -117,7 +117,7 @@ class _InsightsPageState extends ConsumerState<InsightsPage> {
         const SizedBox(height: Space.md),
         if (s != null) _trend(context, s[measure]!, today),
         if (reviews.isNotEmpty) ...[
-          SectionHeader(tr('Past Weekly Resets')),
+          SectionHeader(tr('Past reviews')),
           RowGroup(
             children: [
               for (final r in reviews.take(12))

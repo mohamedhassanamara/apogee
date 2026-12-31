@@ -78,22 +78,29 @@ const iconMap = <String, IconData>{
   'target': LucideIcons.target,
   'star': LucideIcons.star,
   'circle': LucideIcons.circle,
-  'bell': LucideIcons.bell,
   'sprout': LucideIcons.sprout,
 };
 
-/// Icons named by the data layer, for tools and the small lines on Today.
+/// Icons of the tutorials.
 const _lineIcons = <String, IconData>{
+  'radar': LucideIcons.radar,
+  'pencil': LucideIcons.pencil,
+  'sunrise': LucideIcons.sunrise,
+  'timer': LucideIcons.timer,
+  'life-buoy': LucideIcons.lifeBuoy,
+  'moon': LucideIcons.moon,
+  'calendar-range': LucideIcons.calendarRange,
+  'flag': LucideIcons.flag,
   'repeat-2': LucideIcons.repeat2,
   'list-ordered': LucideIcons.listOrdered,
-  'moon': LucideIcons.moon,
+  'bed': LucideIcons.bed,
   'smartphone': LucideIcons.smartphone,
   'book-open': LucideIcons.bookOpen,
   'dumbbell': LucideIcons.dumbbell,
   'briefcase': LucideIcons.briefcase,
-  'calendar': LucideIcons.calendar,
-  'circle': LucideIcons.circle,
-  'bell': LucideIcons.bell,
+  'satellite': LucideIcons.satellite,
+  'notebook-pen': LucideIcons.notebookPen,
+  'laptop': LucideIcons.laptop,
 };
 IconData lineIcon(String key) => _lineIcons[key] ?? LucideIcons.circle;
 

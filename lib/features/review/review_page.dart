@@ -8,7 +8,7 @@ import '../../core/ui.dart';
 import '../../data/read/views.dart';
 import '../../domain/entities/entities.dart';
 import '../../domain/time/day.dart';
-import '../today/ritual.dart';
+import '../today/launch.dart';
 
 final weekProvider = FutureProvider.autoDispose.family<WeekView, String>((ref, week) {
   ref.watchTypes(['task', 'habitLog', 'focusSession', 'review', 'goal', 'milestone', 'readingSession', 'workout', 'workSession']);
@@ -119,7 +119,7 @@ class _ReviewPageState extends ConsumerState<ReviewPage> {
         write(change, tr('I will try'), tr('For example: phone in the kitchen after 21:00')),
       ),
       _ => (
-        tr('What matters next week?'),
+        tr('Focus for next week'),
         tr('If only one thing moves forward, what should it be?'),
         write(
           next,
@@ -138,7 +138,7 @@ class _ReviewPageState extends ConsumerState<ReviewPage> {
       title: title,
       subtitle: subtitle,
       onBack: () => step == 0 ? context.pop() : setState(() => step--),
-      actions: [AppButton(step == 4 ? tr('Finish the Reset') : tr('Continue'), onTap: v == null ? null : _next)],
+      actions: [AppButton(step == 4 ? tr('Finish review') : tr('Continue'), onTap: v == null ? null : _next)],
       child: child,
     );
   }
@@ -155,7 +155,7 @@ class _Numbers extends ConsumerWidget {
     final tiles = [
       StatTile(icon: LucideIcons.check, label: tr('Tasks done'), value: v.sums['tasks']!, detail: compare('tasks', plain)),
       StatTile(icon: LucideIcons.repeat, label: tr('Habits kept'), value: v.sums['habits']!, detail: compare('habits', plain)),
-      StatTile(icon: LucideIcons.timer, label: tr('In sessions'), value: v.sums['focus']!, format: mins, detail: compare('focus', mins)),
+      StatTile(icon: LucideIcons.timer, label: tr('Focus'), value: v.sums['focus']!, format: mins, detail: compare('focus', mins)),
       if (v.sleepHours != null)
         StatTile(icon: LucideIcons.moon, label: tr('Sleep per night'), value: v.sleepHours! * 60, format: mins)
       else
@@ -193,9 +193,9 @@ class _Numbers extends ConsumerWidget {
             icon: LucideIcons.hourglass,
           ),
         ],
-        SectionHeader(tr('Where your time went')),
+        SectionHeader(tr('Time by area')),
         if (areas.isEmpty)
-          AppCard(child: Text(tr('Sessions, reading, workouts and work show up here.'), style: context.t.secondary))
+          AppCard(child: Text(tr('Focus sessions, reading, workouts and work show up here.'), style: context.t.secondary))
         else
           AppCard(
             child: Column(

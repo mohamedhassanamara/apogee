@@ -11,7 +11,6 @@ import { downloadFile } from '../lib/id';
 import { onTick } from '../lib/ticker';
 import { cx, Dialog } from '../ui';
 import { usePlace } from './nav';
-import { useFullGame } from './places';
 
 export function Toasts() {
   const toasts = useApp((s) => s.toasts);
@@ -40,23 +39,19 @@ function describe(e: GameEvent): { icon: typeof Award; title: string; text: stri
     case 'streak': return { icon: Flame, title: tr('{n, plural, one{# day in a row} other{# days in a row}}', { n: e.days }), text: tr('Today counts.') };
     case 'milestone': return { icon: Flag, title: tr('Milestone reached'), text: title };
     case 'goalReached': return { icon: Flag, title: tr('Goal reached'), text: title };
-    default: return { icon: Flame, title: tr('Today counts'), text: tr('You did what makes a day count.') };
+    default: return { icon: Flame, title: tr('Today counts'), text: tr('Your daily minimum is done.') };
   }
 }
 
-const STATION = new Set(['levelUp', 'rankUp', 'divisionUp', 'moduleUp', 'bossDefeated', 'questDone', 'achievement']);
 export function Celebrations() {
-  const c = useApp((s) => s.celebrations[0]), full = useFullGame();
-  // The quiet game keeps the streak and real results, and leaves out the station.
-  const quiet = !full && !!c && STATION.has(c.event.kind);
-  useEffect(() => { if (quiet) nextCelebration(); }, [quiet, c]);
+  const c = useApp((s) => s.celebrations[0]);
   const more = useApp((s) => s.celebrations.length - 1);
   useEffect(() => {
     if (!c) return;
     const t = setTimeout(nextCelebration, more > 1 ? 1200 : 2600);
     return () => clearTimeout(t);
   }, [c, more]);
-  if (!c || quiet) return null;
+  if (!c) return null;
   const d = describe(c.event);
   return (
     <button type="button" key={c.id} className="party" onClick={nextCelebration}>
@@ -115,7 +110,7 @@ export function Bell() {
         armed.current = '';
         const text = s ? tr('Time is up') : tr('Break is over');
         if (!useApp.getState().mute) void chime(!!s);
-        if (place !== 'timer') { document.title = text; toast(text); }
+        if (place !== 'wall') { document.title = text; toast(text); }
       }
     };
     look();
@@ -136,7 +131,7 @@ function DecisionDialog({ r }: { r: WallRecord }) {
   const card = (s: FocusSession | undefined, title: string, test: string) => (
     <div className="card" style={{ background: 'var(--surface-sunken)' }} data-testid={test}>
       <h3 className="muted" style={{ marginBottom: 8 }}>{title}</h3>
-      {s && <><div className="strong">{tasks[s.taskId ?? '']?.title ?? (s.intention || tr('Session'))}</div><div className="num">{dayShort(s.logicalDay)}, {time(s.startedAt)} – {s.endedAt ? time(s.endedAt) : tr('still running')}</div><div className="muted">{tr('{time} worked', { time: duration(s.endedAt ? s.focusedMin : focusedMin(s, now)) })}</div></>}
+      {s && <><div className="strong">{tasks[s.taskId ?? '']?.title ?? (s.intention || tr('Focus'))}</div><div className="num">{dayShort(s.logicalDay)}, {time(s.startedAt)} – {s.endedAt ? time(s.endedAt) : tr('still running')}</div><div className="muted">{tr('{time} of focus', { time: duration(s.endedAt ? s.focusedMin : focusedMin(s, now)) })}</div></>}
     </div>
   );
   if ('refused' in held) {

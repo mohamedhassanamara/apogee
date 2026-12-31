@@ -48,7 +48,6 @@ class _LearnPageState extends ConsumerState<LearnPage> {
       );
     }
 
-    final method = own.where((t) => t.tool == null).toList(), extras = own.where((t) => t.tool != null).toList();
     return AppPage(
       title: tr('Learn'),
       subtitle: tr('Short practices with sample data. Nothing of yours changes.'),
@@ -64,11 +63,16 @@ class _LearnPageState extends ConsumerState<LearnPage> {
             action: tr('Show all'),
             onAction: () => setState(search.clear),
           ),
-        if (method.isNotEmpty) RowGroup(children: [for (final t in method) row(t)]),
-        if (extras.isNotEmpty) ...[
-          SectionHeader(tr('Tools')),
-          RowGroup(children: [for (final t in extras) row(t)]),
-        ],
+        for (final g in LessonGroup.values)
+          if (own.any((t) => t.group == g)) ...[
+            SectionHeader(trMsg(g.title)),
+            RowGroup(
+              children: [
+                for (final t in own)
+                  if (t.group == g) row(t),
+              ],
+            ),
+          ],
         if (search.text.isEmpty) ...[
           const SizedBox(height: Space.lg),
           Text(

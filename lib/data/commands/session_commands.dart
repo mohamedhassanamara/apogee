@@ -383,7 +383,7 @@ void registerSessions(Map<String, CommandSpec> r) {
   r['book.status'] = CommandSpec((tx, a) async {
     final b = await tx.need<Book>(a.raw['id']);
     await _bookStatus(tx, b, a.choice('status', BookStatus.values));
-    tx.say('Books updated');
+    tx.say('Library updated');
     return null;
   });
   r['reading.log'] = CommandSpec((tx, a) async {

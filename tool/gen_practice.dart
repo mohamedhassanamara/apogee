@@ -26,6 +26,8 @@ const kept = {
   'routineStep',
   'timeBlock',
   'habit',
+  'habitLog',
+  'screenGroup',
   'sleepPlan',
   'focusSession',
 };
@@ -45,7 +47,6 @@ Future<void> main() async {
   );
   await app.run('day.roll');
   await seedDemo(app, days: 60);
-  await settings.set('tools', ['habits', 'routines', 'sleep']);
   await settings.set('serverPort', 28650);
   final m = MissionServer(app: app, assets: FolderAssets('assets/dashboard'), autoApprove: true);
   await m.start();
@@ -78,6 +79,10 @@ Future<void> main() async {
   entities['task'] = [
     for (final t in (entities['task']! as List).cast<Map<Object?, Object?>>())
       if (open(t)) t,
+  ];
+  entities['habitLog'] = [
+    for (final l in entities['habitLog']! as List)
+      if (((l as Map)['logicalDay'] as String).compareTo(Day.add(monday, -7)) >= 0) l,
   ];
   final ids = {for (final t in entities['task']! as List) (t as Map)['id']};
   entities['subtask'] = [

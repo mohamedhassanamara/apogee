@@ -20,7 +20,7 @@ export interface StationState {
 }
 export interface PhoneState {
   today: string; now: number; utcOffsetMin: number; dayStartMin: number;
-  settings: { peak: string; workStart: number; workEnd: number; workDays: number[]; bufferMin: number; dayStartMin: number; tools: string[]; gameMode: 'full' | 'quiet'; learned: string[]; offered: string[]; tipDay: string; firstDay: string; focusMin: number; calm: Record<string, unknown> };
+  settings: { peak: string; workStart: number; workEnd: number; workDays: number[]; bufferMin: number; dayStartMin: number; accent: string; learned: string[]; offered: string[]; tipDay: string; firstDay: string; focusMin: number };
   ageBand: string; notesVisible: boolean; healthVisible: boolean;
   station: StationState; reclaimedWeekMin: number;
   sleep: { nights: number; averageMin: number; consistency: number | null; shortfallMin: number } | null;

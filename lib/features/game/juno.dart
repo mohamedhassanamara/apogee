@@ -7,6 +7,7 @@ import '../../app/providers.dart';
 import '../../core/ui.dart';
 import '../../domain/content/juno.dart';
 import '../../domain/entities/entities.dart';
+import '../habits/habits_view.dart';
 import 'art.dart';
 import 'art.gen.dart';
 
@@ -78,18 +79,6 @@ void paintJuno(Canvas canvas, JunoMood mood, Inks ink, double t, {String? outfit
   canvas.restore();
 }
 
-/// Juno speaks only about what to do next, what changed, or a real win.
-const _helpful = {
-  JunoTopic.dayComplete,
-  JunoTopic.comeback,
-  JunoTopic.lowPower,
-  JunoTopic.overbooked,
-  JunoTopic.budgetSpent,
-  JunoTopic.shortSleep,
-  JunoTopic.almostDone,
-  JunoTopic.streakLong,
-};
-
 final junoSaysProvider = Provider<JunoSays?>((ref) {
   final settings = ref.watch(settingsProvider), today = ref.watch(todayProvider);
   final plan = ref.watch(dayPlanProvider(today)).value, station = ref.watch(stationProvider).value;
@@ -120,8 +109,7 @@ final junoSaysProvider = Provider<JunoSays?>((ref) {
     openHabits: ref.watch(dueHabitsProvider).where((h) => logs[h.id]?[today] == null).length,
     openTasks: plan.slots.length,
   );
-  final says = Juno.say(facts, settings.map('juno').cast<String, String>());
-  return says != null && _helpful.contains(says.topic) ? says : null;
+  return Juno.say(facts, settings.map('juno').cast<String, String>());
 });
 
 /// Juno with one sentence. Tapping mutes or wakes the companion.
@@ -132,7 +120,7 @@ class JunoCard extends ConsumerWidget {
     final says = ref.watch(junoSaysProvider), today = ref.watch(todayProvider), c = context.c;
     void remember(JunoSays? s) {
       final shown = ref.read(settingsProvider).map('juno').cast<String, String>();
-      if (s != null && shown[s.key] != today) ref.set('juno', Juno.remember(shown, s.key, today));
+      if (s != null && !ref.read(practiceProvider) && shown[s.key] != today) ref.set('juno', Juno.remember(shown, s.key, today));
     }
 
     ref.listen(junoSaysProvider, (_, s) => remember(s));

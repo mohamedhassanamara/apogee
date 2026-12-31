@@ -2,7 +2,6 @@ import 'dart:convert';
 
 import '../domain/sleep/sleep.dart';
 import '../domain/tasks/planner.dart';
-import '../domain/content/tools.dart';
 import '../domain/screentime/shield_plan.dart';
 import 'db/database.dart';
 
@@ -28,7 +27,6 @@ class Settings {
     'sounds': true,
     'junoMuted': false,
     'voice': false,
-    'showEverything': false,
     'notifyMax': 6,
     'notifyOn': false,
     'morningBrief': true,
@@ -48,7 +46,6 @@ class Settings {
     'serverPort': 8090,
     'serverIdleMin': 30,
     'serverNoticeSeen': false,
-    'introSeen': <String>[],
     'juno': <String, Object?>{},
     'estimateFactors': <String, Object?>{},
     'sleepHintShown': false,
@@ -63,28 +60,19 @@ class Settings {
     'limitSteps': <String, Object?>{},
     'habitTipDay': null,
     'lastExportAt': null,
-    // The clarity redesign: which version of the structure this phone uses, and what the person chose in it.
-    'clarity': 0,
-    'whatChanged': false,
-    'tools': <String>[],
-    'gameMode': 'full',
-    'gameSeen': <String>[],
-    'myPlan': <String, Object?>{},
-    'setupOff': false,
-    'calm': <String, Object?>{},
+    // Tutorials: what was finished, what was offered, and the day of the last offer.
     'learned': <String>[],
     'offered': <String>[],
     'tipDay': null,
-    'chooseMin': null,
+    // The length the last session was started with. Start uses it.
     'focusMin': 25,
-    'askFirstStep': true,
   };
 
   /// Settings the laptop may read and change. Everything else belongs to the phone.
   static const laptop = {'peak', 'workStart', 'workEnd', 'workDays', 'bufferMin', 'dayStartMin'};
 
   /// Shown on the laptop, changed on the phone only.
-  static const laptopReads = {'tools', 'gameMode', 'learned', 'offered', 'tipDay', 'firstDay', 'focusMin', 'calm'};
+  static const laptopReads = {'learned', 'offered', 'tipDay', 'firstDay', 'focusMin'};
 
   Object? operator [](String k) => _v.containsKey(k) ? _v[k] : defaults[k];
   Map<String, Object?> toJson() => {for (final k in defaults.keys) k: this[k]};
@@ -94,8 +82,6 @@ class Settings {
   String? text(String k) => this[k] as String?;
   Map<String, Object?> map(String k) => (this[k]! as Map).cast<String, Object?>();
   List<String> strings(String k) => (this[k]! as List).cast<String>();
-  bool tool(ToolKey t) => strings('tools').contains(t.name);
-  bool get fullGame => this['gameMode'] == 'full';
   List<int> ints(String k) => (this[k]! as List).cast<num>().map((e) => e.toInt()).toList();
 
   AgeBand get age => AgeBand.values.byName(text('ageBand')!);
@@ -116,9 +102,6 @@ class Settings {
       'serverIdleMin' => v is int && v >= 5 && v <= 480,
       'bufferMin' => v is int && v >= 0 && v <= 60,
       'focusMin' => v is int && v >= 5 && v <= 240,
-      'chooseMin' => v == null || v is int && v >= 0 && v < 1440,
-      'gameMode' => const ['full', 'quiet'].contains(v),
-      'tools' => v is List && v.every((e) => ToolKey.values.any((t) => t.name == e)),
       'blockCustom' => v is List && v.length <= ShieldPlanner.maxCustom && v.every((e) => BlockPeriod.parse(e) != null),
       'workDays' => v is List && v.every((e) => e is int && e >= 1 && e <= 7),
       _ => switch (d) {

@@ -50,28 +50,25 @@ class DayView extends ConsumerWidget {
                   },
                   child: AnimatedContainer(
                     duration: Motion.of(context, Motion.quick),
-                    height: 56,
+                    constraints: const BoxConstraints(minHeight: 56),
                     decoration: BoxDecoration(
                       color: d == day ? context.c.primary : context.c.primary.withValues(alpha: 0),
                       borderRadius: BorderRadius.circular(Radii.md),
                     ),
-                    child: MediaQuery.withClampedTextScaling(
-                      maxScaleFactor: 1.2,
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Text(
-                            weekdayLetter(Day.weekday(d)),
-                            style: context.t.caption.copyWith(color: d == day ? context.c.onPrimary : context.c.textFaint),
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Text(
+                          weekdayLetter(Day.weekday(d)),
+                          style: context.t.caption.copyWith(color: d == day ? context.c.onPrimary : context.c.textFaint),
+                        ),
+                        Text(
+                          '${Day.parse(d).day}',
+                          style: context.t.label.copyWith(
+                            color: d == day ? context.c.onPrimary : (d == today ? context.c.primaryText : context.c.text),
                           ),
-                          Text(
-                            '${Day.parse(d).day}',
-                            style: context.t.label.copyWith(
-                              color: d == day ? context.c.onPrimary : (d == today ? context.c.primaryText : context.c.text),
-                            ),
-                          ),
-                        ],
-                      ),
+                        ),
+                      ],
                     ),
                   ),
                 ),
@@ -85,136 +82,87 @@ class DayView extends ConsumerWidget {
         ),
         const SizedBox(height: Space.md),
         if (plan != null) ...[
-          Row(
-            children: [
-              Expanded(child: Text(dayLong(day), style: context.t.headline)),
-              if (day.compareTo(today) >= 0)
-                AppIconButton(LucideIcons.ellipsis, label: tr('More for this day'), onTap: () => _more(context, ref, day)),
-            ],
-          ),
-          CapacityLine(plan),
-          const SizedBox(height: Space.lg),
-          if (plan.slots.isEmpty && plan.untimed.isEmpty)
-            EmptyState(icon: LucideIcons.calendar, title: tr('Nothing planned'), body: tr('Give a task this day, or keep it free.'))
-          else ...[
-            if (plan.untimed.isNotEmpty) TaskGroup(plan.untimed),
-            if (plan.slots.isNotEmpty) ...[
-              SectionHeader(tr('With a time'), top: plan.untimed.isEmpty ? 0 : Space.xl),
-              Timeline(plan, showNow: day == today),
-            ],
-          ],
-          if (day == today) const _Earlier(),
-          _Ahead(day),
+          Text(dayLong(day), style: context.t.headline),
+          const SizedBox(height: Space.md),
+          Anchor('day.capacity', child: CapacityCard(plan)),
+          const SizedBox(height: Space.md),
+          if (day.compareTo(today) >= 0)
+            Row(
+              children: [
+                Expanded(
+                  child: Anchor(
+                    'day.auto',
+                    child: AppButton(
+                      tr('Auto-plan'),
+                      icon: LucideIcons.wandSparkles,
+                      kind: ButtonKind.tonal,
+                      onTap: () => showAutoPlan(context, ref, day),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: Space.sm),
+                Expanded(
+                  child: AppButton(
+                    tr('Add a block'),
+                    icon: LucideIcons.plus,
+                    kind: ButtonKind.tonal,
+                    onTap: () => editBlock(context, ref, day: day),
+                  ),
+                ),
+              ],
+            ),
+          SectionHeader(tr('Timeline')),
+          Anchor('day.timeline', child: Timeline(plan, showNow: day == today)),
+          if (plan.untimed.isNotEmpty) ...[SectionHeader(tr('Any time')), TaskGroup(plan.untimed)],
         ],
       ],
-    );
-  }
-
-  void _more(BuildContext context, WidgetRef ref, String day) => showAppSheet<void>(
-    context,
-    title: dayLong(day),
-    builder: (sheet) => RowGroup(
-      children: [
-        ListRow(
-          icon: LucideIcons.wandSparkles,
-          title: tr('Find times for my tasks'),
-          detail: tr('You see the suggestion first'),
-          onTap: () {
-            Navigator.pop(sheet);
-            showAutoPlan(context, ref, day);
-          },
-        ),
-        ListRow(
-          icon: LucideIcons.calendarPlus,
-          title: tr('Add an appointment'),
-          detail: tr('Time that is already taken'),
-          onTap: () {
-            Navigator.pop(sheet);
-            editBlock(context, ref, day: day);
-          },
-        ),
-      ],
-    ),
-  );
-}
-
-/// Planned for a day that has passed.
-class _Earlier extends ConsumerWidget {
-  const _Earlier();
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final late = ref.watch(_earlierProvider).value ?? const <Task>[], today = ref.watch(todayProvider);
-    if (late.isEmpty) return const SizedBox();
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        SectionHeader(
-          tr('From earlier days'),
-          action: tr('Move to today'),
-          onAction: () => ref.act('task.schedule', {
-            'ids': [for (final t in late) t.id],
-            'day': today,
-          }),
-        ),
-        TaskGroup(late, showDay: true),
-      ],
-    );
-  }
-}
-
-final _earlierProvider = FutureProvider.autoDispose(
-  (ref) => ref.listOf<Task>(
-    'task',
-    where: "status = 'todo' AND scheduled_day < ?",
-    args: [ref.watch(todayProvider)],
-    order: 'scheduled_day DESC, priority DESC, sort_order',
-  ),
-);
-
-final _aheadProvider = FutureProvider.autoDispose.family<List<Task>, String>(
-  (ref, day) => ref.listOf<Task>(
-    'task',
-    where: "status = 'todo' AND scheduled_day > ? AND scheduled_day <= ?",
-    args: [day, Day.add(day, 14)],
-    order: 'scheduled_day, scheduled_min IS NULL, scheduled_min, priority DESC, sort_order',
-  ),
-);
-
-/// What follows after the open day, as a short list.
-class _Ahead extends ConsumerWidget {
-  const _Ahead(this.day);
-  final String day;
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l = ref.watch(_aheadProvider(day)).value ?? const <Task>[];
-    if (l.isEmpty) return const SizedBox();
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [SectionHeader(tr('After that')), TaskGroup(l.take(8).toList(), showDay: true)],
     );
   }
 }
 
 /// How much is planned against how much really fits, and what to move when it does not.
-class CapacityLine extends ConsumerWidget {
-  const CapacityLine(this.plan, {super.key});
+class CapacityCard extends ConsumerWidget {
+  const CapacityCard(this.plan, {super.key});
   final DayPlan plan;
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final k = plan.capacity;
-    if (k.overMin == 0) {
-      return Text(tr('about {time} still free', {'time': durationText(k.freeMin - k.plannedMin)}), style: context.t.secondary);
-    }
-    return Padding(
-      padding: const EdgeInsets.only(top: Space.sm),
-      child: Notice(
-        tr('Too much for this day, by about {time}.', {'time': durationText(k.overMin)}),
-        tone: NoticeTone.warning,
-        icon: LucideIcons.hourglass,
-        action: k.moveIds.isEmpty
-            ? null
-            : tr('{n, plural, one{Move # task to the next day} other{Move # tasks to the next day}}', {'n': k.moveIds.length}),
-        onAction: () => ref.act('task.schedule', {'ids': k.moveIds, 'day': Day.add(plan.day, 1)}),
+    final k = plan.capacity, c = context.c, over = k.overMin > 0;
+    final total = k.freeMin <= 0 ? 1 : k.freeMin;
+    return AppCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  over
+                      ? tr('Overbooked by {time}', {'time': durationText(k.overMin)})
+                      : tr('{time} still free', {'time': durationText(k.freeMin - k.plannedMin)}),
+                  style: context.t.section.copyWith(color: over ? c.warningText : null),
+                ),
+              ),
+              if (over) Icon(LucideIcons.triangleAlert, size: 18, color: c.warningText),
+            ],
+          ),
+          const SizedBox(height: Space.sm),
+          ProgressLine(
+            value: k.plannedMin / total,
+            color: over ? c.warning : c.calm,
+            label: tr('Planned {a} of {b}', {'a': durationText(k.plannedMin), 'b': durationText(k.freeMin)}),
+          ),
+          const SizedBox(height: Space.sm),
+          Text(tr('Planned {a} of {b}', {'a': durationText(k.plannedMin), 'b': durationText(k.freeMin)}), style: context.t.caption),
+          if (over && k.moveIds.isNotEmpty) ...[
+            const SizedBox(height: Space.md),
+            AppButton(
+              tr('{n, plural, one{Move # task to the next day} other{Move # tasks to the next day}}', {'n': k.moveIds.length}),
+              kind: ButtonKind.tonal,
+              compact: true,
+              onTap: () => ref.act('task.schedule', {'ids': k.moveIds, 'day': Day.add(plan.day, 1)}),
+            ),
+          ],
+        ],
       ),
     );
   }
@@ -236,7 +184,12 @@ class Timeline extends ConsumerWidget {
       slots = ahead.take(5).toList();
     }
     if (slots.isEmpty) {
-      return AppCard(child: Text(tr('Nothing with a fixed time is left today.'), style: context.t.secondary));
+      return AppCard(
+        child: Text(
+          compact ? tr('Nothing with a fixed time is left today.') : tr('No times planned. Auto-plan can find good places for your tasks.'),
+          style: context.t.secondary,
+        ),
+      );
     }
     final nowAt = slots.indexWhere((s) => s.start > minute);
     return AppCard(
@@ -377,7 +330,7 @@ class _SlotRow extends ConsumerWidget {
 
 Future<void> editBlock(BuildContext context, WidgetRef ref, {required String day, TimeBlock? block}) => showAppSheet<void>(
   context,
-  title: block == null ? tr('New appointment') : tr('Edit appointment'),
+  title: block == null ? tr('New block') : tr('Edit block'),
   builder: (_) => _BlockForm(day: day, block: block),
 );
 
@@ -441,7 +394,12 @@ class _BlockFormState extends ConsumerState<_BlockForm> {
         ],
       ),
       const SizedBox(height: Space.sm),
-      SwitchRow(title: tr('Fixed'), detail: tr('Suggestions never move it'), value: locked, onChanged: (v) => setState(() => locked = v)),
+      SwitchRow(
+        title: tr('Fixed'),
+        detail: tr('Auto-plan leaves this time alone'),
+        value: locked,
+        onChanged: (v) => setState(() => locked = v),
+      ),
       const SizedBox(height: Space.lg),
       Row(
         children: [
@@ -528,17 +486,20 @@ class _AutoPlanPreviewState extends State<AutoPlanPreview> {
           ),
       ],
       const SizedBox(height: Space.lg),
-      AppButton(
-        tr('Use this plan'),
-        onTap: keep.isEmpty
-            ? null
-            : () {
-                Navigator.pop(context);
-                widget.onUse([
-                  for (final p in widget.plan.placed)
-                    if (keep.contains(p.taskId)) p,
-                ]);
-              },
+      Anchor(
+        'auto.accept',
+        child: AppButton(
+          tr('Use this plan'),
+          onTap: keep.isEmpty
+              ? null
+              : () {
+                  Navigator.pop(context);
+                  widget.onUse([
+                    for (final p in widget.plan.placed)
+                      if (keep.contains(p.taskId)) p,
+                  ]);
+                },
+        ),
       ),
     ],
   );

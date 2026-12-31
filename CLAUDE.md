@@ -3,8 +3,9 @@
 iPhone app (Flutter) that organises a life through a calm space-station game. **Mission Control** = the phone serves a
 desktop web workspace (`web_dashboard/`) on the local network. No cloud, no account, no analytics.
 
-**Method:** Capture, Choose (up to 3), Do, Close, and a Weekly Reset. Three tabs: Today, Plan, Progress. Everything else is a tool that is
-off until wanted. One name per thing: `docs/clarity/WORDS.md`. When clarity and features compete, clarity wins.
+**Look and structure:** Apogee is a control station, not a to-do list with three buttons. Five tabs on the phone (Today, Plan, Focus,
+Station, Me), the Bridge and every workspace on the laptop, and the station names stay (`docs/WORDS.md`). Do not hide or simplify them
+to explain them: the tutorials explain. The method is Capture, Morning launch (up to three priorities), Focus, Evening landing, Weekly review.
 
 If your context was reset: read this file, then `PROGRESS.md`, then `docs/DECISIONS.md`; continue at the first unchecked item.
 

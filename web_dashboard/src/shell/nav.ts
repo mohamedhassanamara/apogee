@@ -1,10 +1,10 @@
 import { useEffect, useRef, useSyncExternalStore } from 'react';
 
 /** Hash routes: the phone serves one page and never needs to know them. */
-export type Place = 'today' | 'plan' | 'progress' | 'tasks' | 'routines' | 'insights' | 'import' | 'goals' | 'rules' | 'reset' | 'station' | 'timer' | 'print' | 'data' | 'learn';
-/** Old bookmarks still lead somewhere sensible. */
-const moved: Record<string, Place> = { bridge: 'today', planner: 'plan', review: 'reset', wall: 'timer' };
-const read = () => { const p = location.hash.replace(/^#\/?/, '') || 'plan'; return moved[p] ?? (p as Place); };
+export type Place = 'bridge' | 'planner' | 'tasks' | 'routines' | 'insights' | 'import' | 'goals' | 'rules' | 'review' | 'station' | 'wall' | 'print' | 'data' | 'learn';
+/** Addresses an earlier version used still lead somewhere sensible. */
+const moved: Record<string, Place> = { today: 'bridge', plan: 'planner', progress: 'station', reset: 'review', timer: 'wall' };
+const read = () => { const p = location.hash.replace(/^#\/?/, '') || 'bridge'; return moved[p] ?? (p as Place); };
 export const go = (p: Place) => { location.hash = `/${p}`; };
 export const usePlace = () => useSyncExternalStore((f) => { window.addEventListener('hashchange', f); return () => window.removeEventListener('hashchange', f); }, read);
 

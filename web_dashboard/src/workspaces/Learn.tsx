@@ -14,7 +14,7 @@ export function Learn() {
   const ready = useApp((s) => s.connection === 'online' && !s.pending.length && !s.wall.length);
   const words = q.toLowerCase().trim().split(/\s+/), list = tutorials.filter((t) => { const all = [t.title, t.what, t.when].map((x) => tr(x)).join(' ').toLowerCase(); return words.every((w) => all.includes(w)); });
   return (
-    <div className="slim wide">
+    <div className="slim">
       <Card title={tr('Try it with sample data')} action={<div className="searchbox"><Search size={15} /><input className="field" aria-label={tr('Search practices')} placeholder={tr('Search')} value={q} onChange={(e) => setQ(e.target.value)} /></div>} testId="practices">
         <p className="muted" style={{ marginBottom: 8 }}>{ready ? tr('Each one takes less than a minute. Nothing of yours changes.') : tr('Practices open when the phone is connected and has all your changes.')}</p>
         {list.map((t) => { const ok = learned.includes(t.id); return (

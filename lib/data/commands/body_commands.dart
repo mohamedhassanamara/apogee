@@ -218,7 +218,7 @@ void registerBody(Map<String, CommandSpec> r) {
     await _checkIn(tx, CheckInKind.morning, (c) => c.copyWith(energy: a.optInt('energy', min: 1, max: 5)));
     if (a.raw['priorities'] != null) await setFocus(tx, a.strings('priorities', max: 20), tx.today);
     tx
-      ..say('Your 3 for today are set')
+      ..say('Day started')
       ..emit('launch');
     return null;
   });
@@ -248,11 +248,11 @@ void registerBody(Map<String, CommandSpec> r) {
         'SELECT COUNT(*) FROM day_summaries WHERE low_power = 1 AND logical_day >= ? AND logical_day <> ?',
         [Day.weekStart(tx.today), tx.today],
       );
-      if (used >= Economy.lowPowerPerWeek) throw const NotAllowed('You already used 2 easy days this week.');
+      if (used >= Economy.lowPowerPerWeek) throw const NotAllowed('You already used 2 low-power days this week.');
     }
     await tx.put(s.copyWith(lowPower: on));
     tx.touchedDays.add(tx.today);
-    tx.say(on ? 'Easy day on' : 'Back to a normal day');
+    tx.say(on ? 'Low-power day on' : 'Back to a normal day');
     return null;
   });
 

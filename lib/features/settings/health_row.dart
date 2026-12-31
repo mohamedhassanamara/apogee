@@ -10,7 +10,6 @@ class HealthRow extends ConsumerWidget {
   const HealthRow({super.key});
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    if (ref.watch(practiceProvider)) return const SizedBox();
     final on = ref.watch(settingsProvider.select((s) => s.flag('healthOn')));
     return SwitchRow(
       icon: LucideIcons.heartPulse,

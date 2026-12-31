@@ -1,7 +1,18 @@
 import 'package:meta/meta.dart';
 
 import '../msg.dart';
-import 'tools.dart';
+
+/// The shelves of the library, in the order of learning.
+enum LessonGroup {
+  day(Msg('Your day')),
+  plan(Msg('Planning')),
+  life(Msg('Life')),
+  station(Msg('The station')),
+  laptop(Msg('Mission Control'));
+
+  const LessonGroup(this.title);
+  final Msg title;
+}
 
 /// One command of the practice data, or of a step somebody skips. `$name` stands for the id of an earlier result, `$today+1` for a day.
 @immutable
@@ -36,7 +47,7 @@ class Tutorial {
     this.id, {
     required this.phone,
     required this.feature,
-    required this.method,
+    required this.group,
     required this.icon,
     required this.sec,
     required this.title,
@@ -48,18 +59,16 @@ class Tutorial {
     required this.steps,
     this.seeds = const [],
     this.offer,
-    this.tool,
     this.clock = 600,
   });
   final String id, feature, icon, setup;
   final bool phone;
-  final MethodStep method;
+  final LessonGroup group;
   final int sec;
   final Msg title, what, when, how, mistake;
 
   /// The page that offers it the first time it is opened.
   final String? offer;
-  final ToolKey? tool;
 
   /// Practice always happens at the same time of day, because Today looks different in the evening.
   final int clock;

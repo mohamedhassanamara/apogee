@@ -12,12 +12,12 @@ import '../metrics.dart';
 import '../settings.dart';
 import '../store.dart';
 import 'body_commands.dart';
-import 'clarity_commands.dart';
 import 'derive.dart';
 import 'entity_commands.dart';
 import 'game_commands.dart';
 import 'habit_commands.dart';
 import 'import_commands.dart';
+import 'learn_commands.dart';
 import 'calendar_commands.dart';
 import 'rule_commands.dart';
 import 'screen_commands.dart';
@@ -81,7 +81,7 @@ class AppCommands {
       registerImport,
       registerServer,
       registerSetup,
-      registerClarity,
+      registerLearn,
       registerRules,
       registerCalendar,
     ]) {

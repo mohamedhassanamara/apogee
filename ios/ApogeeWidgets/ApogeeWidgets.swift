@@ -68,8 +68,8 @@ func symbol(_ icon: String) -> String {
 
 func symbol(kind: String) -> String {
   [
-    "focus": "timer", "run": "play.fill", "capture": "pencil", "choose": "star.fill", "task": "play.fill",
-    "done": "checkmark.circle", "close": "moon.stars.fill", "closed": "moon.zzz.fill",
+    "focus": "timer", "run": "play.fill", "launch": "sunrise.fill", "landing": "moon.stars.fill", "routine": "list.bullet",
+    "task": "circle", "block": "calendar", "suggestion": "sparkles", "later": "clock", "clear": "checkmark.circle",
   ][kind] ?? "circle"
 }
 
@@ -358,7 +358,7 @@ struct StreakView: View {
         }
       }
     }
-    .widgetURL(WidgetStore.link("/progress"))
+    .widgetURL(WidgetStore.link("/station"))
   }
 }
 

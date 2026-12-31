@@ -60,8 +60,8 @@ export function Pair({ onBack }: { onBack?: () => void }) {
   if (connection === 'stopped' || connection === 'asleep' || connection === 'lost') {
     return (
       <div className="dock"><div className="panel">
-        <DockArt stage="far" /><h1>{connection === 'stopped' ? tr('Mission Control is off') : tr('Phone is asleep')}</h1>
-        <p className="muted">{connection === 'stopped' ? tr('On your phone, open Apogee, tap your profile and turn on Mission Control again.') : tr('Open Apogee on the phone. This page reconnects by itself.')}</p>
+        <DockArt stage="far" /><h1>{connection === 'stopped' ? tr('Mission Control is closed') : tr('Phone is asleep')}</h1>
+        <p className="muted">{connection === 'stopped' ? tr('Open Apogee on your phone and launch Mission Control again.') : tr('Open Apogee to reconnect.')}</p>
         <button type="button" className="btn" onClick={retryNow}>{tr('Try now')}</button>
       </div></div>
     );
@@ -73,17 +73,16 @@ export function Pair({ onBack }: { onBack?: () => void }) {
         {step.s === 'waiting' ? (
           <>
             <h1>{tr('Compare this code')}</h1>
-            <div className="code" data-testid="code" aria-live="polite"><span>{step.code.slice(0, 3)}</span><span>{step.code.slice(3)}</span></div>
+            <div className="code" data-testid="code" aria-live="polite">{step.code}</div>
             <p className="muted">{tr('Your phone shows the same six digits. Allow this browser there if they match.')}</p>
             <p className="faint small num">{tr('{n, plural, one{# second left} other{# seconds left}}', { n: left })}</p>
           </>
         ) : step.s === 'done' ? (
-          <><h1>{tr('Connected')}</h1><p className="muted">{tr('Loading your plan from the phone.')}</p></>
+          <><h1>{tr('Docked')}</h1><p className="muted">{tr('Loading your workspace from the phone.')}</p></>
         ) : (
           <>
-            <h1>{connection === 'revoked' ? tr('This browser was disconnected') : step.s === 'no' ? tr('Not connected yet') : tr('Use Apogee on your laptop')}</h1>
-            <p className="muted">{step.s === 'no' ? step.text : tr('This is Mission Control. Press the button, then compare the code on your phone. Everything stays on the phone.')}</p>
-            {step.s === 'no' && <p className="muted small">{tr('Check that Apogee is open on the phone and shows Mission Control, then ask again.')}</p>}
+            <h1>{connection === 'revoked' ? tr('This browser was disconnected') : tr('Mission Control')}</h1>
+            <p className="muted">{step.s === 'no' ? step.text : tr('Plan on the big screen. Everything stays on your phone.')}</p>
             <button type="button" className="btn primary" autoFocus onClick={ask}>{step.s === 'no' ? tr('Ask again') : tr('Connect to the phone')}</button>
             {onBack && <button type="button" className="btn quiet" onClick={onBack}>{tr('Back to the timer')}</button>}
           </>

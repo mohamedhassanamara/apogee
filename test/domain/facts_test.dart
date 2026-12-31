@@ -1,3 +1,4 @@
+import 'package:apogee/domain/content/templates.dart';
 import 'package:apogee/domain/insights/facts.dart';
 import 'package:apogee/domain/time/day.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -34,5 +35,12 @@ void main() {
       'focus': days(20, (i) => i.isEven ? 10 : 100),
     }, sleepHours: 7);
     expect([for (final x in f) x.measure], ['focus', 'priorities']);
+  });
+  test('every intent leads to real habits', () {
+    for (final i in intents) {
+      for (final h in i.habits) {
+        expect(habitTemplate(h).title.text, isNotEmpty);
+      }
+    }
   });
 }

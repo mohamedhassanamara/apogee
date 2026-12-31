@@ -33,16 +33,7 @@ class PracticeApp extends AppCommands {
       settings: settings,
       clock: LogicalClock(real.location, dayStartMin: real.dayStartMin, now: () => at + DateTime.now().millisecondsSinceEpoch - started),
     );
-    for (final e in {
-      ...look,
-      'dayStartMin': real.dayStartMin,
-      'onboarded': true,
-      'setupOff': true,
-      'askFirstStep': false,
-      'serverNoticeSeen': true,
-      'clarity': 1,
-      if (t.tool != null) 'tools': [t.tool!.name],
-    }.entries) {
+    for (final e in {...look, 'dayStartMin': real.dayStartMin, 'onboarded': true, 'serverNoticeSeen': true}.entries) {
       await settings.set(e.key, e.value);
     }
     await app.run('day.roll');

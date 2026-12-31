@@ -15,11 +15,9 @@ import 'task_actions.dart';
 
 /// One task in any list. The check settles first, then the row leaves.
 class TaskRow extends ConsumerStatefulWidget {
-  const TaskRow(this.task, {super.key, this.showDay = false, this.showProject = true, this.star = false, this.plan = false});
+  const TaskRow(this.task, {super.key, this.showDay = false, this.showProject = true, this.star = false});
   final Task task;
-
-  /// [plan] shows a button that gives the task a day.
-  final bool showDay, showProject, star, plan;
+  final bool showDay, showProject, star;
   @override
   ConsumerState<TaskRow> createState() => _TaskRowState();
 }
@@ -136,7 +134,7 @@ class _TaskRowState extends ConsumerState<TaskRow> {
                 if (isStuck(t))
                   AppIconButton(
                     LucideIcons.lifeBuoy,
-                    label: tr('Moved {n} times. What is in the way?', {'n': t.postponeCount}),
+                    label: tr('Postponed {n} times, decide what to do', {'n': t.postponeCount}),
                     color: c.warningText,
                     onTap: () => showStuck(context, ref, t),
                   )
@@ -144,17 +142,10 @@ class _TaskRowState extends ConsumerState<TaskRow> {
                   Icon(LucideIcons.repeat, size: 15, color: c.textFaint, semanticLabel: tr('Repeats'))
                 else if (t.locked)
                   Icon(LucideIcons.lock, size: 15, color: c.textFaint, semanticLabel: tr('Fixed time')),
-                if (widget.plan)
-                  AppIconButton(
-                    LucideIcons.calendarPlus,
-                    label: tr('Give {title} a day', {'title': t.title}),
-                    color: c.textFaint,
-                    onTap: () => showReschedule(context, ref, t),
-                  ),
                 if (widget.star && t.focusDay != null)
                   Padding(
                     padding: const EdgeInsetsDirectional.only(start: Space.sm),
-                    child: Icon(LucideIcons.star, size: 16, color: c.primaryText, semanticLabel: tr('Chosen for today')),
+                    child: Icon(LucideIcons.star, size: 16, color: c.primaryText, semanticLabel: tr('Priority today')),
                   ),
               ],
             ),

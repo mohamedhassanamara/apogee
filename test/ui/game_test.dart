@@ -42,7 +42,7 @@ void main() {
     ])!;
     expect(c.show, Show.level);
     expect(c.lines, hasLength(4));
-    expect(c.lines.first, 'Today counts');
+    expect(c.lines.first, 'Day complete');
     expect(c.lines.last, 'and 2 more');
     expect(Celebration.of(const [GameEvent('settings')]), isNull);
     expect(
@@ -119,11 +119,8 @@ void main() {
     await u.end();
   });
 
-  testWidgets('Juno speaks at the station when it helps, and can be muted', (tester) async {
-    final u = await UiHarness.start(tester, at: '/station');
-    // Nothing useful to say, so nothing is said.
-    expect(find.bySemanticsLabel(RegExp('^Juno: ')), findsNothing);
-    await u.run('day.lowPower', {'on': true});
+  testWidgets('Juno speaks on Today and can be muted', (tester) async {
+    final u = await UiHarness.start(tester);
     final says = u.container.read(junoSaysProvider)!;
     expect(find.bySemanticsLabel(RegExp('^Juno: ')), findsOneWidget);
     expect(u.container.read(settingsProvider).map('juno').keys, contains(says.key));

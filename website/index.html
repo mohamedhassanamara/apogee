@@ -3,217 +3,26 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Apogee: get the important things done</title>
-<meta name="description" content="An iPhone app with four small steps: Capture, Choose, Do, Close. It shows one thing to do now and a button that says Start. No account, no cloud.">
-<meta property="og:title" content="Apogee: get the important things done">
-<meta property="og:description" content="Capture, Choose, Do, Close. An iPhone app that shows one thing to do now.">
+<title>Apogee: your days build a space station</title>
+<meta name="description" content="An iPhone app for tasks, habits, sleep, focus and screen time. What you finish builds a calm space station, and your phone opens a full workspace on your laptop. No account, no cloud.">
+<meta property="og:title" content="Apogee: your days build a space station">
+<meta property="og:description" content="An iPhone app for tasks, habits, sleep, focus and screen time. No account, no cloud.">
 <meta property="og:type" content="website">
 <meta property="og:image" content="og.png">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="color-scheme" content="light dark">
-<meta name="theme-color" content="#CFE0EE" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0F1422" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#CFE0EE">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="touch-icon.png">
 <link rel="preload" href="fonts/bricolage-grotesque-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="tokens.css">
 <link rel="stylesheet" href="site.css">
-<script>document.documentElement.classList.add('js');if(matchMedia('(prefers-color-scheme: dark)').matches)document.documentElement.dataset.theme='dark'</script>
+<script>document.documentElement.classList.add('js')</script>
 <script src="site.js" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 
-<header class="top">
-  <a class="brand" href="#main"><img src="icon.svg" alt="" width="36" height="36">Apogee</a>
-  <nav aria-label="Page">
-    <a href="#steps">How it works</a>
-    <a href="#laptop">On your laptop</a>
-    <a href="#privacy">Privacy</a>
-  </nav>
-</header>
-
-<main id="main">
-
-<section class="hero">
-  <div class="planet" aria-hidden="true"></div>
-  <div class="hero-copy">
-    <h1>Get the important things done.</h1>
-    <p class="lead">Apogee is an iPhone app that shows one thing to do now, and a button that says Start. Everything else waits its turn.</p>
-    <p class="actions"><a class="btn" href="#get">Get Apogee</a></p>
-  </div>
-  <div class="hero-art"><div class="phone"><picture><source media="(prefers-color-scheme: dark)" srcset="img/phone-today-dark.webp"><img src="img/phone-today-light.webp" width="600" height="1304" fetchpriority="high" alt="The Today page: one task, Write the services page, with a large Start button, and below it the rest of your 3"></picture></div></div>
-</section>
-
-<section class="steps" id="steps">
-  <div class="steps-head">
-    <h2>Four small steps, every day.</h2>
-    <p class="lead">That is the whole method. Everything in the app helps with one of them.</p>
-  </div>
-  <div class="walk">
-    <ol>
-      <li>
-        <h3>Capture</h3>
-        <p class="claim">Get it out of your head.</p>
-        <p>Press + and write it the way you would say it. Apogee reads the day, the time and the length, and keeps the rest in your Inbox.</p>
-        <div class="phone"><picture><source media="(prefers-color-scheme: dark)" srcset="img/phone-capture-dark.webp"><img src="img/phone-capture-light.webp" width="600" height="1304" loading="lazy" alt="A new task, typed as one line, with the day, time and length recognised"></picture></div>
-      </li>
-      <li>
-        <h3>Choose</h3>
-        <p class="claim">Pick up to 3 things for today.</p>
-        <p>Not ten. If your three do not fit into the time you have, Apogee says so in one sentence and offers one fix.</p>
-        <div class="phone"><picture><source media="(prefers-color-scheme: dark)" srcset="img/phone-choose-dark.webp"><img src="img/phone-choose-light.webp" width="600" height="1304" loading="lazy" alt="Choose your 3: a short list with three tasks picked"></picture></div>
-      </li>
-      <li>
-        <h3>Do</h3>
-        <p class="claim">One thing, one Start button.</p>
-        <p>A task and a timer, nothing else on the screen. Not in the mood? Just 5 minutes counts too.</p>
-        <div class="phone"><picture><source media="(prefers-color-scheme: dark)" srcset="img/phone-session-dark.webp"><img src="img/phone-session-light.webp" width="600" height="1304" loading="lazy" alt="A running session: the task, a timer and the button The task is finished"></picture></div>
-      </li>
-      <li>
-        <h3>Close</h3>
-        <p class="claim">Finish the day in under a minute.</p>
-        <p>See what you got done. Everything else gets one tap: tomorrow, later, or remove. Then you can stop thinking about it.</p>
-        <div class="phone"><picture><source media="(prefers-color-scheme: dark)" srcset="img/phone-close-dark.webp"><img src="img/phone-close-light.webp" width="600" height="1304" loading="lazy" alt="Not finished today: each task with the buttons Tomorrow, Later and Remove"></picture></div>
-      </li>
-    </ol>
-    <div class="follow" aria-hidden="true"><div class="phone" id="follow">
-      <picture><source media="(prefers-color-scheme: dark)" srcset="img/phone-capture-dark.webp"><img src="img/phone-capture-light.webp" width="600" height="1304" loading="lazy" alt=""></picture>
-      <picture><source media="(prefers-color-scheme: dark)" srcset="img/phone-choose-dark.webp"><img src="img/phone-choose-light.webp" width="600" height="1304" loading="lazy" alt=""></picture>
-      <picture><source media="(prefers-color-scheme: dark)" srcset="img/phone-session-dark.webp"><img src="img/phone-session-light.webp" width="600" height="1304" loading="lazy" alt=""></picture>
-      <picture><source media="(prefers-color-scheme: dark)" srcset="img/phone-close-dark.webp"><img src="img/phone-close-light.webp" width="600" height="1304" loading="lazy" alt=""></picture>
-    </div></div>
-  </div>
-  <p class="weekly"><b>Once a week, a short Reset.</b> Look back, clear out what no longer matters, and set up the next seven days.</p>
-</section>
-
-<section class="say" id="try">
-  <div>
-    <h2>Try the first step.</h2>
-    <p class="lead">Day, time, length, tag and priority come straight out of the sentence. Change it and see.</p>
-  </div>
-  <div class="capture">
-    <label for="line">New task</label>
-    <input id="line" type="text" autocomplete="off" spellcheck="false" maxlength="90" value="Send report tomorrow 3pm 45m #work !high">
-    <p class="chips" id="chips" aria-live="polite"></p>
-    <p class="task"><i></i><span id="title">Send report</span></p>
-  </div>
-</section>
-
-<section class="hard" id="stuck">
-  <div class="hard-copy">
-    <h2>Made for the days when it does not go well.</h2>
-    <dl>
-      <div><dt>I'm stuck</dt><dd>Say why. Too big gets split, unclear becomes a question, and what is not important anymore may go.</dd></div>
-      <div><dt>I'm overwhelmed</dt><dd>Empty your head into a list and keep one thing. The rest is hidden until that one is done, or you want it back.</dd></div>
-      <div><dt>Just 5 minutes</dt><dd>The smallest honest start. Afterwards, go on or stop. Both are fine.</dd></div>
-      <div><dt>A missed day</dt><dd>Good days earn shields, up to two. Each one covers a day you missed, so the streak stays.</dd></div>
-    </dl>
-  </div>
-  <div class="phone"><picture><source media="(prefers-color-scheme: dark)" srcset="img/phone-stuck-dark.webp"><img src="img/phone-stuck-light.webp" width="600" height="1304" loading="lazy" alt="What is in the way? It is too big, I am not sure how, I do not feel like it, I am waiting for someone, it is not important anymore"></picture></div>
-</section>
-
-<section class="learn" id="learn">
-  <h2>Learn how it works.</h2>
-  <p class="lead">These are the practices inside the app. You do them on the real pages, with sample data. Nothing of yours changes.</p>
-  <div class="demos">
-    <figure class="demo phone-demo" data-demo="capture" data-frames="5" data-taps="89,69 - - 74,76 -">
-      <div class="phone"><picture><source media="(prefers-color-scheme: dark)" srcset="img/demo-capture-1-dark.webp"><img src="img/demo-capture-1-light.webp" width="600" height="1304" loading="lazy" alt="Capture in one line: Press the plus."></picture><i class="tap" aria-hidden="true"></i></div>
-      <figcaption>
-        <h3>Capture in one line</h3>
-        <div class="caps">
-          <p>Press the plus.</p>
-          <p>Write what is on your mind.</p>
-          <p>Add a day, if there is one.</p>
-          <p>Add a time and save.</p>
-          <p>It is already on Friday.</p>
-        </div>
-        <button type="button" class="play" hidden></button>
-      </figcaption>
-    </figure>
-    <figure class="demo phone-demo" data-demo="do" data-frames="6" data-taps="50,41 34,31 50,77 53,40 53,62 -">
-      <div class="phone"><picture><source media="(prefers-color-scheme: dark)" srcset="img/demo-do-1-dark.webp"><img src="img/demo-do-1-light.webp" width="600" height="1304" loading="lazy" alt="From three choices to done: In the morning, press Choose."></picture><i class="tap" aria-hidden="true"></i></div>
-      <figcaption>
-        <h3>From three choices to done</h3>
-        <div class="caps">
-          <p>In the morning, press Choose.</p>
-          <p>Pick what matters today.</p>
-          <p>That is your day.</p>
-          <p>Press Start.</p>
-          <p>Work until it is finished.</p>
-          <p>Done, and the streak begins.</p>
-        </div>
-        <button type="button" class="play" hidden></button>
-      </figcaption>
-    </figure>
-    <figure class="demo phone-demo" data-demo="close" data-frames="4" data-taps="50,41 50,77 24,41 -">
-      <div class="phone"><picture><source media="(prefers-color-scheme: dark)" srcset="img/demo-close-1-dark.webp"><img src="img/demo-close-1-light.webp" width="600" height="1304" loading="lazy" alt="Close the day: In the evening, the card changes."></picture><i class="tap" aria-hidden="true"></i></div>
-      <figcaption>
-        <h3>Close the day</h3>
-        <div class="caps">
-          <p>In the evening, the card changes.</p>
-          <p>First, what you finished.</p>
-          <p>Move the rest with one tap.</p>
-          <p>Tomorrow already has a start.</p>
-        </div>
-        <button type="button" class="play" hidden></button>
-      </figcaption>
-    </figure>
-  </div>
-</section>
-
-<section class="mission" id="laptop">
-  <div class="mission-head">
-    <h2>Use Apogee on your laptop.</h2>
-    <p class="lead">Turn on Mission Control on your iPhone and type the address it shows into any browser on the same network. Nothing to install, and it works without internet.</p>
-  </div>
-  <div class="desk" id="desk">
-    <div class="laptop">
-      <div class="screen">
-        <picture><source id="desk-dark" media="(prefers-color-scheme: dark)" srcset="img/desk-plan-dark.webp"><img id="desk-shot" src="img/desk-plan-light.webp" width="1280" height="800" loading="lazy" alt="Plan in Mission Control"></picture>
-        <div class="pairing" aria-hidden="true"><p>Compare this code with your iPhone</p><p class="code"><span>9</span><span>0</span><span>8</span><em></em><span>3</span><span>1</span><span>1</span></p></div>
-      </div>
-      <div class="base"></div>
-    </div>
-    <div class="desk-phone"><div class="phone"><img src="img/phone-pair.webp" width="600" height="1304" loading="lazy" alt="The iPhone asks: Is this your laptop? It shows the same code and the buttons Trust this browser, Allow once and Deny"></div></div>
-  </div>
-  <div class="tabs" role="tablist" aria-label="Pages on the laptop">
-    <button role="tab" id="tab-plan" aria-controls="tabtext" aria-selected="true" data-shot="plan" data-text="It opens here: your week in the middle, unplanned tasks on the side. Drag one onto a day.">Plan</button>
-    <button role="tab" id="tab-today" aria-controls="tabtext" aria-selected="false" tabindex="-1" data-shot="today" data-text="The same one thing as on your phone.">Today</button>
-    <button role="tab" id="tab-progress" aria-controls="tabtext" aria-selected="false" tabindex="-1" data-shot="progress" data-text="The important things you finished this week.">Progress</button>
-    <button role="tab" id="tab-tasks" aria-controls="tabtext" aria-selected="false" tabindex="-1" data-shot="tasks" data-text="Under Tools: find, sort and change many tasks at once.">All tasks</button>
-    <button role="tab" id="tab-goals" aria-controls="tabtext" aria-selected="false" tabindex="-1" data-shot="goals" data-text="Under Tools: every goal on one timeline, with its milestones.">Goals and projects</button>
-  </div>
-  <p class="tabtext" id="tabtext" role="tabpanel" aria-labelledby="tab-plan" aria-live="polite">It opens here: your week in the middle, unplanned tasks on the side. Drag one onto a day.</p>
-    <figure class="demo plate-demo" data-demo="week" data-frames="4" data-taps="25,22 71,59 - 72,67">
-      <div class="plate"><picture><source media="(prefers-color-scheme: dark)" srcset="img/demo-week-1-dark.webp"><img src="img/demo-week-1-light.webp" width="1280" height="800" loading="lazy" alt="Plan the week on your laptop: Take a task on the left."></picture><i class="tap" aria-hidden="true"></i></div>
-      <figcaption>
-        <h3>Plan the week on your laptop</h3>
-        <div class="caps">
-          <p>Take a task on the left.</p>
-          <p>Drag it onto a day.</p>
-          <p>It has a time now.</p>
-          <p>Pull the lower edge to give it longer.</p>
-        </div>
-        <button type="button" class="play" hidden></button>
-      </figcaption>
-    </figure>
-</section>
-
-<section class="more" id="features">
-  <h2>What is in it.</h2>
-  <dl>
-    <div><dt>Capture</dt><dd>Quick typing with days and times. One Inbox. One question when a task is vague.</dd></div>
-    <div><dt>Choose</dt><dd>Your 3 for today. A check whether they fit. Goals and projects with milestones. Auto-plan for a full week.</dd></div>
-    <div><dt>Do</dt><dd>Sessions with a timer and quiet sounds. Just 5 minutes. I'm stuck. I'm overwhelmed.</dd></div>
-    <div><dt>Close</dt><dd>The evening in one minute. The Weekly Reset. Progress that counts finished things, not minutes in the app.</dd></div>
-    <div><dt>Tools, off until you want one</dt><dd>Habits, routines, sleep, social media limits, reading, sport and work tracking. Each one adds a single small line to Today.</dd></div>
-  </dl>
-</section>
-
-<section class="game">
-  <svg viewBox="-20 0 430 440" role="img" aria-label="The Apogee space station with all seven modules" class="bob">
-    <defs>
+<svg class="defs" aria-hidden="true" width="0" height="0"><defs>
 <!-- drawings -->
 <g id="a-core"><path d="M12 306 L4 326 Q20 332 36 326 L28 306 Z" fill="var(--hull-dark)"/><path d="M9 328 Q20 362 31 328 Q20 334 9 328 Z" fill="var(--area1)" class="a-flame" style="transform-origin:20px 328px"/><path d="M14 329 Q20 348 26 329 Q20 333 14 329 Z" fill="var(--window-lit)" class="lit a-flame" style="transform-origin:20px 328px"/><rect x="4" y="0" width="32" height="312" rx="10" fill="var(--hull)"/><rect x="24" y="0" width="12" height="312" rx="6" fill="var(--hull-shade)"/><rect x="4" y="62" width="32" height="5" rx="0" fill="var(--hull-dark)" opacity="0.55"/><rect x="4" y="162" width="32" height="5" rx="0" fill="var(--hull-dark)" opacity="0.55"/><rect x="4" y="262" width="32" height="5" rx="0" fill="var(--hull-dark)" opacity="0.55"/><circle cx="15" cy="84" r="4.4" fill="var(--hull-dark)"/><circle cx="15" cy="104" r="4.4" fill="var(--hull-dark)"/><circle cx="15" cy="184" r="4.4" fill="var(--hull-dark)"/><circle cx="15" cy="204" r="4.4" fill="var(--hull-dark)"/><circle cx="15" cy="284" r="4.4" fill="var(--hull-dark)"/><circle cx="15" cy="84" r="3" fill="var(--window-lit)" class="lit"/><circle cx="15" cy="104" r="3" fill="var(--window-lit)" class="lit a-blink"/><circle cx="15" cy="184" r="3" fill="var(--window-lit)" class="lit"/><circle cx="15" cy="204" r="3" fill="var(--window-lit)" class="lit"/><circle cx="15" cy="284" r="3" fill="var(--window-lit)" class="lit"/></g>
 <g id="a-solar"><rect x="0" y="14" width="330" height="6" rx="3" fill="var(--hull-shade)"/><rect x="0" y="0" width="118" height="34" rx="4" fill="var(--hull-dark)"/><rect x="3" y="3" width="17" height="13" rx="1.5" fill="var(--panel)"/><rect x="3" y="17.5" width="17" height="13" rx="1.5" fill="var(--panel)"/><rect x="22" y="3" width="17" height="13" rx="1.5" fill="var(--panel)"/><rect x="22" y="17.5" width="17" height="13" rx="1.5" fill="var(--panel)"/><rect x="41" y="3" width="17" height="13" rx="1.5" fill="var(--panel)"/><rect x="41" y="17.5" width="17" height="13" rx="1.5" fill="var(--panel)"/><rect x="60" y="3" width="17" height="13" rx="1.5" fill="var(--panel)"/><rect x="60" y="17.5" width="17" height="13" rx="1.5" fill="var(--panel)"/><rect x="79" y="3" width="17" height="13" rx="1.5" fill="var(--panel)"/><rect x="79" y="17.5" width="17" height="13" rx="1.5" fill="var(--panel)"/><rect x="98" y="3" width="17" height="13" rx="1.5" fill="var(--panel)"/><rect x="98" y="17.5" width="17" height="13" rx="1.5" fill="var(--panel)"/><path d="M3 3 H40 L18 31 H3 Z" fill="var(--hull)" opacity="0.1"/><rect x="212" y="0" width="118" height="34" rx="4" fill="var(--hull-dark)"/><rect x="215" y="3" width="17" height="13" rx="1.5" fill="var(--panel)"/><rect x="215" y="17.5" width="17" height="13" rx="1.5" fill="var(--panel)"/><rect x="234" y="3" width="17" height="13" rx="1.5" fill="var(--panel)"/><rect x="234" y="17.5" width="17" height="13" rx="1.5" fill="var(--panel)"/><rect x="253" y="3" width="17" height="13" rx="1.5" fill="var(--panel)"/><rect x="253" y="17.5" width="17" height="13" rx="1.5" fill="var(--panel)"/><rect x="272" y="3" width="17" height="13" rx="1.5" fill="var(--panel)"/><rect x="272" y="17.5" width="17" height="13" rx="1.5" fill="var(--panel)"/><rect x="291" y="3" width="17" height="13" rx="1.5" fill="var(--panel)"/><rect x="291" y="17.5" width="17" height="13" rx="1.5" fill="var(--panel)"/><rect x="310" y="3" width="17" height="13" rx="1.5" fill="var(--panel)"/><rect x="310" y="17.5" width="17" height="13" rx="1.5" fill="var(--panel)"/><path d="M215 3 H252 L230 31 H215 Z" fill="var(--hull)" opacity="0.1"/></g>
@@ -227,17 +36,175 @@
 <g id="a-juno"><ellipse cx="50" cy="116" rx="17" ry="3.6" fill="var(--calm)" class="a-pulse" opacity="0.35"/><path d="M50 24 V12" fill="none" stroke="var(--hull-dark)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="50" cy="9" r="5" fill="var(--primary)" class="a-blink"/><path d="M33 74 Q21 79 19 91" fill="none" stroke="var(--hull-shade)" stroke-width="6.4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="18.6" cy="92" r="5.2" fill="var(--hull)"/><path d="M67 74 Q79 79 81 91" fill="none" stroke="var(--hull-shade)" stroke-width="6.4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="81.4" cy="92" r="5.2" fill="var(--hull)"/><rect x="31" y="66" width="38" height="36" rx="15" fill="var(--hull)"/><path d="M31 86 H69 A15 16 0 0 1 54 102 H46 A15 16 0 0 1 31 86 Z" fill="var(--hull-shade)"/><circle cx="50" cy="82" r="6.4" fill="var(--hull-dark)"/><circle cx="50" cy="82" r="4" fill="var(--success)"/><rect x="12" y="34" width="10" height="18" rx="5" fill="var(--primary)"/><rect x="78" y="34" width="10" height="18" rx="5" fill="var(--primary)"/><rect x="17" y="20" width="66" height="47" rx="20" fill="var(--hull)"/><path d="M17 47 H83 A20 20 0 0 1 63 67 H37 A20 20 0 0 1 17 47 Z" fill="var(--hull-shade)"/><rect x="24" y="26" width="52" height="33" rx="14" fill="#0F1422"/><ellipse cx="39" cy="40" rx="4.4" ry="6" fill="var(--window-lit)" class="lit a-eye" style="transform-origin:50px 40px"/><ellipse cx="61" cy="40" rx="4.4" ry="6" fill="var(--window-lit)" class="lit a-eye" style="transform-origin:50px 40px"/><path d="M45 51 Q50 54 55 51" fill="none" stroke="var(--window-lit)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" class="lit"/><path d="M33 43 Q39 34 45 43 M55 43 Q61 34 67 43" fill="none" stroke="var(--window-lit)" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" class="lit"/><path d="M43 49.5 Q50 56 57 49.5" fill="none" stroke="var(--window-lit)" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" class="lit"/></g>
 <!-- /drawings -->
 <g id="a-station"><use href="#a-solar" transform="translate(30 366)"/><use href="#a-core" transform="translate(175 92)"/><g class="arms"><path d="M112 156H185M205 156H278M112 256H185M205 256H278M112 352H185M205 352H278"/></g><use href="#a-sleepPod" transform="translate(147 14) scale(.96)"/><use href="#a-gymBay" transform="translate(34 96) scale(.96)"/><use href="#a-library" transform="translate(260 96) scale(.96)"/><use href="#a-workDeck" transform="translate(34 196) scale(.96)"/><use href="#a-focusDome" transform="translate(260 196) scale(.96)"/><use href="#a-commsTower" transform="translate(34 292) scale(.96)"/><use href="#a-greenhouse" transform="translate(260 292) scale(.96)"/></g>
-    </defs>
-    <use href="#a-station"/>
-  </svg>
+</defs></svg>
+
+<div class="sky" aria-hidden="true"><i class="dawn"></i><i class="night"></i><canvas id="stars"></canvas><div class="planet"><b></b><b></b><b></b><b></b><b></b></div></div>
+<div class="gauge" aria-hidden="true"><i></i><span id="km">100 km</span></div>
+
+<header class="top">
+  <a class="brand" href="#main"><img src="icon.svg" alt="" width="36" height="36">Apogee</a>
+  <nav aria-label="Page">
+    <a href="#station">Station</a>
+    <a href="#mission-control">Mission Control</a>
+    <a href="#privacy">Privacy</a>
+    <a class="pill" href="#get">Get it</a>
+  </nav>
+</header>
+
+<main id="main">
+
+<section class="hero">
+  <div class="hero-copy">
+    <h1><span>Your days</span> <span>build a space</span> <span>station.</span></h1>
+    <p class="lead">Apogee is an iPhone app for tasks, habits, sleep, focus and screen time. Finish something real, and your station climbs a little higher.</p>
+    <p class="actions"><a class="btn" href="#station">Start the climb</a><a class="btn quiet" href="#get">Get Apogee</a></p>
+  </div>
+  <div class="hero-art">
+    <svg viewBox="-20 0 430 440" role="img" aria-label="The Apogee space station with all seven modules" class="bob">
+      <use href="#a-station"/>
+    </svg>
+  </div>
+</section>
+
+<section class="climb" id="station" aria-label="What Apogee does">
+  <div class="stage">
+    <div class="panels">
+      <article>
+        <h2>It starts with a mast and two solar panels.</h2>
+        <p>Every part of your life has a place on board. Do the real thing and its module grows. Opening the app earns nothing.</p>
+      </article>
+      <article data-module="workDeck" data-shot="plan-day">
+        <h2>Plan the day in minutes.</h2>
+        <p>Put tasks on a timeline, or let Auto-plan find the gaps. It shows how much time is really free before you promise it away.</p>
+        <p class="grows">Finished tasks and work sessions build the <b>Work Deck</b></p>
+      </article>
+      <article data-module="focusDome" data-shot="focus-running">
+        <h2>Focus on one thing.</h2>
+        <p>Choose a task, say what will be done at the end, and start. The timer stays on your Lock Screen, so the phone can stay face down.</p>
+        <p class="grows">Focus time builds the <b>Focus Dome</b></p>
+      </article>
+      <article data-module="greenhouse" data-shot="plan-habits">
+        <h2>Keep habits, even the small version.</h2>
+        <p>Every habit can have a minimum for hard days. Six pages still count when the plan was twenty.</p>
+        <p class="grows">Kept habits build the <b>Greenhouse</b></p>
+      </article>
+      <article data-module="sleepPod" data-shot="sleep">
+        <h2>Give your nights a plan.</h2>
+        <p>Set a wake-up time, and Apogee tells you when to start winding down. Your last 14 nights show how regular you really are.</p>
+        <p class="grows">Nights on plan build the <b>Sleep Pod</b></p>
+      </article>
+      <article data-module="gymBay" data-shot="sport">
+        <h2>Move a few times a week.</h2>
+        <p>Set a weekly target you can keep. Log workouts by hand, or let Apple Health fill them in. Apogee only reads from it.</p>
+        <p class="grows">Workouts build the <b>Gym Bay</b></p>
+      </article>
+      <article data-module="library" data-shot="books">
+        <h2>Finish the book.</h2>
+        <p>Track pages, your own reading pace and the thoughts worth keeping.</p>
+        <p class="grows">Reading time builds the <b>Library</b></p>
+      </article>
+      <article data-module="commsTower" data-shot="screentime">
+        <h2>Win your evenings back.</h2>
+        <p>Give feeds and short videos a daily budget. After a good week Apogee suggests a slightly smaller one. Staying where you are is just as fine.</p>
+        <p class="grows">Days within budget build the <b>Comms Tower</b></p>
+      </article>
+    </div>
+    <div class="build">
+      <svg viewBox="-20 0 430 440" aria-hidden="true">
+        <g id="rig"><use href="#a-solar" transform="translate(30 366)"/><use href="#a-core" transform="translate(175 92)"/></g>
+      </svg>
+    </div>
+    <div class="phone climb-phone" id="climb-phone" aria-hidden="true"></div>
+  </div>
+</section>
+
+<section class="day" id="day">
+  <h2>One day on board</h2>
+  <p class="lead">Two short check-ins hold the day together. Everything in between is yours.</p>
+  <div class="arc" aria-hidden="true"><svg viewBox="0 0 1000 170" preserveAspectRatio="none"><path d="M10 165C250 -45 750 -45 990 165"/></svg><i id="sun"></i></div>
+  <ol class="shots">
+    <li><div class="phone"><img src="img/phone-player-light.webp" width="600" height="1304" loading="lazy" alt="A routine step, Glass of water, with a two minute timer"></div><h3><time>06:50</time> Slow start</h3><p>Your morning routine, one step at a time. It even knows when you will be done.</p></li>
+    <li><div class="phone"><img src="img/phone-today-light.webp" width="600" height="1304" loading="lazy" alt="The Today page with the morning launch and three priorities"></div><h3><time>07:40</time> Morning launch</h3><p>Sleep, energy, three priorities. About a minute, and the course is set.</p></li>
+    <li><div class="phone"><img src="img/phone-capture.webp" width="600" height="1304" loading="lazy" alt="Quick capture with the recognised day, time and length"></div><h3><time>15:00</time> Quick capture</h3><p>A thought lands. Type it the way you would say it, and get back to work.</p></li>
+    <li><div class="phone"><img src="img/phone-landing.webp" width="600" height="1304" loading="lazy" alt="The evening landing showing what got done"></div><h3><time>22:10</time> Evening landing</h3><p>See what got done, sort what did not, and let the day go.</p></li>
+  </ol>
+</section>
+
+<section class="day learn" id="learn">
+  <h2>Learn it by flying it.</h2>
+  <p class="lead">Nineteen practices on the phone and ten on the laptop walk you through the real screens with sample data. Each takes about a minute, and nothing of yours changes.</p>
+  <ol class="shots">
+    <li><div class="phone"><img src="img/phone-learn-1.webp" width="600" height="1304" loading="lazy" alt="Practice, step 2 of 5: Press Begin on the morning launch"></div><h3>Press the real button</h3><p>The ring shows where. One sentence says why.</p></li>
+    <li><div class="phone"><img src="img/phone-learn-2.webp" width="600" height="1304" loading="lazy" alt="Practice, step 3 of 5: Press Start on the big card and the timer runs"></div><h3>See what happens</h3><p>The practice goes on by itself once you did it.</p></li>
+    <li><div class="phone"><img src="img/phone-learn-3.webp" width="600" height="1304" loading="lazy" alt="Practice about the Station: every module grows with one part of your life"></div><h3>Know the deck</h3><p>Skip, go back or leave whenever you like.</p></li>
+  </ol>
+</section>
+
+<section class="say" id="capture">
   <div>
-    <h2>And a small space station.</h2>
-    <p class="lead">It grows with what you really finish. Opening the app earns nothing. Not your thing? Set the game to Quiet and only your streak and progress stay.</p>
+    <h2>Say it once. Apogee sorts it.</h2>
+    <p class="lead">Day, time, length, tag and priority come straight out of the sentence. Try your own.</p>
+  </div>
+  <div class="capture">
+    <label for="line">New task</label>
+    <input id="line" type="text" autocomplete="off" spellcheck="false" maxlength="90" value="Send report tomorrow 3pm 45m #work !high">
+    <p class="chips" id="chips" aria-live="polite"></p>
+    <p class="task"><i></i><span id="title">Send report</span></p>
+  </div>
+</section>
+
+<section class="mission" id="mission-control">
+  <div class="mission-head">
+    <h2>Your iPhone is the server.</h2>
+    <p class="lead">Start Mission Control, type the address into any browser on the same network, and your whole workspace opens on the big screen. Nothing to install on the laptop, and it works without internet.</p>
+  </div>
+  <div class="desk" id="desk">
+    <div class="laptop">
+      <div class="screen">
+        <img id="desk-shot" src="img/desk-planner.webp" width="1600" height="900" alt="Week Planner in Mission Control">
+        <div class="pairing" aria-hidden="true"><p>Compare this code with your iPhone</p><p class="code"><span>5</span><span>7</span><span>0</span><em></em><span>3</span><span>9</span><span>8</span></p></div>
+      </div>
+      <div class="base"></div>
+    </div>
+    <div class="desk-phone"><div class="phone"><img src="img/phone-pair.webp" width="600" height="1304" loading="lazy" alt="The iPhone asks: Is this your laptop? It shows the code 570 398 and the buttons Trust this browser, Allow once and Deny"></div></div>
+  </div>
+  <div class="tabs" role="tablist" aria-label="Workspaces">
+    <button role="tab" aria-selected="true" data-shot="planner" data-text="Drag tasks into the week. Hold Alt to copy, press an arrow key to nudge by 15 minutes.">Week Planner</button>
+    <button role="tab" aria-selected="false" tabindex="-1" data-shot="board" data-text="Filter, sort and edit many tasks at once, as a list or as a board.">Task Workbench</button>
+    <button role="tab" aria-selected="false" tabindex="-1" data-shot="goals" data-text="See every goal on one timeline, with the milestones that hold it up.">Goal Map</button>
+    <button role="tab" aria-selected="false" tabindex="-1" data-shot="insights" data-text="Look for patterns. When there are too few days to be sure, it says so.">Insights Lab</button>
+    <button role="tab" aria-selected="false" tabindex="-1" data-shot="routines" data-text="Build a routine step by step and see when you will be ready.">Routine Studio</button>
+    <button role="tab" aria-selected="false" tabindex="-1" data-shot="wall-running" data-text="Put the timer on a second screen while you work.">Focus Wall</button>
+    <button role="tab" aria-selected="false" tabindex="-1" data-shot="station" data-text="Rearrange modules and hang up the decorations you earned.">Station Designer</button>
+  </div>
+  <p class="tabtext" id="tabtext" role="tabpanel" aria-live="polite">Drag tasks into the week. Hold Alt to copy, press an arrow key to nudge by 15 minutes.</p>
+</section>
+
+<section class="soft">
+  <div class="soft-copy">
+    <h2>Bad days are part of the plan.</h2>
+    <p class="lead">One missed day never sends you back to zero.</p>
+    <dl>
+      <div><dt>Shields</dt><dd>Good days earn them, up to two at a time. Each one covers a day you missed.</dd></div>
+      <div><dt>Low-power days</dt><dd>Switch one on, and the minimum version of every habit counts in full.</dd></div>
+      <div><dt>Juno</dt><dd>The station's robot says something kind, then lets you get on with it. No guilt, no begging you to come back.</dd></div>
+    </dl>
+  </div>
+  <div class="widget-wrap">
+    <svg class="juno" viewBox="0 0 100 124" aria-hidden="true"><use href="#a-juno"/></svg>
+    <div class="widget" id="widget">
+      <p class="widget-head"><span>Habits</span><output id="kept">1/4</output></p>
+      <button aria-pressed="false"><i></i>Ten minutes of tidying</button>
+      <button aria-pressed="false"><i></i>Move for 30 minutes</button>
+      <button aria-pressed="false"><i></i>Read 20 pages</button>
+      <button aria-pressed="true"><i></i>Drink water</button>
+    </div>
+    <p class="hint">On your Home Screen, a tap is enough. It works here too.</p>
   </div>
 </section>
 
 <section class="private" id="privacy">
-  <h2>No account. No cloud. No tracking.</h2>
+  <h2><span>No account.</span> <span>No cloud.</span> <span>No tracking.</span></h2>
   <div class="private-copy">
     <p>Your tasks, nights and notes live on your iPhone. There is no server of ours they could be sent to.</p>
     <p>Nothing reaches a laptop until you allow that browser on the phone. Notes and Health data stay hidden until you share them.</p>
@@ -246,16 +213,26 @@
 </section>
 
 <section class="get" id="get">
-  <h2>Start with one task.</h2>
-  <p class="lead">Apogee is not in the App Store yet. Today you install it from source, with a Mac, Xcode and an iPhone on iOS 17 or newer.</p>
-  <p class="actions" data-repo hidden><a class="btn" data-repo-link>Install from source</a></p>
+  <div class="orbit" aria-hidden="true">
+    <svg viewBox="0 0 900 460">
+      <ellipse class="path" cx="450" cy="230" rx="410" ry="190" pathLength="1"/>
+      <g class="globe"><circle cx="690" cy="230" r="92" fill="var(--planet)" opacity=".18"/><circle cx="690" cy="230" r="78" fill="var(--planet)"/><g fill="var(--planet-land)"><rect x="640" y="196" width="64" height="15" rx="7.5"/><rect x="655" y="209" width="38" height="12" rx="6"/><rect x="694" y="244" width="58" height="14" rx="7"/><rect x="646" y="262" width="46" height="12" rx="6"/></g></g>
+      <g id="craft" transform="translate(40 230)"><g transform="translate(-41 -50) scale(.21)"><use href="#a-station"/></g></g>
+    </svg>
+  </div>
+  <div class="get-copy">
+    <h2>Apogee: the highest point of an orbit.</h2>
+    <p class="lead">Yours can start tomorrow morning.</p>
+    <p>Apogee is not in the App Store yet. Today you install it from source, with a Mac, Xcode and an iPhone on iOS 17 or newer.</p>
+    <p class="actions" data-repo hidden><a class="btn" data-repo-link>Install from source</a></p>
+  </div>
   <div class="versions">
-    <div><h3>Lite</h3><p>Everything on this page. For social media limits you type in your minutes, and nothing is blocked.</p></div>
+    <div><h3>Lite</h3><p>Everything on this page, with screen time typed in by hand.</p></div>
     <div><h3>Full</h3><p>iOS measures your screen time and closes the apps you choose. Needs a paid Apple Developer membership.</p></div>
   </div>
 </section>
 </main>
 
-<footer><p><img src="icon.svg" alt="" width="28" height="28"> Apogee, the highest point of an orbit.</p><p>This page sets no cookies and loads nothing from anyone else.</p></footer>
+<footer><p><img src="icon.svg" alt="" width="28" height="28"> Apogee</p><p>This page sets no cookies and loads nothing from anyone else.</p></footer>
 </body>
 </html>

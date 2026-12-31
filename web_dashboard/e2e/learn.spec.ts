@@ -12,7 +12,6 @@ const key = (p: Page, k: string) => p.locator(`[data-tour="${k}"]`);
 
 
 async function open(page: Page, phone: Phone, id: string) {
-  await phone.run('tool.set', { tool: 'routines', on: true });
   await phone.run('settings.set', { key: 'onboarded', value: true });
   await phone.run('settings.set', { key: 'tipDay', value: new Date().toLocaleDateString('sv') });
   await phone.run('task.create', { data: { title: 'A real task' } });
@@ -50,20 +49,22 @@ for (const t of all) {
 
 test('by hand: tour, search and disconnect', async ({ page, phone }) => {
   await open(page, phone, 'mc-tour');
-  await page.keyboard.press('3');
+  await key(page, 'bridge.today').getByRole('checkbox', { checked: false }).first().click();
   await at(page, 'mc-tour', 1);
-  await key(page, 'nav.tools').click();
+  await page.keyboard.press('2');
   await at(page, 'mc-tour', 2);
   await page.keyboard.press('n');
   await page.keyboard.type('Water the plants');
   await page.keyboard.press('Enter');
+  await at(page, 'mc-tour', 3);
+  await coach(page).getByRole('button', { name: 'Finish' }).click();
   await done(page);
   await untouched(page, 'mc-tour');
   await page.getByTestId('practices').getByRole('button', { name: by('mc-palette').title }).click();
   await at(page, 'mc-palette', 0);
   await page.keyboard.press('Control+k');
   await at(page, 'mc-palette', 1);
-  await page.keyboard.type('progress');
+  await page.keyboard.type('goal map');
   await page.keyboard.press('Enter');
   await at(page, 'mc-palette', 2);
   await page.keyboard.press('?');
@@ -138,7 +139,7 @@ test('back repeats a step, and the way out leaves nothing behind', async ({ page
   await at(page, 'mc-offline', 1);
   await coach(page).getByRole('button', { name: 'Back' }).click();
   await at(page, 'mc-offline', 0);
-  await page.getByTestId('now').getByRole('button', { name: 'Done' }).click();
+  await key(page, 'bridge.today').getByRole('checkbox', { checked: false }).first().click();
   await at(page, 'mc-offline', 1);
   await expect(page.getByTestId('unsent')).toHaveText('1 change waits here.');
   await coach(page).getByRole('button', { name: 'Leave the practice' }).click();
@@ -153,11 +154,11 @@ test('one offer a day, and only once', async ({ page, phone }) => {
   await pair(page, phone);
   await expect(page.getByTestId('offer')).toContainText('Tour of Mission Control');
   await page.getByTestId('offer').getByRole('button', { name: 'Not now' }).click();
-  await page.keyboard.press('4');
-  await expect(page.getByRole('heading', { name: 'All tasks' })).toBeVisible();
+  await page.keyboard.press('3');
+  await expect(page.getByRole('heading', { name: 'Task Workbench' })).toBeVisible();
   await expect(page.getByTestId('offer')).toBeHidden();
   await phone.run('settings.set', { key: 'tipDay', value: '2020-01-02' });
-  await expect(page.getByTestId('offer')).toContainText('Edit many tasks at once');
+  await expect(page.getByTestId('offer')).toContainText('Task Workbench: many at once');
   await page.keyboard.press('2');
   await expect(page.getByTestId('offer')).toBeHidden();
 });

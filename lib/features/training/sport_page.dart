@@ -4,12 +4,10 @@ import '../../app/actions.dart';
 import '../../app/format.dart';
 import '../../app/providers.dart';
 import '../../core/ui.dart';
-import '../../domain/content/tools.dart';
 import '../../domain/entities/entities.dart';
 import '../../domain/time/day.dart';
 import '../../platform/health.dart';
 import '../settings/health_row.dart';
-import '../tools/tool_menu.dart';
 
 const workoutKinds = <String, IconData>{
   'run': LucideIcons.footprints,
@@ -51,7 +49,6 @@ class SportPage extends ConsumerWidget {
     final weeks = [for (var i = 7; i >= 0; i--) Day.add(week, -7 * i)];
     return AppPage(
       title: tr('Sport'),
-      actions: const [ToolMenu(ToolKey.sport)],
       bottom: Anchor(
         'sport.log',
         child: AppButton(tr('Log a workout'), icon: LucideIcons.plus, expand: true, onTap: () => logWorkout(context, ref)),

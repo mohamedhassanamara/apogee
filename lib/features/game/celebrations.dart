@@ -19,10 +19,12 @@ class Celebrations extends Notifier<Celebration?> {
   final _events = <GameEvent>[];
   final _queue = <Celebration>[];
   Timer? _collect;
-  static const _quiet = {'/player', '/wake', '/choose', '/close', '/overwhelmed', '/focus', '/welcome', '/review', '/changed'};
+  static const _quiet = {'/player', '/wake', '/launch', '/landing', '/welcome', '/review'};
 
   @override
   Celebration? build() {
+    // A practice goes straight on to its next step.
+    if (ref.watch(practiceProvider)) return null;
     final sub = ref.watch(appProvider).live.listen((u) {
       if (u.events.any((e) => const {'undone', 'restored', 'wiped'}.contains(e.kind))) {
         _events.clear();
@@ -44,14 +46,13 @@ class Celebrations extends Notifier<Celebration?> {
   }
 
   void _flush() {
-    final s = ref.read(settingsProvider);
-    // The station introduces itself from the second day on. The first one is about the first task.
-    final c = Celebration.of(_events, full: s.fullGame && s.text('firstDay') != ref.read(todayProvider));
+    final c = Celebration.of(_events);
     _events.clear();
     if (c != null) add(c);
   }
 
   void add(Celebration c) {
+    if (ref.read(practiceProvider)) return;
     _queue.add(c);
     _next();
   }

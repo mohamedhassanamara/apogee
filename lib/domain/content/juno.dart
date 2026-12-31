@@ -47,7 +47,7 @@ const junoLines = <JunoTopic, List<String>>{
     'I logged today as a good one.',
     'Done is a lovely word.',
     'The station runs smoothly tonight, thanks to you.',
-    'That already counts. Anything more is a bonus.',
+    'Minimum reached. Anything more is a bonus.',
   ],
   JunoTopic.comeback: [
     'Good to have you on board again.',
@@ -55,10 +55,10 @@ const junoLines = <JunoTopic, List<String>>{
     'We restart with small steps. They work.',
     'The engines still know you.',
     'A pause is part of every long flight.',
-    'No rush. One task is enough today.',
+    'No rush. One priority is enough today.',
   ],
   JunoTopic.lowPower: [
-    'Easy day today. Small versions count.',
+    'Low power today. Small versions count.',
     'Rest is maintenance too.',
     'I run on reserve as well sometimes.',
     'One page, one stretch, one glass of water. Fine.',
@@ -83,20 +83,20 @@ const junoLines = <JunoTopic, List<String>>{
     'One task to tomorrow and it fits again.',
   ],
   JunoTopic.budgetSpent: [
-    'Today\'s limit is reached. A walk is still available.',
+    'Social time is used up. A walk is still available.',
     'The feeds will still be there tomorrow.',
-    'That was today\'s time. A chapter instead?',
+    'That was today\'s budget. A chapter instead?',
     'Signal tower is resting. So can your thumb.',
     'Now would be a nice moment for music.',
-    'Limit reached. Your evening is wide open.',
+    'Budget reached. Your evening is wide open.',
   ],
   JunoTopic.shortSleep: [
     'A short night. Let us keep today simple.',
     'Little sleep means small plans. That is fine.',
-    'Maybe close the day a bit earlier tonight.',
+    'Maybe an earlier landing tonight.',
     'Easy tasks first today.',
     'Water, daylight, then the list.',
-    'I would pick just one task today.',
+    'I would pick just one priority today.',
   ],
   JunoTopic.goodSleep: [
     'You slept well. The hard task may be easy now.',
@@ -123,7 +123,7 @@ const junoLines = <JunoTopic, List<String>>{
     '{n} days. And still no rush.',
   ],
   JunoTopic.almostDone: [
-    'One of your 3 is left. You know which one.',
+    'One priority left. You know which one.',
     'Nearly there. Just the last one.',
     'One more, then the day is yours.',
     'The last piece is waiting.',
@@ -131,10 +131,10 @@ const junoLines = <JunoTopic, List<String>>{
     'One left. Twenty minutes could be enough.',
   ],
   JunoTopic.habitsLeft: [
-    '{n, plural, one{One habit is} other{# habits are}} still open. The small version counts.',
+    '{n, plural, one{One habit is} other{# habits are}} still open. The minimum counts.',
     'A small habit fits in now.',
     'Greenhouse check: something wants water.',
-    'Two minutes are enough for a small version.',
+    'Two minutes are enough for a minimum version.',
     'Pick the easiest habit first.',
     'Little things keep the plants alive.',
     'A tiny one now, and it is off your mind.',
@@ -142,7 +142,7 @@ const junoLines = <JunoTopic, List<String>>{
   JunoTopic.manyTasks: [
     'A long list only needs a first item.',
     'Choose three. The rest can float.',
-    'Shall we park a few under Later?',
+    'Shall we park a few in Someday?',
     'The list is long, the day is not. Pick well.',
     'Start with the one you keep thinking about.',
     'Not everything on board is urgent.',
@@ -157,7 +157,7 @@ const junoLines = <JunoTopic, List<String>>{
   ],
   JunoTopic.monday: [
     'New week, clean flight plan.',
-    'Monday. Three things are plenty.',
+    'Monday. Three priorities are plenty.',
     'What would make this week a good one?',
     'Let us start the week slowly and well.',
     'A week has seven chances.',
@@ -199,7 +199,7 @@ const junoLines = <JunoTopic, List<String>>{
     'Dinner first. Everything else later.',
     'The day may end before the list does.',
     'Slow down with me.',
-    'Almost time to close the day.',
+    'Almost landing time.',
   ],
 };
 

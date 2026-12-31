@@ -1,11 +1,9 @@
-import '../../domain/content/tools.dart';
 import '../../domain/entities/entities.dart';
 import '../../domain/sleep/sleep.dart';
 import '../../domain/tasks/planner.dart';
 import '../../domain/time/day.dart';
 import '../errors.dart';
 import 'body_commands.dart';
-import 'clarity_commands.dart';
 import 'commands.dart';
 import 'entity_commands.dart';
 import 'habit_commands.dart';
@@ -56,53 +54,23 @@ void registerSetup(Map<String, CommandSpec> r) {
       }
     }
     final goal = a.optStr('goal')?.trim() ?? '', step = a.optStr('step')?.trim() ?? '';
-    String? taskId, goalId;
-    Future<String> firstTask(String title, String? goalId) async {
-      final day = a.optDay('stepDay') ?? Day.add(tx.today, 1);
-      final t = await createTask(tx, {
-        'title': title,
-        'goalId': ?goalId,
-        'scheduledDay': day,
-        'scheduledMin': ?a.optInt('stepMin', min: 0, max: 1439),
-        'estimateMin': a.optInt('stepLength', min: 5, max: 240) ?? defaultEstimateMin,
-        'priority': 2,
-      });
-      // The first run is Capture, Choose, Do: what was written down is already chosen.
-      if (day == tx.today) await setFocus(tx, [t.id], day);
-      return t.id;
-    }
-
+    String? taskId;
     if (goal.isNotEmpty) {
       final g = await createEntity<Goal>(tx, {'title': goal, 'mode': GoalMode.tasks.name, 'startDay': tx.today});
       if (step.isNotEmpty) {
-        taskId = await firstTask(step, g.id);
+        final tomorrow = Day.add(tx.today, 1);
+        taskId = (await createTask(tx, {
+          'title': step,
+          'goalId': g.id,
+          'scheduledDay': tomorrow,
+          'estimateMin': defaultEstimateMin,
+          'priority': 2,
+        })).id;
       }
-      goalId = g.id;
-    } else if (step.isNotEmpty) {
-      taskId = await firstTask(step, null);
     }
-    final help = a.optChoice('tool', ToolKey.values);
-    final inUse = await toolsInUse(tx);
-    await set('tools', [
-      for (final t in ToolKey.values)
-        if (t == help || (t != ToolKey.sleep && inUse.contains(t))) t.name,
-    ]);
-    await set('chooseMin', a.optInt('chooseMin', min: 0, max: 1439));
-    await set('focusMin', a.optInt('focusMin', min: 5, max: 240));
-    await set('myPlan', {
-      'goal': goal,
-      'step': step,
-      'taskId': taskId,
-      'goalId': goalId,
-      'day': a.optDay('stepDay'),
-      'min': a.optInt('stepMin', min: 0, max: 1439),
-      'where': a.optStr('where', max: 300)?.trim(),
-      'obstacle': a.optStr('obstacle', max: 40),
-    });
-    await set('clarity', clarityVersion);
     await set('onboarded', true);
     tx
-      ..say('Your plan is ready')
+      ..say('Your station is ready')
       ..emit('settings', {'key': 'onboarded'});
     return {'taskId': taskId};
   }, laptop: false);

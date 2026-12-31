@@ -20,8 +20,8 @@ abstract final class World {
     ModuleKey.gymBay: Msg('Grows with workouts'),
     ModuleKey.library: Msg('Grows with reading time'),
     ModuleKey.workDeck: Msg('Grows with finished tasks and work sessions'),
-    ModuleKey.focusDome: Msg('Grows with time in sessions'),
-    ModuleKey.commsTower: Msg('Grows with days within your social media limit'),
+    ModuleKey.focusDome: Msg('Grows with focus time'),
+    ModuleKey.commsTower: Msg('Grows with days within your social budget'),
     ModuleKey.greenhouse: Msg('Grows with habits you keep'),
   };
 }

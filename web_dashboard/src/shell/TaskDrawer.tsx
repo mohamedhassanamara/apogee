@@ -1,15 +1,14 @@
-import { CalendarPlus, ChevronDown, Copy, LifeBuoy, Lock, LockOpen, Play, Plus, Star, Trash2, X } from 'lucide-react';
+import { CalendarPlus, Copy, Feather, LifeBuoy, Lock, LockOpen, Play, Plus, Star, Trash2, X } from 'lucide-react';
 import { useState } from 'react';
-import { run, useApp, useList, useTable, useToday } from '../api/store';
+import { run, startSession, useApp, useList, useTable, useToday } from '../api/store';
 import type { Energy, Task, TaskStatus } from '../api/types.gen';
 import { tr } from '../i18n';
-import { hhmm, parseHhmm, weekday } from '../lib/day';
+import { duration, hhmm, parseHhmm, weekday } from '../lib/day';
 import { CheckButton, cx, TextInput, useLayer } from '../ui';
-import { startSession } from '../workspaces/Today';
-import { setUi } from './nav';
+import { go, setUi } from './nav';
 
 export const priorityName = (n: number) => [tr('None'), tr('Low'), tr('Medium'), tr('High')][n] ?? tr('None');
-export const statusName = (s: TaskStatus) => ({ inbox: tr('Inbox'), todo: tr('To do'), someday: tr('Later'), done: tr('Done'), dropped: tr('Removed') })[s];
+export const statusName = (s: TaskStatus) => ({ inbox: tr('Inbox'), todo: tr('To do'), someday: tr('Someday'), done: tr('Done'), dropped: tr('Dropped') })[s];
 
 const repeats = (day: string) => [
   ['', tr('Does not repeat'), null],
@@ -34,7 +33,8 @@ function Body({ t }: { t: Task }) {
   const subs = useList('subtask', (s) => s.taskId === t.id, [t.id]);
   const others = useList('task', (x) => x.id !== t.id && x.status !== 'done' && x.status !== 'dropped', [t.id]);
   const tasks = useTable('task');
-  const [sub, setSub] = useState(''), [more, setMore] = useState(false), focusMin = useApp((x) => x.phone!.settings.focusMin);
+  const [sub, setSub] = useState(''), usual = useApp((x) => x.phone!.settings.focusMin), length = Math.min(usual, Math.max(5, t.estimateMin ?? usual));
+  const start = (min: number) => { setUi({ task: null }); void startSession(t.id, min).then((ok) => { if (ok) go('wall'); }); };
   const patch = (p: Partial<Task>) => void run('entity.update', { type: 'task', id: t.id, patch: p }, { toast: false });
   const plan = (day: string | null, min: number | null) => void run('task.schedule', { id: t.id, day, min }, { toast: false });
   const done = t.status === 'done';
@@ -48,7 +48,7 @@ function Body({ t }: { t: Task }) {
       <div className="row" style={{ marginBottom: 14 }}>
         <CheckButton done={done} label={tr('Done')} onChange={() => void run(done ? 'task.reopen' : 'task.complete', { id: t.id })} />
         <span className="grow muted small">{statusName(t.status)}</span>
-        <button type="button" className={cx('btn quiet icon small', t.focusDay === today && 'on')} title={tr('Choose for today')} aria-label={tr('Choose for today')} aria-pressed={t.focusDay === today} onClick={() => void run('task.focus', { ids: Object.values(tasks).filter((x) => x.focusDay === today && (x.id !== t.id)).map((x) => x.id).concat(t.focusDay === today ? [] : [t.id]) })}><Star size={16} /></button>
+        <button type="button" className={cx('btn quiet icon small', t.focusDay === today && 'on')} title={tr('Priority for today')} aria-label={tr('Priority for today')} aria-pressed={t.focusDay === today} onClick={() => void run('task.focus', { ids: Object.values(tasks).filter((x) => x.focusDay === today && (x.id !== t.id)).map((x) => x.id).concat(t.focusDay === today ? [] : [t.id]) })}><Star size={16} /></button>
         <button type="button" className={cx('btn quiet icon small', t.locked && 'on')} title={tr('Lock in the plan')} aria-label={tr('Lock in the plan')} aria-pressed={t.locked} onClick={() => patch({ locked: !t.locked })}>{t.locked ? <Lock size={16} /> : <LockOpen size={16} />}</button>
         <button type="button" className="btn quiet icon small" title={tr('Duplicate')} aria-label={tr('Duplicate')} onClick={() => void run('task.duplicate', { id: t.id })}><Copy size={16} /></button>
         <button type="button" className="btn quiet icon small" title={tr('Delete')} aria-label={tr('Delete')} onClick={() => { void run('entity.delete', { type: 'task', id: t.id }); setUi({ task: null }); }}><Trash2 size={16} /></button>
@@ -56,12 +56,20 @@ function Body({ t }: { t: Task }) {
       </div>
       <div className="col" style={{ gap: 14 }}>
         <TextInput className="field big" label={tr('Title')} value={t.title} required onSave={(title) => patch({ title })} />
-        {!done && <div className="row"><button type="button" className="btn primary grow" onClick={() => { setUi({ task: null }); void startSession(t, t.estimateMin ?? focusMin); }}><Play size={16} />{tr('Start')}</button><button type="button" className="btn grow" onClick={() => setUi({ stuck: t.id })}><LifeBuoy size={16} />{tr('I\'m stuck')}</button></div>}
+        {!done && <div className="row wrap" data-tour="task.start"><button type="button" className="btn primary" onClick={() => start(length)}><Play size={16} />{tr('Start, {time}', { time: duration(length) })}</button><button type="button" className="btn" onClick={() => start(5)}><Feather size={16} />{tr('Just 5 minutes')}</button><button type="button" className="btn" onClick={() => setUi({ stuck: t.id })}><LifeBuoy size={16} />{tr('I\'m stuck')}</button></div>}
         <div className="two">
           <label className="lab">{tr('Day')}<input type="date" className="field" value={t.scheduledDay ?? ''} onChange={(e) => plan(e.target.value || null, e.target.value ? t.scheduledMin : null)} /></label>
           <label className="lab">{tr('Time')}<input type="time" className="field" value={t.scheduledMin === null ? '' : hhmm(t.scheduledMin)} onChange={(e) => plan(t.scheduledDay ?? today, parseHhmm(e.target.value))} /></label>
+          <label className="lab">{tr('Due')}<input type="date" className="field" value={t.dueDay ?? ''} onChange={(e) => patch({ dueDay: e.target.value || null })} /></label>
           <label className="lab">{tr('Estimate in minutes')}<TextInput type="number" label={tr('Estimate in minutes')} value={t.estimateMin === null ? '' : String(t.estimateMin)} onSave={(v) => patch({ estimateMin: Number(v) >= 1 ? Math.min(1440, Math.round(Number(v))) : null })} /></label>
+          {pick(tr('Priority'), String(t.priority), (v) => patch({ priority: Number(v) }), [0, 1, 2, 3].map((n) => [String(n), priorityName(n)] as const))}
+          {pick(tr('Energy'), t.energy ?? '', (v) => patch({ energy: (v || null) as Energy | null }), [['', tr('Any')], ['low', tr('Low')], ['medium', tr('Medium')], ['high', tr('High')]])}
+          {pick(tr('Project'), t.projectId ?? '', (v) => patch({ projectId: v || null }), [['', tr('None')], ...projects.map((p) => [p.id, p.title] as const)])}
+          {pick(tr('Area'), t.areaId ?? '', (v) => patch({ areaId: v || null }), [['', t.projectId ? tr('From the project') : tr('None')], ...areas.map((a) => [a.id, a.name] as const)])}
+          {pick(tr('Goal'), t.goalId ?? '', (v) => patch({ goalId: v || null }), [['', tr('None')], ...goals.map((g) => [g.id, g.title] as const)])}
+          {pick(tr('Repeat'), current, (v) => patch({ recurrence: (options.find(([k]) => k === v)?.[2] ?? null) as Task['recurrence'] }), [...options.map(([k, l]) => [k, l] as const), ...(current === 'own' ? [['own', tr('As set on the phone')] as const] : [])])}
         </div>
+        <label className="lab">{tr('Tags, separated by spaces')}<TextInput label={tr('Tags, separated by spaces')} value={t.tags.join(' ')} onSave={(v) => patch({ tags: [...new Set(v.split(/[\s,]+/).map((x) => x.replace(/^#/, '')).filter(Boolean))] })} /></label>
         <label className="lab">{tr('Notes')}<TextInput multiline label={tr('Notes')} value={t.notes} onSave={(notes) => patch({ notes })} /></label>
         <section className="col" style={{ gap: 4 }}>
           <h3 className="muted">{tr('Steps')}</h3>
@@ -77,17 +85,6 @@ function Body({ t }: { t: Task }) {
             <button className="btn icon" aria-label={tr('Add step')} disabled={!sub.trim()}><Plus size={16} /></button>
           </form>
         </section>
-        <button type="button" className="btn quiet" aria-expanded={more} onClick={() => setMore(!more)}><ChevronDown size={16} className={cx('chev', more && 'up')} />{more ? tr('Fewer details') : tr('More details')}</button>
-        {more && <><div className="two">
-          <label className="lab">{tr('Due')}<input type="date" className="field" value={t.dueDay ?? ''} onChange={(e) => patch({ dueDay: e.target.value || null })} /></label>
-          {pick(tr('Priority'), String(t.priority), (v) => patch({ priority: Number(v) }), [0, 1, 2, 3].map((n) => [String(n), priorityName(n)] as const))}
-          {pick(tr('Energy'), t.energy ?? '', (v) => patch({ energy: (v || null) as Energy | null }), [['', tr('Any')], ['low', tr('Low')], ['medium', tr('Medium')], ['high', tr('High')]])}
-          {pick(tr('Project'), t.projectId ?? '', (v) => patch({ projectId: v || null }), [['', tr('None')], ...projects.map((p) => [p.id, p.title] as const)])}
-          {pick(tr('Area'), t.areaId ?? '', (v) => patch({ areaId: v || null }), [['', t.projectId ? tr('From the project') : tr('None')], ...areas.map((a) => [a.id, a.name] as const)])}
-          {pick(tr('Goal'), t.goalId ?? '', (v) => patch({ goalId: v || null }), [['', tr('None')], ...goals.map((g) => [g.id, g.title] as const)])}
-          {pick(tr('Repeat'), current, (v) => patch({ recurrence: (options.find(([k]) => k === v)?.[2] ?? null) as Task['recurrence'] }), [...options.map(([k, l]) => [k, l] as const), ...(current === 'own' ? [['own', tr('As set on the phone')] as const] : [])])}
-        </div>
-        <label className="lab">{tr('Tags, separated by spaces')}<TextInput label={tr('Tags, separated by spaces')} value={t.tags.join(' ')} onSave={(v) => patch({ tags: [...new Set(v.split(/[\s,]+/).map((x) => x.replace(/^#/, '')).filter(Boolean))] })} /></label>
         <section className="col" style={{ gap: 6 }}>
           <h3 className="muted">{tr('Waits for')}</h3>
           {t.blockedBy.length > 0 && <div className="row wrap">{t.blockedBy.map((b) => <button type="button" key={b} className="chip" onClick={() => patch({ blockedBy: t.blockedBy.filter((x) => x !== b) })} title={tr('Remove')}>{tasks[b]?.title ?? tr('Removed task')}<X size={12} /></button>)}</div>}
@@ -96,7 +93,6 @@ function Body({ t }: { t: Task }) {
             {others.filter((o) => !t.blockedBy.includes(o.id)).slice(0, 300).map((o) => <option key={o.id} value={o.id}>{o.title}</option>)}
           </select>
         </section>
-        </>}
         {t.scheduledDay !== today && !done && <button type="button" className="btn" onClick={() => plan(today, null)}><CalendarPlus size={16} />{tr('Plan for today')}</button>}
       </div>
     </aside>

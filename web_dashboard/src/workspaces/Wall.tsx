@@ -64,7 +64,7 @@ function Alone({ running }: { running: boolean }) {
 
 function Resting({ rest }: { rest: Break }) {
   const now = useNow(), total = rest.min * 60, left = total - Math.floor((now - rest.from) / 1000), over = left <= 0;
-  useEffect(() => { document.title = `${over ? tr('Break is over') : clock(left)} · ${tr('Session')}`; });
+  useEffect(() => { document.title = `${over ? tr('Break is over') : clock(left)} · ${tr('Focus Wall')}`; });
   return (
     <>
       <Dial part={Math.min(1, 1 - left / total)} look={cx('rest', over && 'over')} time={over ? tr('Ready') : clock(left)} under={over ? tr('Break is over') : tr('of {time}', { time: duration(rest.min) })} label={over ? tr('Break is over') : tr('{n} minutes left', { n: Math.ceil(left / 60) })} />
@@ -80,10 +80,10 @@ function Running({ s }: { s: FocusSession }) {
   const part = s.countUp ? (done % 3600) / 3600 : Math.min(1, done / total);
   const what = task?.title ?? book?.title ?? project?.title;
   const finish = (outcome: string, completeTask = false) => void focusAct('finish', { outcome, completeTask });
-  useEffect(() => { document.title = `${over ? tr('Done') : clock(s.countUp ? Math.floor(done) : left)} · ${tr('Session')}`; });
+  useEffect(() => { document.title = `${over ? tr('Done') : clock(s.countUp ? Math.floor(done) : left)} · ${tr('Focus Wall')}`; });
   return (
     <>
-      <Dial part={part} look={cx(paused && 'paused', over && 'over')} time={over ? tr('Done') : clock(s.countUp ? Math.floor(done) : left)} under={paused ? tr('Paused') : over ? tr('{time} worked', { time: duration(s.plannedMin) }) : s.countUp ? tr('Counting up') : tr('of {time}', { time: duration(s.plannedMin) })} label={over ? tr('Time is up') : s.countUp ? tr('{n} minutes so far', { n: Math.floor(done / 60) }) : tr('{n} minutes left', { n: Math.ceil(left / 60) })} />
+      <Dial part={part} look={cx(paused && 'paused', over && 'over')} time={over ? tr('Done') : clock(s.countUp ? Math.floor(done) : left)} under={paused ? tr('Paused') : over ? tr('{time} of focus', { time: duration(s.plannedMin) }) : s.countUp ? tr('Counting up') : tr('of {time}', { time: duration(s.plannedMin) })} label={over ? tr('Time is up') : s.countUp ? tr('{n} minutes so far', { n: Math.floor(done / 60) }) : tr('{n} minutes left', { n: Math.ceil(left / 60) })} />
       <div className="goalline">{what && <h1>{what}</h1>}{s.intention && <p className="muted">{s.intention}</p>}</div>
       {over || ending ? (
         <div className="col mid" data-testid="outcome">
@@ -118,7 +118,7 @@ function Start() {
       <input className="field big" value={aim} maxLength={500} onChange={(e) => setAim(e.target.value)} placeholder={tr('One sentence is enough')} aria-label={tr('What will be finished at the end?')} />
       <select className="field big" aria-label={tr('Task')} value={task} onChange={(e) => setTask(e.target.value)}><option value="">{tr('Without a task')}</option>{tasks.map((t) => <option key={t.id} value={t.id}>{t.title}</option>)}</select>
       <div className="presets">{([[25, 5], [50, 10], [90, 20]] as const).map(([a, b]) => <button type="button" key={a} className="btn" onClick={() => start(a, b)}><b className="num">{a}</b><span className="muted small">{tr('minutes, then {n} break', { n: b })}</span></button>)}<button type="button" className="btn" onClick={() => start(25, 5, true)}><b>∞</b><span className="muted small">{tr('count up')}</span></button></div>
-      <p className="muted small">{sum ? tr('{time} worked today', { time: duration(sum) }) : tr('The phone shows the same timer.')}</p>
+      <p className="muted small">{sum ? tr('{time} of focus today', { time: duration(sum) }) : tr('The phone shows the same timer.')}</p>
     </div>
   );
 }

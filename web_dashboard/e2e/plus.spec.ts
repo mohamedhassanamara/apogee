@@ -19,7 +19,7 @@ test('goal map: move a milestone by hand and key, connect it, and move a project
   await milestone(phone, g.id, 'Plant', day(30));
   await phone.run('entity.create', { type: 'project', data: { title: 'Tools' } });
   await pair(page, phone);
-  await page.keyboard.press('5');
+  await page.keyboard.press('6');
   const dig = page.getByRole('button', { name: /^Milestone Dig/ }), due = async (t: string) => (await list(page, 'milestone')).find((m) => m.title === t)!;
   const b = (await dig.boundingBox())!;
   await drag(page, { x: b.x + 10, y: b.y + 13 }, { x: b.x + 10 + 35, y: b.y + 13 });
@@ -39,7 +39,7 @@ test('goal map: move a milestone by hand and key, connect it, and move a project
   await page.getByRole('button', { name: /^Milestone Dig/ }).click();
   await expect(panel.getByRole('checkbox', { name: /Plant/ })).toHaveCount(0);
   await page.getByRole('button', { name: 'Tree', exact: true }).click();
-  await drag(page, await mid(page.getByRole('button', { name: /^Tools \d/ })), await mid(page.getByText('Garden')));
+  await drag(page, await mid(page.getByText('Tools')), await mid(page.getByText('Garden')));
   await expect.poll(async () => (await list(page, 'project'))[0]!.goalId).toBe(g.id);
 });
 
@@ -47,7 +47,7 @@ test('rule builder: trial run, saving, a real run and its log', async ({ page, p
   const h = await phone.run('habit.create', { data: { title: 'Read' } });
   await phone.run('habit.log', { id: h.id });
   await pair(page, phone);
-  await page.goto(`http://localhost:${phone.port}/#/rules`);
+  await page.keyboard.press('0');
   await page.getByRole('button', { name: 'New rule' }).click();
   const e = page.getByTestId('rule-editor');
   await e.getByLabel('When', { exact: true }).selectOption('habitKept');
@@ -71,10 +71,10 @@ test('rule builder: trial run, saving, a real run and its log', async ({ page, p
   await expect.poll(async () => (await list(page, 'rule'))[0]!.enabled).toBe(false);
 });
 
-test('a session shows the timer of the phone and controls it', async ({ page, phone }) => {
+test('focus wall shows the timer of the phone and controls it', async ({ page, phone }) => {
   await phone.run('task.create', { data: { title: 'Essay', scheduledDay: day(0) } });
   await pair(page, phone);
-  await page.keyboard.press('6');
+  await page.keyboard.press('8');
   const wall = page.getByTestId('wall');
   await wall.getByLabel('What will be finished at the end?').fill('Two pages');
   await wall.getByLabel('Task').selectOption({ label: 'Essay' });
@@ -95,7 +95,7 @@ test('a session shows the timer of the phone and controls it', async ({ page, ph
   expect((await list(page, 'task'))[0]!.status).toBe('done');
 });
 
-test('weekly reset: notes stay hidden, next week is planned by hand', async ({ page, phone }) => {
+test('review workshop: notes stay hidden, next week is planned by hand', async ({ page, phone }) => {
   await phone.run('task.create', { data: { title: 'Call the bank', status: 'todo' } });
   await phone.run('review.save', { weekStart: await monday(-7), wins: 'secret joy', complete: false });
   await pair(page, phone);
@@ -123,7 +123,7 @@ test.describe('station', () => {
     await phone.run('reward.save', { title: 'Tea', price: 5 });
     const item = (await list(page, 'shopItem')).filter((i) => i.kind === 'decoration').sort((a, b) => (a.price as number) - (b.price as number))[0]!;
     await phone.run('shop.buy', { id: item.id });
-    await page.goto(`http://localhost:${phone.port}/#/station`);
+    await page.keyboard.press('9');
     const slot = async (k: string) => (await list(page, 'stationModule')).find((m) => m.key === k)!;
     const a = await slot('gymBay'), b = await slot('library');
     const scene = page.getByTestId('designer');
@@ -166,4 +166,20 @@ test('calendar files: preview, import once, export; the printable week shows it'
   await expect(paper).toContainText('<b>Dentist</b>');
   await page.emulateMedia({ media: 'print' });
   await expect(page.getByRole('navigation')).toBeHidden();
+});
+
+test('a task starts in one click, in five minutes, or says what is in the way', async ({ page, phone }) => {
+  await phone.run('task.create', { data: { title: 'Write the offer', estimateMin: 20, scheduledDay: day(0) } });
+  await pair(page, phone);
+  await page.getByTestId('today').getByRole('button', { name: 'Start Write the offer' }).click();
+  await expect(page.getByRole('heading', { name: 'Focus Wall' })).toBeVisible();
+  await expect(page.getByText(/^(20:00|19:5\d)$/)).toBeVisible();
+  await phone.run('focus.cancel');
+  await page.keyboard.press('1');
+  await page.getByTestId('today').getByRole('button', { name: 'Write the offer', exact: true }).click();
+  await page.getByTestId('drawer').getByRole('button', { name: 'I\'m stuck' }).click();
+  await page.getByRole('button', { name: /It is too big/ }).click();
+  await page.getByRole('textbox', { name: 'Smaller tasks' }).fill('Find the prices\nWrite one page');
+  await page.getByRole('button', { name: 'Split it' }).click();
+  await expect(page.getByTestId('today')).toContainText('Find the prices');
 });

@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app/actions.dart';
@@ -7,39 +5,20 @@ import '../../app/format.dart';
 import '../../app/providers.dart';
 import '../../app/services.dart';
 import '../../core/ui.dart';
-import '../../domain/content/tools.dart';
 import '../../domain/entities/entities.dart';
 import '../../domain/sleep/sleep.dart';
 import '../../domain/time/day.dart';
 import '../../platform/alarms.dart';
 import '../../platform/device.dart';
 import '../settings/health_row.dart';
-import '../tools/tool_menu.dart';
-import '../today/ritual.dart' show instantAt;
+import '../today/launch.dart' show instantAt;
 import 'nights_chart.dart';
 
-class SleepPage extends ConsumerStatefulWidget {
-  const SleepPage({super.key, this.log = false});
-
-  /// Asks about last night right away.
-  final bool log;
-  @override
-  ConsumerState<SleepPage> createState() => _SleepPageState();
-}
-
-class _SleepPageState extends ConsumerState<SleepPage> {
-  @override
-  void initState() {
-    super.initState();
-    if (!widget.log) return;
-    WidgetsBinding.instance.addPostFrameCallback((_) async {
-      await (ref.read(sleepPlanProvider.future), ref.read(sleepLogsProvider.future)).wait;
-      if (mounted) unawaited(editNight(context, ref, ref.read(todayProvider)));
-    });
-  }
+class SleepPage extends ConsumerWidget {
+  const SleepPage({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final p = ref.watch(sleepPlanProvider).value, logs = ref.watch(sleepLogsProvider).value;
     if (p == null || logs == null) return AppPage(title: tr('Sleep'), children: const [Skeleton(height: 200)]);
     final settings = ref.watch(settingsProvider), age = settings.age, today = ref.watch(todayProvider), clock = ref.app.clock;
@@ -59,7 +38,6 @@ class _SleepPageState extends ConsumerState<SleepPage> {
     final warning = SleepEngine.freeDayWarning(p);
     return AppPage(
       title: tr('Sleep'),
-      actions: const [ToolMenu(ToolKey.sleep)],
       bottomPadding: Space.xxxl,
       children: [
         AppCard(
@@ -103,34 +81,6 @@ class _SleepPageState extends ConsumerState<SleepPage> {
           ),
         ],
         if (shifting) ...[const SizedBox(height: Space.md), _ShiftCard(p, today)],
-        SectionHeader(tr('When you get up')),
-        RowGroup(
-          children: [
-            Anchor(
-              'sleep.wake',
-              child: ListRow(
-                icon: LucideIcons.sun,
-                title: tr('Wake up'),
-                detail: shifting ? tr('Goal of the running shift') : tr('On workdays'),
-                trailing: _Value(hhmm(p.wakeMin)),
-                onTap: shifting ? null : () => _wake(context, ref, p),
-              ),
-            ),
-            ListRow(
-              icon: LucideIcons.coffee,
-              title: tr('Wake up on free days'),
-              detail: p.freeDays.isEmpty ? tr('No free days chosen') : p.freeDays.map(weekdayName).join(', '),
-              trailing: _Value(hhmm(p.freeWakeMin)),
-              onTap: () => time(tr('Wake up on free days'), p.freeWakeMin, 'freeWakeMin'),
-            ),
-          ],
-        ),
-        if (warning != null) ...[
-          const SizedBox(height: Space.md),
-          Notice(trMsg(warning), icon: LucideIcons.scale, tone: NoticeTone.warning),
-        ],
-        const SizedBox(height: Space.md),
-        const Anchor('sleep.alarm', child: AlarmSection()),
         Anchor(
           'sleep.nights',
           child: SectionHeader(tr('Last 14 nights'), action: tr('Log a night'), onAction: () => editNight(context, ref, today)),
@@ -182,51 +132,70 @@ class _SleepPageState extends ConsumerState<SleepPage> {
           ),
         ],
         const SizedBox(height: Space.md),
-        MoreFold(
+        RowGroup(children: [const HealthRow()]),
+        SectionHeader(tr('Plan')),
+        RowGroup(
           children: [
-            RowGroup(
-              children: [
-                const HealthRow(),
-                Padding(
-                  padding: const EdgeInsets.symmetric(vertical: Space.md),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Text(tr('Free days'), style: context.t.label),
-                      const SizedBox(height: Space.sm),
-                      WeekdayPicker(value: p.freeDays, onChanged: (v) => save({'freeDays': v})),
-                    ],
-                  ),
-                ),
-                ListRow(
-                  title: tr('Sleep per night'),
-                  detail: tr('At least {time} for your age', {'time': durationText(minimumSleepMin(age))}),
-                  trailing: NumberStepper(
-                    label: tr('Sleep per night'),
-                    value: night.targetMin,
-                    step: 15,
-                    min: minimumSleepMin(age),
-                    max: 660,
-                    format: (v) => durationText(v),
-                    onChanged: (v) => save({'targetMin': v}),
-                  ),
-                ),
-                ListRow(
-                  title: tr('Time to slow down before bed'),
-                  trailing: NumberStepper(
-                    label: tr('Time to slow down before bed'),
-                    value: p.windDownMin,
-                    step: 5,
-                    max: 180,
-                    format: (v) => durationText(v),
-                    onChanged: (v) => save({'windDownMin': v}),
-                  ),
-                ),
-              ],
+            Anchor(
+              'sleep.wake',
+              child: ListRow(
+                icon: LucideIcons.sun,
+                title: tr('Wake up'),
+                detail: shifting ? tr('Goal of the running shift') : tr('On workdays'),
+                trailing: _Value(hhmm(p.wakeMin)),
+                onTap: shifting ? null : () => _wake(context, ref, p),
+              ),
             ),
-            const SizedBox(height: Space.md),
+            ListRow(
+              icon: LucideIcons.coffee,
+              title: tr('Wake up on free days'),
+              detail: p.freeDays.isEmpty ? tr('No free days chosen') : p.freeDays.map(weekdayName).join(', '),
+              trailing: _Value(hhmm(p.freeWakeMin)),
+              onTap: () => time(tr('Wake up on free days'), p.freeWakeMin, 'freeWakeMin'),
+            ),
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: Space.md),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Text(tr('Free days'), style: context.t.label),
+                  const SizedBox(height: Space.sm),
+                  WeekdayPicker(value: p.freeDays, onChanged: (v) => save({'freeDays': v})),
+                ],
+              ),
+            ),
+            ListRow(
+              title: tr('Sleep per night'),
+              detail: tr('At least {time} for your age', {'time': durationText(minimumSleepMin(age))}),
+              trailing: NumberStepper(
+                label: tr('Sleep per night'),
+                value: night.targetMin,
+                step: 15,
+                min: minimumSleepMin(age),
+                max: 660,
+                format: (v) => durationText(v),
+                onChanged: (v) => save({'targetMin': v}),
+              ),
+            ),
+            ListRow(
+              title: tr('Wind-down'),
+              trailing: NumberStepper(
+                label: tr('Wind-down'),
+                value: p.windDownMin,
+                step: 5,
+                max: 180,
+                format: (v) => durationText(v),
+                onChanged: (v) => save({'windDownMin': v}),
+              ),
+            ),
           ],
         ),
+        if (warning != null) ...[
+          const SizedBox(height: Space.md),
+          Notice(trMsg(warning), icon: LucideIcons.scale, tone: NoticeTone.warning),
+        ],
+        SectionHeader(tr('Alarm')),
+        const Anchor('sleep.alarm', child: AlarmSection()),
         const SizedBox(height: Space.lg),
         Text(
           tr('Apogee helps you keep regular hours. It does not diagnose anything and does not replace medical advice.'),

@@ -83,7 +83,7 @@ const routineTemplates = <RoutineTemplate>[
       StepTemplate(Msg('Stretch or walk a little'), 10, short: 3),
       StepTemplate(Msg('Shower and get dressed'), 15, short: 10),
       StepTemplate(Msg('Breakfast without a screen'), 15, short: 7),
-      StepTemplate(Msg('Look at the day and choose your 3'), 4, short: 2),
+      StepTemplate(Msg('Look at the day and choose priorities'), 4, short: 2),
     ],
   ),
   RoutineTemplate(

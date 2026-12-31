@@ -7,12 +7,10 @@ import '../../app/actions.dart';
 import '../../app/format.dart';
 import '../../app/providers.dart';
 import '../../core/ui.dart';
-import '../../domain/content/tools.dart';
 import '../../domain/entities/entities.dart';
 import '../../domain/time/day.dart';
 import '../routines/routine_pages.dart';
 import '../tasks/pickers.dart';
-import '../tools/tool_menu.dart';
 
 int workMinutes(WorkSession s, int now) => ((s.endedAt ?? now) - s.startedAt) ~/ 60000;
 
@@ -53,7 +51,7 @@ class _WorkPageState extends ConsumerState<WorkPage> {
   @override
   Widget build(BuildContext context) {
     final list = ref.watch(workSessionsProvider).value;
-    if (list == null) return AppPage(title: tr('Work tracking'), children: const [Skeleton(height: 180)]);
+    if (list == null) return AppPage(title: tr('Work'), children: const [Skeleton(height: 180)]);
     final now = ref.app.clock.now(),
         today = ref.watch(todayProvider),
         projects = ref.watch(projectMapProvider),
@@ -69,11 +67,8 @@ class _WorkPageState extends ConsumerState<WorkPage> {
     final sec = running == null ? 0 : (now - running.startedAt) ~/ 1000;
     String two(int v) => v.toString().padLeft(2, '0');
     return AppPage(
-      title: tr('Work tracking'),
-      actions: [
-        AppIconButton(LucideIcons.plus, label: tr('Add past work'), onTap: () => _past(context)),
-        const ToolMenu(ToolKey.work),
-      ],
+      title: tr('Work'),
+      actions: [AppIconButton(LucideIcons.plus, label: tr('Add past work'), onTap: () => _past(context))],
       children: [
         AppCard(
           child: Column(
@@ -90,7 +85,7 @@ class _WorkPageState extends ConsumerState<WorkPage> {
                 ),
               ] else ...[
                 SegmentedTabs<WorkKind>(
-                  options: {WorkKind.deep: tr('Focused'), WorkKind.shallow: tr('Small things')},
+                  options: {WorkKind.deep: tr('Deep'), WorkKind.shallow: tr('Shallow')},
                   value: kind,
                   onChanged: (v) => setState(() => kind = v),
                 ),
@@ -220,7 +215,7 @@ class _WorkPageState extends ConsumerState<WorkPage> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               SegmentedTabs<WorkKind>(
-                options: {WorkKind.deep: tr('Focused'), WorkKind.shallow: tr('Small things')},
+                options: {WorkKind.deep: tr('Deep'), WorkKind.shallow: tr('Shallow')},
                 value: k,
                 onChanged: (v) => set(() => k = v),
               ),

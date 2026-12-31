@@ -2,330 +2,488 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../app/actions.dart';
-import '../../data/commands/task_commands.dart' show maxPriorities;
 import '../../app/format.dart';
 import '../../app/providers.dart';
 import '../../core/ui.dart';
+import '../../data/commands/task_commands.dart' show maxPriorities;
 import '../../data/read/now.dart';
-import '../../data/read/soon.dart';
 import '../../domain/entities/entities.dart';
 import '../../domain/time/day.dart';
-import '../session/session_page.dart';
+import '../game/juno.dart';
+import '../focus/start.dart';
+import '../habits/habits_view.dart';
+import '../learn/training_card.dart';
+import '../routines/routine_pages.dart';
+import '../settings/notifications_page.dart';
 import '../tasks/capture.dart';
-import '../tasks/stuck.dart';
+import '../tasks/day_view.dart';
+import '../tasks/plan_tab.dart';
 import '../tasks/task_row.dart';
-import 'setup_card.dart';
+import 'heavy_week.dart';
 
-/// Answers one question: what should I do now? Never more than five things before scrolling:
-/// the header, the card, the other chosen tasks, one small line, and the way out when it is too much.
+String greeting(int minute) => minute < 720 ? tr('Good morning') : (minute < 1080 ? tr('Good afternoon') : tr('Good evening'));
+
 class TodayTab extends ConsumerWidget {
   const TodayTab({super.key});
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final now = ref.watch(nowItemProvider);
-    final chosen = ref.watch(chosenProvider) ?? const <Task>[], soon = ref.watch(soonProvider), step = ref.watch(firstStepProvider);
-    final working = now?.kind == NowKind.task || now?.kind == NowKind.done;
-    final others = !working || now!.alone
-        ? const <Task>[]
-        : [
-            ...orderChosen(chosen, ref.watch(todayProvider), ref.watch(minuteProvider)).where((t) => t.id != now.task?.id),
-            ...chosen.where((t) => t.status == TaskStatus.done),
-          ];
-    final quiet = now == null || now.alone;
-    // Something with a time wins over a set-up step. Only one of them is ever shown.
-    final timed = soon.isNotEmpty && soon.first.at != null;
+    final today = ref.watch(todayProvider), plan = ref.watch(dayPlanProvider(today)).value;
+    final due = ref.watch(dueHabitsProvider);
+    final low = ref.watch(summaryProvider).value?.lowPower ?? false;
+    final station = ref.watch(stationProvider).value;
+    final groups = ref.watch(screenProvider).value ?? const <GroupUse>[];
     return Scaffold(
       body: SafeArea(
         bottom: false,
         child: ListView(
           padding: const EdgeInsets.fromLTRB(Space.lg, Space.md, Space.lg, 120),
           children: [
-            const _Header(),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(dayLong(today), style: context.t.secondary),
+                      Semantics(header: true, child: Text(greeting(ref.watch(minuteProvider)), style: context.t.title)),
+                    ],
+                  ),
+                ),
+                if (station != null)
+                  AppChip(
+                    '${station.streak.current}',
+                    icon: LucideIcons.flame,
+                    selected: station.streak.current > 0,
+                    semanticLabel: tr('{n, plural, =0{No streak yet} one{# day streak} other{# day streak}}', {
+                      'n': station.streak.current,
+                    }),
+                    onTap: () => context.go('/station'),
+                  ),
+                AppIconButton(
+                  LucideIcons.graduationCap,
+                  color: context.c.textMuted,
+                  label: tr('Learn'),
+                  onTap: () => context.push('/learn'),
+                ),
+                AppIconButton(
+                  low ? LucideIcons.batteryLow : LucideIcons.batteryMedium,
+                  color: low ? context.c.warningText : context.c.textMuted,
+                  label: low ? tr('Low-power day is on') : tr('Low-power day'),
+                  onTap: () => _lowPower(context, ref, low),
+                ),
+              ],
+            ),
             const SizedBox(height: Space.lg),
-            const NowCard(),
-            if (others.isNotEmpty) ...[
-              SectionHeader(others.every((t) => t.status == TaskStatus.done) ? tr('Finished today') : tr('The rest of your 3')),
-              Anchor('today.others', child: TaskGroup(others)),
-            ],
-            if (!quiet && step != null && !timed) ...[
-              const SizedBox(height: Space.lg),
-              SetupCard(step),
-            ] else if (!quiet && soon.isNotEmpty) ...[
-              const SizedBox(height: Space.lg),
-              SoonLine(soon),
-            ],
-            const SizedBox(height: Space.lg),
-            if (now?.alone ?? false)
-              AppButton(tr('Bring everything back'), kind: ButtonKind.ghost, onTap: () => ref.act('calm.end', const {}, true))
-            else if (working || now?.kind == NowKind.choose)
-              Anchor(
-                'today.overwhelmed',
-                child: AppButton(tr('I\'m overwhelmed'), kind: ButtonKind.ghost, onTap: () => context.push('/overwhelmed')),
+            const Anchor('today.card', child: NowCard()),
+            const JunoCard(),
+            const HeavyWeekCard(),
+            const TrainingCard(),
+            if (low)
+              Padding(
+                padding: const EdgeInsets.only(top: Space.md),
+                child: Notice(tr('Low-power day: minimum versions count in full for your streak.'), icon: LucideIcons.batteryLow),
               ),
+            const IgnoredReminder(),
+            const Anchor('today.priorities', child: Priorities()),
+            const AlsoToday(),
+            if (plan != null) ...[
+              SectionHeader(
+                tr('Coming up'),
+                action: tr('Whole day'),
+                onAction: () {
+                  ref.read(planSectionProvider.notifier).go(PlanSection.day);
+                  context.go('/plan');
+                },
+              ),
+              Anchor('today.coming', child: Timeline(plan, showNow: true, compact: true)),
+              if (plan.capacity.overMin > 0) ...[const SizedBox(height: Space.md), CapacityCard(plan)],
+            ],
+            if (due.isNotEmpty) ...[
+              SectionHeader(
+                tr('Habits'),
+                action: tr('All'),
+                onAction: () {
+                  ref.read(planSectionProvider.notifier).go(PlanSection.habits);
+                  context.go('/plan');
+                },
+              ),
+              Anchor('today.habits', child: HabitGroup(due)),
+            ],
+            const InboxPeek(),
+            if (groups.isNotEmpty) ...[
+              SectionHeader(tr('Social media today'), action: tr('Details'), onAction: () => context.push('/screentime')),
+              BudgetCard(groups),
+            ],
           ],
         ),
       ),
     );
   }
-}
 
-class _Header extends ConsumerWidget {
-  const _Header();
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final streak = ref.watch(stationProvider).value?.streak.current;
-    final easy = ref.watch(summaryProvider).value?.lowPower ?? false;
-    return Row(
-      children: [
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Semantics(header: true, child: Text(tr('Today'), style: context.t.title)),
-              Text([dayLong(ref.watch(todayProvider)), if (easy) tr('Easy day')].join('  ·  '), style: context.t.secondary),
-            ],
-          ),
-        ),
-        if (streak != null && streak > 0)
-          AppChip(
-            tr('{n, plural, one{# day} other{# days}}', {'n': streak}),
-            icon: LucideIcons.flame,
-            selected: true,
-            semanticLabel: tr('{n, plural, =0{No streak yet} one{# day streak} other{# day streak}}', {'n': streak}),
-            onTap: () => context.go('/progress'),
-          ),
-        const ProfileButton(),
-      ],
-    );
+  Future<void> _lowPower(BuildContext context, WidgetRef ref, bool on) async {
+    if (on) {
+      await ref.act('day.lowPower', {'on': false});
+      return;
+    }
+    final app = ref.app;
+    if (await confirm(
+      context,
+      title: tr('Make today a low-power day?'),
+      body: tr(
+        'Every habit switches to its minimum version. Your streak stays safe and XP is a little lower. You can use this twice a week.',
+      ),
+      action: tr('Low-power day'),
+    )) {
+      await act(app, 'day.lowPower', {'on': true});
+    }
   }
 }
 
-/// The same small door on every tab: settings, tools and learning.
-class ProfileButton extends StatelessWidget {
-  const ProfileButton({super.key});
-  @override
-  Widget build(BuildContext context) => Anchor(
-    'shell.profile',
-    child: AppIconButton(
-      LucideIcons.circleUserRound,
-      size: 26,
-      color: context.c.textMuted,
-      label: tr('Profile: settings, tools and learn'),
-      onTap: () => context.push('/me'),
-    ),
-  );
-}
-
+/// Answers one question: what now?
 class NowCard extends ConsumerWidget {
   const NowCard({super.key});
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final n = ref.watch(nowItemProvider);
-    if (n == null) return const Skeleton(height: 230);
-    final c = context.c, app = ref.app, t = n.task, minute = ref.watch(minuteProvider);
-    final chosen = ref.watch(chosenProvider) ?? const <Task>[];
-    AppButton main(String l, VoidCallback f, [IconData? i]) => AppButton(l, icon: i, expand: true, onTap: f);
-    AppButton second(String l, VoidCallback f, [ButtonKind k = ButtonKind.tonal]) =>
-        AppButton(l, kind: k, compact: true, tight: true, onTap: f);
-    void close() => context.push('/close');
-
-    final (String label, String title, String detail, Widget? button, List<Widget> small) = switch (n.kind) {
+    if (n == null) return const Skeleton(height: 190);
+    final minute = ref.watch(minuteProvider), app = ref.app, s = n.slot, t = n.task;
+    final routine = n.run == null ? null : ref.watch(routinesProvider).value?.where((r) => r.id == n.run!.routineId).firstOrNull;
+    final focusTask = n.focus?.taskId == null ? null : ref.watch(taskProvider(n.focus!.taskId!)).value;
+    Widget button(String l, IconData i, VoidCallback f, {bool tonal = false}) =>
+        AppButton(l, icon: i, onTap: f, kind: tonal ? ButtonKind.tonal : ButtonKind.primary);
+    Widget focusOn(Task t) => Anchor(
+      'today.start',
+      child: button(
+        tr('Start, {time}', {'time': durationText(focusLength(ref, t))}),
+        LucideIcons.play,
+        () => startFocusOn(context, ref, task: t),
+      ),
+    );
+    Widget done(Task t) => button(tr('Done'), LucideIcons.check, () => act(app, 'task.complete', {'id': t.id}), tonal: true);
+    final (String label, String title, String detail, List<Widget> actions) = switch (n.kind) {
       NowKind.focus => (
-        tr('In session'),
-        _focusTitle(ref, n.focus!),
-        n.focus!.pausedAt != null ? tr('Paused') : '',
-        main(tr('Back to the session'), () => context.push('/focus'), LucideIcons.timer),
-        const [],
+        tr('In focus'),
+        focusTask?.title ?? (n.focus!.intention.isEmpty ? tr('Focus session') : n.focus!.intention),
+        n.focus!.pausedAt != null ? tr('Paused') : tr('Running'),
+        [button(tr('Open timer'), LucideIcons.timer, () => context.go('/focus'))],
       ),
       NowKind.run => (
-        tr('Routine is running'),
-        ref.watch(routinesProvider).value?.where((r) => r.id == n.run!.routineId).firstOrNull?.title ?? tr('Routine'),
+        tr('In progress'),
+        routine?.title ?? tr('Routine'),
         tr('Step {n}', {'n': n.run!.stepIndex + 1}),
-        main(tr('Continue'), () => context.push('/player'), LucideIcons.play),
-        const [],
+        [button(tr('Continue'), LucideIcons.play, () => context.push('/player'))],
       ),
-      NowKind.capture => (
-        tr('Start here'),
-        tr('What is one thing you want to get done?'),
-        tr('Write it down. Small is good.'),
-        main(tr('Write it down'), () => showCapture(context, today: true), LucideIcons.pencil),
-        const [],
+      NowKind.launch => (
+        tr('Morning launch'),
+        tr('Set the course for today'),
+        tr('Sleep, energy, three priorities. About a minute.'),
+        [button(tr('Begin'), LucideIcons.sunrise, () => context.push('/launch'))],
       ),
-      NowKind.choose => (
-        tr('Your day'),
-        tr('Choose your 3'),
-        chosen.isEmpty
-            ? tr('Pick up to 3 things that matter today. The rest can wait.')
-            : tr('You wanted to start with "{title}".', {'title': chosen.first.title}),
-        main(tr('Choose'), () => context.push('/choose')),
-        const [],
+      NowKind.landing => (
+        tr('Evening landing'),
+        tr('Bring the day in'),
+        tr('See what got done, clear the rest, choose tomorrow\'s start.'),
+        [button(tr('Begin'), LucideIcons.moon, () => context.push('/landing'))],
       ),
-      NowKind.task => (
-        n.alone ? tr('Only this') : tr('Do this now'),
-        t!.title,
-        _about(ref, n),
-        Anchor('today.start', child: main(tr('Start'), () => startSession(context, ref, task: t), LucideIcons.play)),
+      NowKind.routine => (
+        tr('Now'),
+        s!.title,
+        '${span(s.start, s.end)}  ·  ${durationText(s.end - s.start)}',
         [
-          Anchor(
-            'today.five',
-            child: second(tr('Just 5 minutes'), () => startSession(context, ref, task: t, min: smallStart)),
+          button(
+            n.late ? tr('See what still fits') : tr('Start routine'),
+            LucideIcons.play,
+            () => n.late ? context.push('/routine/${s.id}') : startRoutine(context, ref, s.id, RunVersion.full),
           ),
-          Anchor('today.stuck', child: second(tr('I\'m stuck'), () => showStuck(context, ref, t))),
         ],
       ),
-      NowKind.done => (
-        tr('Well done'),
-        tr('Everything you chose is finished'),
-        tr('The rest of the day is yours.'),
-        // One thing in the morning is a start, not the end of the day.
-        minute >= 16 * 60
-            ? main(tr('Close the day'), close)
-            : (chosen.length < maxPriorities ? main(tr('Pick one more'), () => context.push('/choose')) : null),
-        [if (minute >= 16 * 60 || chosen.length >= maxPriorities) second(tr('Pick one more'), () => context.push('/choose'))],
+      NowKind.task => (tr('Now'), t!.title, tr('until {time}', {'time': hhmm(s!.end)}), [focusOn(t), done(t)]),
+      NowKind.block => (
+        tr('Now'),
+        s!.title,
+        tr('until {time}', {'time': hhmm(s.end)}),
+        [button(tr('See the day'), LucideIcons.calendar, () => _day(context, ref), tonal: true)],
       ),
-      NowKind.close => (
-        tr('Evening'),
-        tr('Close the day'),
-        tr('See what you finished, decide about the rest, choose where tomorrow starts. Less than a minute.'),
-        Anchor('today.close', child: main(tr('Close the day'), close)),
-        [second(tr('Keep working'), () => ref.read(workingLateProvider.notifier).on(ref.read(todayProvider)), ButtonKind.ghost)],
+      NowKind.suggestion => (
+        tr('Suggested next'),
+        t!.title,
+        [
+          if (t.estimateMin != null) tr('about {time}', {'time': durationText(t.estimateMin!)}),
+          if (s != null) tr('{title} at {time}', {'title': s.title, 'time': hhmm(s.start)}),
+        ].join('  ·  '),
+        [focusOn(t), done(t)],
       ),
-      NowKind.closed => (
-        tr('Day closed'),
-        tr('That was enough for today'),
-        _tomorrow(ref),
-        null,
-        [second(tr('Keep working'), () => ref.read(workingLateProvider.notifier).on(ref.read(todayProvider)), ButtonKind.ghost)],
+      NowKind.later => (
+        tr('Up next at {time}', {'time': hhmm(s!.start)}),
+        s.title,
+        tr('in {time}', {'time': durationText(s.start - minute)}),
+        [if (t != null) focusOn(t) else button(tr('See the day'), LucideIcons.calendar, () => _day(context, ref), tonal: true)],
+      ),
+      NowKind.clear => (
+        tr('Now'),
+        tr('Nothing is waiting'),
+        tr('Enjoy the free time, or add one thing you would be glad to have done.'),
+        [button(tr('Add a task'), LucideIcons.plus, () => showCapture(context, day: ref.read(todayProvider)))],
       ),
     };
-    return Anchor(
-      'today.card',
-      radius: Radii.xl,
-      child: Container(
-        padding: const EdgeInsets.all(Space.xl),
-        decoration: BoxDecoration(color: c.primarySoft, borderRadius: BorderRadius.circular(Radii.xl)),
-        child: AnimatedSize(
-          duration: Motion.of(context, Motion.standard),
-          curve: Motion.curveOut,
+    final c = context.c;
+    return AnimatedContainer(
+      duration: Motion.of(context, Motion.standard),
+      padding: const EdgeInsets.all(Space.xl),
+      decoration: BoxDecoration(color: c.primarySoft, borderRadius: BorderRadius.circular(Radii.xl)),
+      child: AnimatedSize(
+        duration: Motion.of(context, Motion.standard),
+        curve: Motion.curveOut,
+        alignment: AlignmentDirectional.topStart,
+        child: Swap(
           alignment: AlignmentDirectional.topStart,
-          child: Swap(
-            child: Column(
-              key: ValueKey('${n.kind}-${t?.id}'),
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Text(label, style: context.t.label.copyWith(color: c.primaryText)),
-                const SizedBox(height: Space.sm),
-                if (t == null)
-                  Text(title, style: context.t.headline.copyWith(fontSize: 27))
-                else
-                  Row(
-                    children: [
-                      Expanded(
-                        child: Pressable(
-                          semanticLabel: tr('{title}, open the task', {'title': title}),
-                          excludeChildSemantics: true,
-                          onTap: () => context.push('/task/${t.id}'),
-                          child: Container(
-                            constraints: const BoxConstraints(minHeight: 44),
-                            alignment: AlignmentDirectional.centerStart,
-                            child: Text(
-                              title,
-                              style: context.t.headline.copyWith(fontSize: 27),
-                              maxLines: 4,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                          ),
-                        ),
-                      ),
-                      CheckCircle(
-                        done: false,
-                        size: 30,
-                        label: tr('Complete {title}', {'title': title}),
-                        onTap: () => act(app, 'task.complete', {'id': t.id}),
-                      ),
-                    ],
-                  ),
-                if (detail.isNotEmpty)
-                  Padding(
-                    padding: const EdgeInsets.only(top: Space.sm),
-                    child: Text(detail, style: context.t.secondary),
-                  ),
-                if (button != null) ...[const SizedBox(height: Space.xl), button],
-                if (small.isNotEmpty) ...[
-                  const SizedBox(height: Space.sm),
-                  Row(
-                    children: [
-                      for (final (i, a) in small.indexed) ...[if (i > 0) const SizedBox(width: Space.sm), Expanded(child: a)],
-                    ],
-                  ),
+          child: Column(
+            key: ValueKey('${n.kind}-${t?.id}-${s?.id}-${n.run?.id}'),
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(label, style: context.t.label.copyWith(color: c.primaryText)),
+              const SizedBox(height: Space.sm),
+              Text(title, style: context.t.headline.copyWith(fontSize: 26), maxLines: 3, overflow: TextOverflow.ellipsis),
+              if (detail.isNotEmpty)
+                Padding(
+                  padding: const EdgeInsets.only(top: Space.xs),
+                  child: Text(detail, style: context.t.secondary),
+                ),
+              const SizedBox(height: Space.xl),
+              Row(
+                children: [
+                  for (final (i, a) in actions.indexed) ...[if (i > 0) const SizedBox(width: Space.sm), Expanded(child: a)],
                 ],
+              ),
+              if (t != null && const {NowKind.task, NowKind.suggestion, NowKind.later}.contains(n.kind)) ...[
+                const SizedBox(height: Space.md),
+                HardStart(t),
               ],
-            ),
+            ],
           ),
         ),
       ),
     );
   }
 
-  static String _focusTitle(WidgetRef ref, FocusSession f) {
-    final t = f.taskId == null ? null : ref.watch(taskProvider(f.taskId!)).value;
-    final b = ref.watch(booksProvider).value?.where((b) => b.id == f.bookId).firstOrNull;
-    return t?.title ?? b?.title ?? (f.intention.isEmpty ? tr('One thing at a time') : f.intention);
-  }
-
-  /// The first step if there is one, otherwise how long it takes.
-  static String _about(WidgetRef ref, NowItem n) {
-    final t = n.task!, s = n.slot;
-    final step = ref.watch(subtasksProvider(t.id)).value?.where((x) => !x.done).firstOrNull;
-    return [
-      if (step != null) tr('First: {step}', {'step': step.title}),
-      if (t.estimateMin != null) tr('about {time}', {'time': durationText(t.estimateMin!)}),
-      if (s != null) tr('planned for {time}', {'time': hhmm(s.start)}),
-    ].join('  ·  ');
-  }
-
-  static String _tomorrow(WidgetRef ref) {
-    final id = ref.watch(checkInsProvider).value?[CheckInKind.evening]?.nextTaskId;
-    final t = id == null ? null : ref.watch(taskProvider(id)).value;
-    return t == null ? tr('Tomorrow starts fresh.') : tr('Tomorrow starts with "{title}".', {'title': t.title});
+  void _day(BuildContext context, WidgetRef ref) {
+    ref.read(planSectionProvider.notifier).go(PlanSection.day);
+    context.go('/plan');
   }
 }
 
-/// Whatever is due soon, as one line. The others wait behind it.
-class SoonLine extends StatelessWidget {
-  const SoonLine(this.items, {super.key});
-  final List<SoonItem> items;
+class Priorities extends ConsumerWidget {
+  const Priorities({super.key});
   @override
-  Widget build(BuildContext context) {
-    final first = items.first, more = items.length - 1;
-    return AppCard(
-      padding: const EdgeInsetsDirectional.fromSTEB(Space.sm, Space.xs, Space.sm, Space.xs),
-      child: Row(
-        children: [
-          Expanded(child: _row(context, first, () => context.push(first.path))),
-          if (more > 0)
-            AppChip(
-              tr('+{n}', {'n': more}),
-              semanticLabel: tr('{n, plural, one{# more} other{# more}}', {'n': more}),
-              onTap: () => showAppSheet<void>(
-                context,
-                title: tr('Due soon'),
-                builder: (sheet) => RowGroup(
-                  children: [
-                    for (final s in items)
-                      _row(sheet, s, () {
-                        Navigator.pop(sheet);
-                        context.push(s.path);
-                      }),
-                  ],
-                ),
-              ),
-            ),
-        ],
-      ),
+  Widget build(BuildContext context, WidgetRef ref) {
+    final today = ref.watch(todayProvider);
+    final all = ref.watch(prioritiesProvider).value ?? const <Task>[];
+    final list = all.where((t) => t.status == TaskStatus.done ? t.completedDay == today : true).take(maxPriorities + 2).toList();
+    final open = list.where((t) => t.status != TaskStatus.done).length;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        SectionHeader(
+          tr('Priorities'),
+          action: open < maxPriorities ? tr('Choose') : null,
+          onAction: open < maxPriorities ? () => choosePriorities(context, ref) : null,
+        ),
+        if (list.isEmpty)
+          AppCard(
+            onTap: () => choosePriorities(context, ref),
+            child: Text(tr('Pick up to three things that would make today a good day.'), style: context.t.secondary),
+          )
+        else
+          TaskGroup(list),
+      ],
     );
   }
+}
 
-  static Widget _row(BuildContext context, SoonItem s, VoidCallback f) =>
-      ListRow(icon: lineIcon(s.icon), title: trMsg(s.title), detail: s.detail == null ? null : trMsg(s.detail!), onTap: f);
+/// Planned for today without a time and not a priority. A new task for today is visible the moment it is saved.
+class AlsoToday extends ConsumerWidget {
+  const AlsoToday({super.key});
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final today = ref.watch(todayProvider);
+    final list = [
+      for (final t in ref.watch(dayPlanProvider(today)).value?.untimed ?? const <Task>[])
+        if (t.focusDay == null && t.status == TaskStatus.todo) t,
+    ];
+    if (list.isEmpty) return const SizedBox();
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        SectionHeader(
+          tr('Also today'),
+          action: list.length > 5 ? tr('All {n}', {'n': list.length}) : null,
+          onAction: list.length > 5 ? () => context.go('/plan?view=today') : null,
+        ),
+        TaskGroup(list.take(5).toList()),
+      ],
+    );
+  }
+}
+
+/// The newest things that were only written down, so nothing seems to vanish after saving.
+class InboxPeek extends ConsumerWidget {
+  const InboxPeek({super.key});
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final list = ref.watch(taskListProvider(TaskFilter.inbox)).value ?? const <Task>[];
+    if (list.isEmpty) return const SizedBox();
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        SectionHeader(
+          tr('Inbox {n}', {'n': list.length}),
+          action: tr('Sort'),
+          onAction: () {
+            ref.read(planSectionProvider.notifier).go(PlanSection.tasks);
+            ref.read(taskFilterProvider.notifier).go(TaskFilter.inbox);
+            context.go('/plan');
+          },
+        ),
+        Anchor('today.inbox', child: TaskGroup(list.take(3).toList())),
+      ],
+    );
+  }
+}
+
+final candidatesProvider = FutureProvider.autoDispose((ref) {
+  final d = ref.watch(todayProvider);
+  return ref.listOf<Task>(
+    'task',
+    where: "status IN ('todo','inbox')",
+    order:
+        "focus_day IS NOT NULL AND focus_day <= '$d' DESC, scheduled_day IS NOT NULL AND scheduled_day <= '$d' DESC, due_day IS NOT NULL AND due_day <= '${Day.add(d, 2)}' DESC, priority DESC, status = 'todo' DESC, sort_order",
+  );
+});
+
+Future<void> choosePriorities(BuildContext context, WidgetRef ref) => showAppSheet<void>(
+  context,
+  title: tr('Up to three priorities'),
+  builder: (sheet) => _PriorityPicker(
+    onSave: (ids) {
+      Navigator.pop(sheet);
+      ref.act('task.focus', {'ids': ids});
+    },
+  ),
+);
+
+class _PriorityPicker extends ConsumerStatefulWidget {
+  const _PriorityPicker({required this.onSave});
+  final ValueChanged<List<String>> onSave;
+  @override
+  ConsumerState<_PriorityPicker> createState() => _PriorityPickerState();
+}
+
+class _PriorityPickerState extends ConsumerState<_PriorityPicker> {
+  late var ids = [
+    for (final t in ref.read(prioritiesProvider).value ?? const <Task>[])
+      if (t.status != TaskStatus.done) t.id,
+  ];
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      PriorityList(ids: ids, onChanged: (v) => setState(() => ids = v)),
+      const SizedBox(height: Space.lg),
+      AppButton(tr('Save'), onTap: () => widget.onSave(ids)),
+    ],
+  );
+}
+
+class PriorityList extends ConsumerWidget {
+  const PriorityList({super.key, required this.ids, required this.onChanged, this.limit = 12});
+  final List<String> ids;
+  final ValueChanged<List<String>> onChanged;
+  final int limit;
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final tasks = ref.watch(candidatesProvider).value ?? const <Task>[], today = ref.watch(todayProvider);
+    void flip(Task t) {
+      if (ids.contains(t.id)) return onChanged([...ids]..remove(t.id));
+      if (ids.length >= maxPriorities) return toast(tr('Three is the limit. Remove one first.'));
+      Feedbacks.select();
+      onChanged([...ids, t.id]);
+    }
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (tasks.isEmpty)
+          Text(tr('There are no open tasks yet. Add one below.'), style: context.t.secondary)
+        else
+          RowGroup(
+            children: [
+              for (final t in tasks.take(limit))
+                ListRow(
+                  leading: CheckCircle(done: ids.contains(t.id), square: true, label: t.title, onTap: () => flip(t)),
+                  title: t.title,
+                  detail: [
+                    if (t.scheduledDay != null) dayName(t.scheduledDay!, today),
+                    if (t.dueDay != null) tr('Due {day}', {'day': dayName(t.dueDay!, today)}),
+                    if (t.estimateMin != null) durationText(t.estimateMin!),
+                    if (t.status == TaskStatus.inbox) tr('Inbox'),
+                  ].join('  ·  '),
+                  onTap: () => flip(t),
+                ),
+            ],
+          ),
+        const SizedBox(height: Space.sm),
+        AppButton(
+          tr('Add a task'),
+          icon: LucideIcons.plus,
+          kind: ButtonKind.ghost,
+          onTap: () => showCapture(context, day: today),
+        ),
+      ],
+    );
+  }
+}
+
+class BudgetCard extends StatelessWidget {
+  const BudgetCard(this.groups, {super.key});
+  final List<GroupUse> groups;
+  @override
+  Widget build(BuildContext context) => AppCard(
+    onTap: () => context.push('/screentime'),
+    child: Column(
+      children: [
+        for (final (i, g) in groups.indexed) ...[
+          if (i > 0) const SizedBox(height: Space.lg),
+          Row(
+            children: [
+              Expanded(child: Text(g.group.name, style: context.t.bodyStrong)),
+              Text(
+                switch (g) {
+                  _ when g.used == null => tr('nothing yet'),
+                  _ when g.group.limitMin == null => '≈ ${durationText(g.used!)}',
+                  _ when g.used! >= g.group.limitMin! => tr('budget used'),
+                  _ => tr('≈ {time} left', {'time': durationText(g.group.limitMin! - g.used!)}),
+                },
+                style: context.t.label.copyWith(
+                  color: g.group.limitMin != null && (g.used ?? 0) >= g.group.limitMin! ? context.c.warningText : context.c.textMuted,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: Space.sm),
+          if (g.group.limitMin != null)
+            ProgressLine(
+              value: (g.used ?? 0) / (g.group.limitMin! == 0 ? 1 : g.group.limitMin!),
+              color: (g.used ?? 0) >= g.group.limitMin! ? context.c.warning : context.c.calm,
+              label: g.group.name,
+            )
+          else
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: Text(tr('Getting to know your normal week, no limit yet'), style: context.t.caption),
+            ),
+        ],
+      ],
+    ),
+  );
 }
