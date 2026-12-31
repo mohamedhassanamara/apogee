@@ -1,0 +1,2063 @@
+{
+ "_": "Every tutorial of the phone and the laptop. Generate with: dart run tool/gen_tutorials.dart",
+ "tutorials": [
+  {
+   "id": "method",
+   "platform": "phone",
+   "feature": "method",
+   "method": "capture",
+   "icon": "lightbulb",
+   "sec": 60,
+   "title": "The four steps",
+   "what": "Capture, Choose, Do, Close: the whole method on one small day.",
+   "when": "At the start, or any time Apogee feels unclear.",
+   "how": "You always know what the next step is.",
+   "mistake": "Trying to use every tool at once. The four steps are enough.",
+   "setup": "/today",
+   "seeds": [
+    {
+     "run": "task.create",
+     "args": {
+      "data": {
+       "title": "Book the dentist",
+       "status": "todo",
+       "estimateMin": 10
+      }
+     },
+     "as": "a"
+    },
+    {
+     "run": "task.create",
+     "args": {
+      "data": {
+       "title": "Reply to Alex",
+       "status": "todo",
+       "estimateMin": 15
+      }
+     },
+     "as": "b"
+    },
+    {
+     "run": "task.create",
+     "args": {
+      "data": {
+       "title": "Buy stamps",
+       "status": "todo",
+       "estimateMin": 20
+      }
+     },
+     "as": "c"
+    }
+   ],
+   "steps": [
+    {
+     "text": "Capture: press the plus, write down one thing and add it.",
+     "ring": [
+      "shell.plus",
+      "capture.save"
+     ],
+     "at": "/today",
+     "until": [
+      "task.capture",
+      "task.paste"
+     ],
+     "skip": [
+      {
+       "run": "task.capture",
+       "args": {
+        "text": "Call the bank"
+       }
+      }
+     ]
+    },
+    {
+     "text": "Choose: open the card, pick up to 3 things for today and confirm.",
+     "ring": [
+      "today.card",
+      "choose.list",
+      "choose.save"
+     ],
+     "at": "/today",
+     "until": [
+      "checkin.morning"
+     ],
+     "skip": [
+      {
+       "run": "checkin.morning",
+       "args": {
+        "priorities": [
+         "$a",
+         "$b"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "text": "Do: press Start. You see one task and a timer, nothing else.",
+     "ring": [
+      "today.start"
+     ],
+     "at": "/today",
+     "until": [
+      "focus.start"
+     ],
+     "skip": [
+      {
+       "run": "focus.start",
+       "args": {
+        "taskId": "$a",
+        "plannedMin": 25
+       }
+      }
+     ]
+    },
+    {
+     "text": "Finish it whenever you like. Press \"It is finished\".",
+     "ring": [
+      "session.done"
+     ],
+     "at": "/focus",
+     "until": [
+      "focus.finish"
+     ],
+     "skip": [
+      {
+       "run": "focus.finish",
+       "args": {
+        "outcome": "done",
+        "completeTask": true
+       }
+      }
+     ]
+    },
+    {
+     "text": "Close: in the evening, Today asks about what is left. It takes less than a minute, and tomorrow is ready.",
+     "ring": [
+      "today.card"
+     ],
+     "at": "/today"
+    }
+   ]
+  },
+  {
+   "id": "capture",
+   "platform": "phone",
+   "feature": "capture",
+   "method": "capture",
+   "icon": "pencil",
+   "sec": 40,
+   "title": "Capture and quick typing",
+   "what": "Writes down anything in seconds, and understands days and times.",
+   "when": "The moment something crosses your mind.",
+   "how": "What is written down no longer has to be remembered.",
+   "mistake": "Sorting while you write. Write first, decide later.",
+   "setup": "/today",
+   "seeds": [],
+   "steps": [
+    {
+     "text": "Press the plus and type: Call Sam Friday 3pm. Then add it.",
+     "ring": [
+      "shell.plus",
+      "capture.field",
+      "capture.save"
+     ],
+     "at": "/today",
+     "until": [
+      "task.capture",
+      "task.paste"
+     ],
+     "skip": [
+      {
+       "run": "task.capture",
+       "args": {
+        "text": "Call Sam Friday 3pm"
+       }
+      }
+     ]
+    },
+    {
+     "text": "It went straight to its day, with the time.",
+     "ring": [
+      "plan.tabs"
+     ],
+     "at": "/plan?view=days"
+    },
+    {
+     "text": "Press the plus again and add something without a day, like: Learn to juggle.",
+     "ring": [
+      "shell.plus",
+      "capture.save"
+     ],
+     "at": "/plan?view=inbox",
+     "until": [
+      "task.capture",
+      "task.paste"
+     ],
+     "skip": [
+      {
+       "run": "task.capture",
+       "args": {
+        "text": "Learn to juggle"
+       }
+      }
+     ]
+    },
+    {
+     "text": "Things without a day wait here, in the Inbox, until you want to decide.",
+     "ring": [
+      "plan.tabs"
+     ],
+     "at": "/plan?view=inbox"
+    }
+   ]
+  },
+  {
+   "id": "choose",
+   "platform": "phone",
+   "feature": "choose",
+   "method": "choose",
+   "icon": "star",
+   "sec": 40,
+   "title": "Choose your 3",
+   "what": "Picks up to 3 things that matter today.",
+   "when": "Once a day, in the morning or whenever you start.",
+   "how": "You know what a good day looks like before it begins.",
+   "mistake": "Choosing three big things. One big and two small ones is a full day.",
+   "setup": "/today",
+   "seeds": [
+    {
+     "run": "task.create",
+     "args": {
+      "data": {
+       "title": "Pay the electricity bill",
+       "status": "todo",
+       "estimateMin": 10,
+       "dueDay": "$today+1"
+      }
+     },
+     "as": "a"
+    },
+    {
+     "run": "task.create",
+     "args": {
+      "data": {
+       "title": "Write the summary",
+       "status": "todo",
+       "estimateMin": 45
+      }
+     },
+     "as": "b"
+    },
+    {
+     "run": "task.create",
+     "args": {
+      "data": {
+       "title": "Order a birthday present",
+       "status": "todo",
+       "estimateMin": 15
+      }
+     },
+     "as": "c"
+    },
+    {
+     "run": "task.create",
+     "args": {
+      "data": {
+       "title": "Clean the bike",
+       "status": "todo",
+       "estimateMin": 30
+      }
+     }
+    },
+    {
+     "run": "task.create",
+     "args": {
+      "data": {
+       "title": "Sort old photos",
+       "status": "todo",
+       "estimateMin": 60
+      }
+     }
+    }
+   ],
+   "steps": [
+    {
+     "text": "Open the card. What is due soon is already on top.",
+     "ring": [
+      "today.card"
+     ],
+     "at": "/today",
+     "until": [
+      "path:/choose"
+     ]
+    },
+    {
+     "text": "Tap up to 3 things, then confirm.",
+     "ring": [
+      "choose.list",
+      "choose.save"
+     ],
+     "at": "/choose",
+     "until": [
+      "checkin.morning"
+     ],
+     "skip": [
+      {
+       "run": "checkin.morning",
+       "args": {
+        "priorities": [
+         "$a",
+         "$b",
+         "$c"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "text": "Today shows one of them, big. The others wait below it.",
+     "ring": [
+      "today.card",
+      "today.others"
+     ],
+     "at": "/today"
+    }
+   ],
+   "offer": "/choose"
+  },
+  {
+   "id": "session",
+   "platform": "phone",
+   "feature": "session",
+   "method": "act",
+   "icon": "timer",
+   "sec": 45,
+   "title": "Sessions and \"Just 5 minutes\"",
+   "what": "One task, one timer, nothing else on the screen.",
+   "when": "When you are about to work, and even more when you don't feel like it.",
+   "how": "Beginning is the hard part. Five minutes are easy to say yes to.",
+   "mistake": "Waiting until you feel ready. Start small instead.",
+   "setup": "/today",
+   "seeds": [
+    {
+     "run": "task.create",
+     "args": {
+      "data": {
+       "title": "Book the dentist",
+       "status": "todo",
+       "estimateMin": 10
+      }
+     },
+     "as": "a"
+    },
+    {
+     "run": "task.create",
+     "args": {
+      "data": {
+       "title": "Reply to Alex",
+       "status": "todo",
+       "estimateMin": 15
+      }
+     },
+     "as": "b"
+    },
+    {
+     "run": "task.create",
+     "args": {
+      "data": {
+       "title": "Buy stamps",
+       "status": "todo",
+       "estimateMin": 20
+      }
+     },
+     "as": "c"
+    },
+    {
+     "run": "checkin.morning",
+     "args": {
+      "priorities": [
+       "$a",
+       "$b"
+      ]
+     }
+    }
+   ],
+   "steps": [
+    {
+     "text": "Some things are hard to begin. Press \"Just 5 minutes\".",
+     "ring": [
+      "today.five"
+     ],
+     "at": "/today",
+     "until": [
+      "focus.start"
+     ],
+     "skip": [
+      {
+       "run": "focus.start",
+       "args": {
+        "taskId": "$a",
+        "plannedMin": 5
+       }
+      }
+     ]
+    },
+    {
+     "text": "Had enough? Press \"Stop for now\". Stopping early costs nothing.",
+     "ring": [
+      "session.stop"
+     ],
+     "at": "/focus",
+     "until": [
+      "focus.finish",
+      "focus.cancel"
+     ],
+     "skip": [
+      {
+       "run": "focus.finish",
+       "args": {
+        "outcome": "partly"
+       }
+      }
+     ]
+    },
+    {
+     "text": "Now press Start for the full time.",
+     "ring": [
+      "today.start"
+     ],
+     "at": "/today",
+     "until": [
+      "focus.start"
+     ],
+     "skip": [
+      {
+       "run": "focus.start",
+       "args": {
+        "taskId": "$a",
+        "plannedMin": 25
+       }
+      }
+     ]
+    },
+    {
+     "text": "Press \"It is finished\". The next task is offered right away.",
+     "ring": [
+      "session.done"
+     ],
+     "at": "/focus",
+     "until": [
+      "focus.finish"
+     ],
+     "skip": [
+      {
+       "run": "focus.finish",
+       "args": {
+        "outcome": "done",
+        "completeTask": true
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "stuck",
+   "platform": "phone",
+   "feature": "stuck",
+   "method": "act",
+   "icon": "life-buoy",
+   "sec": 50,
+   "title": "\"I'm stuck\" and \"I'm overwhelmed\"",
+   "what": "Two ways out: one for a single task, one for when everything is too much.",
+   "when": "When you avoid a task, or don't know where to begin.",
+   "how": "Each reason leads to one small thing you can do now.",
+   "mistake": "Pushing the same task to tomorrow again and again.",
+   "setup": "/today",
+   "seeds": [
+    {
+     "run": "task.create",
+     "args": {
+      "data": {
+       "title": "Book the dentist",
+       "status": "todo",
+       "estimateMin": 10
+      }
+     },
+     "as": "a"
+    },
+    {
+     "run": "task.create",
+     "args": {
+      "data": {
+       "title": "Reply to Alex",
+       "status": "todo",
+       "estimateMin": 15
+      }
+     },
+     "as": "b"
+    },
+    {
+     "run": "task.create",
+     "args": {
+      "data": {
+       "title": "Buy stamps",
+       "status": "todo",
+       "estimateMin": 20
+      }
+     },
+     "as": "c"
+    },
+    {
+     "run": "checkin.morning",
+     "args": {
+      "priorities": [
+       "$a",
+       "$b"
+      ]
+     }
+    },
+    {
+     "run": "task.create",
+     "args": {
+      "data": {
+       "title": "Fix the lamp",
+       "status": "todo"
+      }
+     }
+    },
+    {
+     "run": "task.create",
+     "args": {
+      "data": {
+       "title": "Plan the trip",
+       "status": "todo"
+      }
+     }
+    }
+   ],
+   "steps": [
+    {
+     "text": "Press \"I'm stuck\" and tap the reason that fits. Follow it to the end.",
+     "ring": [
+      "today.stuck",
+      "stuck.reasons"
+     ],
+     "at": "/today",
+     "until": [
+      "task.stuck",
+      "focus.start"
+     ],
+     "skip": [
+      {
+       "run": "task.stuck",
+       "args": {
+        "id": "$a",
+        "choice": "split",
+        "parts": [
+         "Find the number",
+         "Call them"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "text": "Is it all too much? Press \"I'm overwhelmed\".",
+     "ring": [
+      "today.overwhelmed"
+     ],
+     "at": "/today",
+     "until": [
+      "path:/overwhelmed"
+     ],
+     "before": [
+      {
+       "run": "focus.cancel",
+       "args": {}
+      }
+     ]
+    },
+    {
+     "text": "Write down what is in your head, one thing per line. Then pick just one.",
+     "ring": [
+      "overwhelmed.next",
+      "overwhelmed.pick"
+     ],
+     "at": "/overwhelmed",
+     "until": [
+      "calm.start"
+     ],
+     "skip": [
+      {
+       "run": "calm.start",
+       "args": {
+        "taskId": "$b"
+       }
+      }
+     ]
+    },
+    {
+     "text": "Only that one is left. The rest is safe and comes back when it is done, or when you ask for it.",
+     "ring": [
+      "today.card"
+     ],
+     "at": "/today"
+    }
+   ],
+   "offer": "/overwhelmed"
+  },
+  {
+   "id": "close",
+   "platform": "phone",
+   "feature": "close",
+   "method": "close",
+   "icon": "moon",
+   "sec": 50,
+   "title": "Close the day and Weekly Reset",
+   "what": "Ends the day in under a minute, and once a week clears the table.",
+   "when": "In the evening, and once at the end of the week.",
+   "how": "Nothing hangs over, and tomorrow starts without searching.",
+   "mistake": "Carrying everything over to tomorrow. Removing is allowed.",
+   "setup": "/today",
+   "clock": 1290,
+   "seeds": [
+    {
+     "run": "task.create",
+     "args": {
+      "data": {
+       "title": "Book the dentist",
+       "status": "todo",
+       "estimateMin": 10
+      }
+     },
+     "as": "a"
+    },
+    {
+     "run": "task.create",
+     "args": {
+      "data": {
+       "title": "Reply to Alex",
+       "status": "todo",
+       "estimateMin": 15
+      }
+     },
+     "as": "b"
+    },
+    {
+     "run": "task.create",
+     "args": {
+      "data": {
+       "title": "Buy stamps",
+       "status": "todo",
+       "estimateMin": 20
+      }
+     },
+     "as": "c"
+    },
+    {
+     "run": "checkin.morning",
+     "args": {
+      "priorities": [
+       "$a",
+       "$b"
+      ]
+     }
+    },
+    {
+     "run": "task.complete",
+     "args": {
+      "id": "$a"
+     }
+    },
+    {
+     "run": "task.create",
+     "args": {
+      "data": {
+       "title": "Prepare the meeting",
+       "status": "todo",
+       "scheduledDay": "$today+1"
+      }
+     },
+     "as": "d"
+    }
+   ],
+   "steps": [
+    {
+     "text": "In the evening the card on Today changes. Press \"Close the day\".",
+     "ring": [
+      "today.close"
+     ],
+     "at": "/today",
+     "until": [
+      "path:/close"
+     ]
+    },
+    {
+     "text": "See what you finished. Then decide with one tap: tomorrow, later or remove.",
+     "ring": [
+      "close.next",
+      "close.left"
+     ],
+     "at": "/close",
+     "until": [
+      "task.schedule",
+      "task.status",
+      "task.stuck"
+     ],
+     "skip": [
+      {
+       "run": "task.schedule",
+       "args": {
+        "id": "$b",
+        "day": "$today+1"
+       }
+      }
+     ]
+    },
+    {
+     "text": "Choose where tomorrow starts, then close the day.",
+     "ring": [
+      "close.next",
+      "close.tomorrow",
+      "close.save"
+     ],
+     "at": "/close",
+     "until": [
+      "checkin.evening"
+     ],
+     "skip": [
+      {
+       "run": "checkin.evening",
+       "args": {
+        "nextTaskId": "$d"
+       }
+      }
+     ]
+    },
+    {
+     "text": "Once a week, the Reset does the same for the whole week. It is here, in Progress.",
+     "ring": [
+      "progress.reset"
+     ],
+     "at": "/progress"
+    }
+   ],
+   "offer": "/close"
+  },
+  {
+   "id": "goals",
+   "platform": "phone",
+   "feature": "goals",
+   "method": "choose",
+   "icon": "flag",
+   "sec": 45,
+   "title": "Goals and projects",
+   "what": "Holds the bigger things, with the stops on the way.",
+   "when": "When something needs more than a week.",
+   "how": "You see whether today's tasks lead anywhere.",
+   "mistake": "Collecting goals. Two or three at a time are plenty.",
+   "setup": "/plan?view=goals",
+   "seeds": [
+    {
+     "run": "goal.create",
+     "args": {
+      "data": {
+       "title": "Move to a new flat",
+       "mode": "milestones",
+       "deadline": "$today+60"
+      }
+     },
+     "as": "g"
+    },
+    {
+     "run": "entity.create",
+     "args": {
+      "type": "milestone",
+      "data": {
+       "goalId": "$g",
+       "title": "List of what we need",
+       "dueDay": "$today+5"
+      }
+     },
+     "as": "m"
+    },
+    {
+     "run": "entity.create",
+     "args": {
+      "type": "milestone",
+      "data": {
+       "goalId": "$g",
+       "title": "Five viewings",
+       "dueDay": "$today+25"
+      }
+     }
+    },
+    {
+     "run": "task.create",
+     "args": {
+      "data": {
+       "title": "Ask Mia about her agent",
+       "status": "todo",
+       "goalId": "$g"
+      }
+     }
+    }
+   ],
+   "steps": [
+    {
+     "text": "Goals live in Plan. Open this one.",
+     "ring": [
+      "goals.list"
+     ],
+     "at": "/plan?view=goals",
+     "until": [
+      "path:/goal/"
+     ]
+    },
+    {
+     "text": "The stops on the way are milestones. Tick off the first one.",
+     "ring": [
+      "goal.milestones"
+     ],
+     "at": "/goal/$g",
+     "until": [
+      "milestone.set"
+     ],
+     "skip": [
+      {
+       "run": "milestone.set",
+       "args": {
+        "id": "$m",
+        "done": true
+       }
+      }
+     ]
+    },
+    {
+     "text": "What you do for a goal is a normal task. Choose it for your day like any other.",
+     "ring": [
+      "shell.plus"
+     ],
+     "at": "/plan?view=goals"
+    }
+   ],
+   "offer": "/goal"
+  },
+  {
+   "id": "habits",
+   "platform": "phone",
+   "feature": "habits",
+   "method": "act",
+   "icon": "repeat-2",
+   "sec": 45,
+   "title": "Habits and the small version",
+   "what": "Repeats small things, with a small version for hard days.",
+   "when": "For something you want to do without deciding again every day.",
+   "how": "The small version keeps you going when the day falls apart.",
+   "mistake": "Starting five habits at once. Start with one.",
+   "setup": "/habits",
+   "tool": "habits",
+   "seeds": [
+    {
+     "run": "habit.create",
+     "args": {
+      "data": {
+       "title": "Read before bed",
+       "minLabel": "One page",
+       "cue": "in bed"
+      }
+     },
+     "as": "h"
+    },
+    {
+     "run": "habit.create",
+     "args": {
+      "data": {
+       "title": "Stretch",
+       "minLabel": "One minute",
+       "cue": "after waking up"
+      }
+     },
+     "as": "i"
+    }
+   ],
+   "steps": [
+    {
+     "text": "Add one habit: press \"Add a habit\", pick an idea and save it.",
+     "ring": [
+      "habits.add",
+      "habit.ideas",
+      "habit.save"
+     ],
+     "at": "/habits",
+     "until": [
+      "habit.create"
+     ],
+     "skip": [
+      {
+       "run": "habit.create",
+       "args": {
+        "data": {
+         "title": "Drink a glass of water"
+        }
+       }
+      }
+     ]
+    },
+    {
+     "text": "Done for today? Tap the circle.",
+     "ring": [
+      "habits.today"
+     ],
+     "at": "/habits",
+     "until": [
+      "habit.log"
+     ],
+     "skip": [
+      {
+       "run": "habit.log",
+       "args": {
+        "id": "$h"
+       }
+      }
+     ]
+    },
+    {
+     "text": "Hard day? Hold a habit and choose \"Small version\". It counts too.",
+     "ring": [
+      "habits.today"
+     ],
+     "at": "/habits",
+     "until": [
+      "habit.log"
+     ],
+     "skip": [
+      {
+       "run": "habit.log",
+       "args": {
+        "id": "$i",
+        "minimum": true
+       }
+      }
+     ]
+    }
+   ],
+   "offer": "/habits"
+  },
+  {
+   "id": "routines",
+   "platform": "phone",
+   "feature": "routines",
+   "method": "act",
+   "icon": "list-ordered",
+   "sec": 50,
+   "title": "Routines and the player",
+   "what": "Plays a few steps in a row, so you don't have to think.",
+   "when": "When mornings, evenings or the start of work get lost.",
+   "how": "One step on the screen at a time, with the time it needs.",
+   "mistake": "Making it perfect. Three steps that happen beat ten that don't.",
+   "setup": "/routines",
+   "tool": "routines",
+   "seeds": [
+    {
+     "run": "routine.save",
+     "args": {
+      "data": {
+       "title": "Good morning",
+       "kind": "morning",
+       "trigger": "manual"
+      },
+      "steps": [
+       {
+        "title": "Glass of water",
+        "durationSec": 60
+       },
+       {
+        "title": "Shower",
+        "durationSec": 600
+       },
+       {
+        "title": "Look at your 3",
+        "durationSec": 60
+       }
+      ]
+     },
+     "as": "r"
+    }
+   ],
+   "steps": [
+    {
+     "text": "Press \"New routine\", pick one and save it.",
+     "ring": [
+      "routines.add",
+      "routines.ideas",
+      "routine.save"
+     ],
+     "at": "/routines",
+     "until": [
+      "routine.save"
+     ],
+     "skip": [
+      {
+       "run": "routine.save",
+       "args": {
+        "data": {
+         "title": "Calm evening",
+         "kind": "evening",
+         "trigger": "manual"
+        },
+        "steps": [
+         {
+          "title": "Tidy the desk",
+          "durationSec": 300
+         }
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "text": "Open a routine and press Start.",
+     "ring": [
+      "routines.list",
+      "routine.start"
+     ],
+     "at": "/routines",
+     "until": [
+      "routine.start"
+     ],
+     "skip": [
+      {
+       "run": "routine.start",
+       "args": {
+        "id": "$r",
+        "version": "full"
+       },
+       "as": "run"
+      }
+     ]
+    },
+    {
+     "text": "One step at a time. Tap the check when a step is done.",
+     "ring": [
+      "player.done"
+     ],
+     "at": "/player",
+     "until": [
+      "routine.next"
+     ]
+    }
+   ],
+   "offer": "/routines"
+  },
+  {
+   "id": "sleep",
+   "platform": "phone",
+   "feature": "sleep",
+   "method": "close",
+   "icon": "moon",
+   "sec": 45,
+   "title": "Sleep and the alarm",
+   "what": "Keeps your wake-up time steady and works out when to go to bed.",
+   "when": "When you go to bed later than you want.",
+   "how": "A rested morning makes the first task easier.",
+   "mistake": "Changing the wake-up time by two hours at once. Small steps hold better.",
+   "setup": "/sleep",
+   "tool": "sleep",
+   "seeds": [],
+   "steps": [
+    {
+     "text": "Tap \"Wake up\" and choose a time. Your bedtime follows from it.",
+     "ring": [
+      "sleep.wake"
+     ],
+     "at": "/sleep",
+     "until": [
+      "sleep.plan",
+      "sleep.shift"
+     ],
+     "skip": [
+      {
+       "run": "sleep.plan",
+       "args": {
+        "data": {
+         "wakeMin": 405
+        }
+       }
+      }
+     ]
+    },
+    {
+     "text": "Tap \"Log a night\" and save last night. Two times are enough.",
+     "ring": [
+      "sleep.nights"
+     ],
+     "at": "/sleep",
+     "until": [
+      "sleep.log"
+     ]
+    },
+    {
+     "text": "The alarm is off until you switch it on here. In this practice nothing rings.",
+     "ring": [
+      "sleep.alarm"
+     ],
+     "at": "/sleep"
+    }
+   ],
+   "offer": "/sleep"
+  },
+  {
+   "id": "social",
+   "platform": "phone",
+   "feature": "social",
+   "method": "act",
+   "icon": "smartphone",
+   "sec": 50,
+   "title": "Social media limits and passes",
+   "what": "Sets a daily limit for the apps that eat your time.",
+   "when": "When you pick up your phone and forget why.",
+   "how": "The time you win back goes into your 3.",
+   "mistake": "A limit so strict that you switch it off on day two.",
+   "setup": "/screentime",
+   "tool": "social",
+   "seeds": [
+    {
+     "run": "screen.group",
+     "args": {
+      "name": "Short videos",
+      "goalMin": 20
+     },
+     "as": "s"
+    }
+   ],
+   "steps": [
+    {
+     "text": "Press \"Add a group\", name it and save. The first week only watches.",
+     "ring": [
+      "limits.add",
+      "limit.save"
+     ],
+     "at": "/screentime",
+     "until": [
+      "screen.group"
+     ],
+     "skip": [
+      {
+       "run": "screen.group",
+       "args": {
+        "name": "Social apps",
+        "goalMin": 30
+       }
+      }
+     ]
+    },
+    {
+     "text": "Need a closed app anyway? Take a pass: breathe once, then choose a few minutes.",
+     "ring": [
+      "pass.breathe",
+      "pass.choose"
+     ],
+     "at": "/pass?group=$s",
+     "until": [
+      "screen.pass"
+     ],
+     "skip": [
+      {
+       "run": "screen.pass",
+       "args": {
+        "groupId": "$s",
+        "minutes": 5,
+        "reason": ""
+       }
+      }
+     ]
+    },
+    {
+     "text": "You get three passes a day. After a while Apogee suggests a slightly lower limit, and you decide.",
+     "ring": [
+      "limits.list"
+     ],
+     "at": "/screentime"
+    }
+   ],
+   "offer": "/screentime"
+  },
+  {
+   "id": "reading",
+   "platform": "phone",
+   "feature": "reading",
+   "method": "act",
+   "icon": "book-open",
+   "sec": 35,
+   "title": "Reading",
+   "what": "Keeps your place and tells you when you will finish.",
+   "when": "When you start books and don't finish them.",
+   "how": "A few pages a day add up, and you can see it.",
+   "mistake": "Reading four books at once. One is enough.",
+   "setup": "/books",
+   "tool": "reading",
+   "seeds": [
+    {
+     "run": "book.create",
+     "args": {
+      "data": {
+       "title": "The Long Walk Home",
+       "author": "",
+       "mode": "pages",
+       "totalPages": 240,
+       "status": "reading"
+      }
+     },
+     "as": "b"
+    }
+   ],
+   "steps": [
+    {
+     "text": "Press the plus at the top, enter a title and save.",
+     "ring": [
+      "books.add",
+      "book.save"
+     ],
+     "at": "/books",
+     "until": [
+      "book.create"
+     ],
+     "skip": [
+      {
+       "run": "book.create",
+       "args": {
+        "data": {
+         "title": "A new book",
+         "status": "reading"
+        }
+       }
+      }
+     ]
+    },
+    {
+     "text": "After reading, press \"Log pages\", enter the page you reached and save.",
+     "ring": [
+      "book.log",
+      "book.save"
+     ],
+     "at": "/book/$b",
+     "until": [
+      "reading.log"
+     ],
+     "skip": [
+      {
+       "run": "reading.log",
+       "args": {
+        "bookId": "$b",
+        "position": 40,
+        "minutes": 20
+       }
+      }
+     ]
+    }
+   ],
+   "offer": "/books"
+  },
+  {
+   "id": "sport",
+   "platform": "phone",
+   "feature": "sport",
+   "method": "act",
+   "icon": "dumbbell",
+   "sec": 30,
+   "title": "Sport",
+   "what": "Counts workouts against a weekly target.",
+   "when": "When you want to move a certain number of times a week.",
+   "how": "You see early when a week gets tight.",
+   "mistake": "Setting the target for your best week. Set it for a normal one.",
+   "setup": "/sport",
+   "tool": "sport",
+   "seeds": [],
+   "steps": [
+    {
+     "text": "Press \"Log a workout\" and save it. The minutes are enough.",
+     "ring": [
+      "sport.log",
+      "sport.save"
+     ],
+     "at": "/sport",
+     "until": [
+      "workout.log"
+     ],
+     "skip": [
+      {
+       "run": "workout.log",
+       "args": {
+        "kind": "walk",
+        "minutes": 30
+       }
+      }
+     ]
+    },
+    {
+     "text": "Choose how many a week feel right.",
+     "ring": [
+      "sport.target"
+     ],
+     "at": "/sport",
+     "until": [
+      "settings.set"
+     ],
+     "skip": [
+      {
+       "run": "settings.set",
+       "args": {
+        "key": "sportTarget",
+        "value": 2
+       }
+      }
+     ]
+    }
+   ],
+   "offer": "/sport"
+  },
+  {
+   "id": "work",
+   "platform": "phone",
+   "feature": "work",
+   "method": "close",
+   "icon": "briefcase",
+   "sec": 30,
+   "title": "Work tracking",
+   "what": "Counts your hours, and helps you stop.",
+   "when": "When you need to know your hours, or work too long.",
+   "how": "A clear end of work leaves time for the rest.",
+   "mistake": "Tracking every minute. A rough picture is enough.",
+   "setup": "/work",
+   "tool": "work",
+   "seeds": [],
+   "steps": [
+    {
+     "text": "Press \"Start working\" when you begin.",
+     "ring": [
+      "work.start"
+     ],
+     "at": "/work",
+     "until": [
+      "work.start"
+     ],
+     "skip": [
+      {
+       "run": "work.start",
+       "args": {
+        "kind": "deep"
+       }
+      }
+     ]
+    },
+    {
+     "text": "Press \"Stop\" when you are done. Your week adds up below.",
+     "ring": [
+      "work.stop"
+     ],
+     "at": "/work",
+     "until": [
+      "work.stop"
+     ],
+     "skip": [
+      {
+       "run": "work.stop",
+       "args": {}
+      }
+     ]
+    }
+   ],
+   "offer": "/work"
+  },
+  {
+   "id": "progress",
+   "platform": "phone",
+   "feature": "progress",
+   "method": "close",
+   "icon": "chart-no-axes-column-increasing",
+   "sec": 35,
+   "title": "Progress and the game",
+   "what": "Shows what you achieved. The station grows with it.",
+   "when": "When you want to see that it adds up.",
+   "how": "Finished things are easy to forget. Here they stay visible.",
+   "mistake": "Working for points. The station only follows your real work.",
+   "setup": "/progress",
+   "seeds": [
+    {
+     "run": "task.create",
+     "args": {
+      "data": {
+       "title": "Book the dentist",
+       "status": "todo",
+       "estimateMin": 10
+      }
+     },
+     "as": "a"
+    },
+    {
+     "run": "task.create",
+     "args": {
+      "data": {
+       "title": "Reply to Alex",
+       "status": "todo",
+       "estimateMin": 15
+      }
+     },
+     "as": "b"
+    },
+    {
+     "run": "task.create",
+     "args": {
+      "data": {
+       "title": "Buy stamps",
+       "status": "todo",
+       "estimateMin": 20
+      }
+     },
+     "as": "c"
+    },
+    {
+     "run": "checkin.morning",
+     "args": {
+      "priorities": [
+       "$a",
+       "$b"
+      ]
+     }
+    },
+    {
+     "run": "task.complete",
+     "args": {
+      "id": "$a"
+     }
+    },
+    {
+     "run": "task.complete",
+     "args": {
+      "id": "$b"
+     }
+    }
+   ],
+   "steps": [
+    {
+     "text": "This number is the one that counts: important things you finished this week.",
+     "ring": [
+      "progress.week"
+     ],
+     "at": "/progress"
+    },
+    {
+     "text": "Everything you finish also builds a small space station. Open it.",
+     "ring": [
+      "progress.station"
+     ],
+     "at": "/progress",
+     "until": [
+      "path:/station"
+     ]
+    },
+    {
+     "text": "There is one quest at a time. Too playful? Settings has a Quiet game.",
+     "ring": [
+      "station.quest"
+     ],
+     "at": "/station"
+    }
+   ],
+   "offer": "/station"
+  },
+  {
+   "id": "laptop",
+   "platform": "phone",
+   "feature": "laptop",
+   "method": "choose",
+   "icon": "laptop",
+   "sec": 50,
+   "title": "Connect your laptop",
+   "what": "Opens your plan on a big screen: Mission Control.",
+   "when": "When you plan a whole week, or work at a desk anyway.",
+   "how": "Dragging tasks onto days is faster with a mouse.",
+   "mistake": "Leaving the app. The laptop reads from the phone, so Apogee stays open.",
+   "setup": "/mission",
+   "seeds": [],
+   "steps": [
+    {
+     "text": "Press \"Turn on Mission Control\".",
+     "ring": [
+      "mission.start"
+     ],
+     "at": "/mission",
+     "until": [
+      "mission.start"
+     ],
+     "skip": [
+      {
+       "run": "mission.start",
+       "args": {}
+      }
+     ]
+    },
+    {
+     "text": "Type this address into the browser of your laptop. In this practice the laptop answers by itself.",
+     "ring": [
+      "mission.address"
+     ],
+     "at": "/mission"
+    },
+    {
+     "text": "Both screens show the same six digits. They match, so press \"Trust this browser\".",
+     "ring": [
+      "mission.trust"
+     ],
+     "at": "/mission",
+     "until": [
+      "mission.answer"
+     ],
+     "skip": [
+      {
+       "run": "mission.answer",
+       "args": {}
+      }
+     ],
+     "before": [
+      {
+       "run": "mission.ask",
+       "args": {}
+      }
+     ]
+    },
+    {
+     "text": "Connected. What you change on the laptop shows here at once.",
+     "ring": [
+      "mission.address"
+     ],
+     "at": "/mission"
+    }
+   ],
+   "offer": "/mission"
+  },
+  {
+   "id": "mc-tour",
+   "platform": "laptop",
+   "feature": "tour",
+   "method": "capture",
+   "icon": "compass",
+   "sec": 40,
+   "title": "Tour of Mission Control",
+   "what": "Three areas for every day, and tools for special jobs.",
+   "when": "The first time you sit down here.",
+   "how": "You find the big things without searching.",
+   "mistake": "Looking for everything at once. Plan is where most of the work happens.",
+   "setup": "plan",
+   "seeds": [],
+   "steps": [
+    {
+     "text": "Three areas, the same as on the phone. Click Progress.",
+     "ring": [
+      "nav.progress"
+     ],
+     "at": "plan",
+     "until": [
+      "path:progress"
+     ]
+    },
+    {
+     "text": "Everything else is under Tools. Open it.",
+     "ring": [
+      "nav.tools"
+     ],
+     "at": "progress",
+     "until": [
+      "use:nav.tools"
+     ]
+    },
+    {
+     "text": "Press N, type a task and press Enter. That works on every page.",
+     "ring": [
+      "top.new",
+      "capture.save"
+     ],
+     "at": "plan",
+     "until": [
+      "task.capture",
+      "task.create"
+     ]
+    }
+   ],
+   "offer": "plan"
+  },
+  {
+   "id": "mc-week",
+   "platform": "laptop",
+   "feature": "plan",
+   "method": "choose",
+   "icon": "calendar-range",
+   "sec": 50,
+   "title": "Plan your week",
+   "what": "Puts tasks on days by dragging them.",
+   "when": "Once a week, or when a day changed.",
+   "how": "You see at once what fits and what doesn't.",
+   "mistake": "Filling every hour. Leave a third of the day empty.",
+   "setup": "plan",
+   "seeds": [],
+   "steps": [
+    {
+     "text": "Take a task on the left and drag it onto a day, at the time you want.",
+     "ring": [
+      "plan.list",
+      "plan.week"
+     ],
+     "at": "plan",
+     "until": [
+      "task.schedule"
+     ]
+    },
+    {
+     "text": "Drag its lower edge to make it longer or shorter.",
+     "ring": [
+      "plan.week"
+     ],
+     "at": "plan",
+     "until": [
+      "entity.update"
+     ]
+    },
+    {
+     "text": "Click it once, then press the right arrow key. It moves to the next day.",
+     "ring": [
+      "plan.week"
+     ],
+     "at": "plan",
+     "until": [
+      "task.schedule"
+     ]
+    }
+   ],
+   "offer": "plan"
+  },
+  {
+   "id": "mc-auto",
+   "platform": "laptop",
+   "feature": "autoplan",
+   "method": "choose",
+   "icon": "wand-sparkles",
+   "sec": 40,
+   "title": "Auto-plan: preview, adjust, accept",
+   "what": "Suggests a time for every open task.",
+   "when": "When the list is long and you don't know where to begin.",
+   "how": "You correct a plan instead of inventing one.",
+   "mistake": "Accepting everything. Untick what doesn't feel right.",
+   "setup": "plan",
+   "seeds": [],
+   "steps": [
+    {
+     "text": "Click \"Auto-plan\". Nothing changes yet.",
+     "ring": [
+      "plan.auto"
+     ],
+     "at": "plan",
+     "until": [
+      "see:plan.preview"
+     ],
+     "skip": [
+      {
+       "click": "plan.auto"
+      }
+     ]
+    },
+    {
+     "text": "Untick one task you don't want in the plan.",
+     "ring": [
+      "plan.preview"
+     ],
+     "at": "plan",
+     "until": [
+      "use:plan.preview"
+     ]
+    },
+    {
+     "text": "Click \"Accept\". One undo takes it all back.",
+     "ring": [
+      "plan.accept"
+     ],
+     "at": "plan",
+     "until": [
+      "plan.apply"
+     ]
+    }
+   ],
+   "offer": "plan"
+  },
+  {
+   "id": "mc-bulk",
+   "platform": "laptop",
+   "feature": "tasks",
+   "method": "choose",
+   "icon": "list-checks",
+   "sec": 40,
+   "title": "Edit many tasks at once",
+   "what": "Changes ten tasks as fast as one.",
+   "when": "When you clean up.",
+   "how": "Tidying takes a minute, so it gets done.",
+   "mistake": "Giving everything a high priority. Then nothing has one.",
+   "setup": "tasks",
+   "seeds": [],
+   "steps": [
+    {
+     "text": "Tick two tasks. Then a bar appears at the bottom.",
+     "ring": [
+      "tasks.rows"
+     ],
+     "at": "tasks",
+     "until": [
+      "see:tasks.two"
+     ],
+     "skip": [
+      {
+       "click": "tasks.rows",
+       "of": "input[type=checkbox]",
+       "nth": 0
+      },
+      {
+       "click": "tasks.rows",
+       "of": "input[type=checkbox]",
+       "nth": 1
+      }
+     ]
+    },
+    {
+     "text": "Choose an estimate in the bar. Both tasks change together.",
+     "ring": [
+      "tasks.bulk"
+     ],
+     "at": "tasks",
+     "until": [
+      "entity.updateMany",
+      "task.schedule",
+      "task.complete",
+      "task.status"
+     ]
+    },
+    {
+     "text": "Press ⌘Z or Ctrl Z. One undo takes the whole change back.",
+     "ring": [],
+     "at": "tasks",
+     "until": [
+      "undo"
+     ]
+    }
+   ],
+   "offer": "tasks"
+  },
+  {
+   "id": "mc-routine",
+   "platform": "laptop",
+   "feature": "routines",
+   "method": "act",
+   "icon": "repeat",
+   "sec": 45,
+   "title": "Build a routine",
+   "what": "Lays out the steps of a routine and works out when to start.",
+   "when": "When a morning or an evening needs more than a template.",
+   "how": "The phone then plays it step by step.",
+   "mistake": "Forgetting the time between steps. Add a minute or two.",
+   "setup": "routines",
+   "tool": "routines",
+   "seeds": [],
+   "steps": [
+    {
+     "text": "Click \"New\", then give the routine a name and its first step a title.",
+     "ring": [
+      "routine.new",
+      "routine.editor"
+     ],
+     "at": "routines",
+     "until": [
+      "see:routine.ready"
+     ],
+     "skip": [
+      {
+       "click": "routine.new"
+      },
+      {
+       "type": "routine.editor",
+       "nth": 0,
+       "text": "Calm start"
+      },
+      {
+       "type": "routine.editor",
+       "nth": 1,
+       "text": "Glass of water"
+      }
+     ]
+    },
+    {
+     "text": "Click \"Save\". It is on the phone at once.",
+     "ring": [
+      "routine.save"
+     ],
+     "at": "routines",
+     "until": [
+      "routine.save"
+     ]
+    },
+    {
+     "text": "Say when you need to be ready, and see when to start.",
+     "ring": [
+      "routine.until"
+     ],
+     "at": "routines",
+     "until": [
+      "use:routine.until"
+     ]
+    }
+   ],
+   "offer": "routines"
+  },
+  {
+   "id": "mc-goals",
+   "platform": "laptop",
+   "feature": "goals",
+   "method": "choose",
+   "icon": "map",
+   "sec": 45,
+   "title": "Goals and projects",
+   "what": "Shows your goals on a timeline.",
+   "when": "When you ask yourself whether the plan still holds.",
+   "how": "A date that slips is visible weeks earlier.",
+   "mistake": "Planning a year in detail. The next two stops are enough.",
+   "setup": "goals",
+   "seeds": [],
+   "steps": [
+    {
+     "text": "Drag a milestone to another date. With the keyboard: select it and press an arrow key.",
+     "ring": [
+      "goals.map"
+     ],
+     "at": "goals",
+     "until": [
+      "entity.update"
+     ]
+    },
+    {
+     "text": "Click \"Tree\" to see which project belongs to which goal.",
+     "ring": [
+      "goals.view"
+     ],
+     "at": "goals",
+     "until": [
+      "use:goals.view"
+     ]
+    },
+    {
+     "text": "The words next to a goal say if you are ahead or behind, from what you really finished.",
+     "ring": [
+      "goals.map"
+     ],
+     "at": "goals"
+    }
+   ],
+   "offer": "goals"
+  },
+  {
+   "id": "mc-insights",
+   "platform": "laptop",
+   "feature": "insights",
+   "method": "close",
+   "icon": "chart-spline",
+   "sec": 40,
+   "title": "Read your insights",
+   "what": "Finds what your own days have in common.",
+   "when": "After three or four weeks, not before.",
+   "how": "You learn what helps you, not what helps others.",
+   "mistake": "Reading a link as a cause. It is a hint worth trying.",
+   "setup": "insights",
+   "seeds": [],
+   "steps": [
+    {
+     "text": "Choose what you want to look at.",
+     "ring": [
+      "insights.measure"
+     ],
+     "at": "insights",
+     "until": [
+      "use:insights.measure"
+     ]
+    },
+    {
+     "text": "Compare two things. One dot is one day.",
+     "ring": [
+      "insights.compare"
+     ],
+     "at": "insights",
+     "until": [
+      "use:insights.compare"
+     ]
+    },
+    {
+     "text": "The sentence below says how clear the link is. \"No clear link\" is an answer too.",
+     "ring": [
+      "insights.compare"
+     ],
+     "at": "insights"
+    }
+   ],
+   "offer": "insights"
+  },
+  {
+   "id": "mc-import",
+   "platform": "laptop",
+   "feature": "import",
+   "method": "capture",
+   "icon": "sparkles",
+   "sec": 50,
+   "title": "Import a plan from an AI",
+   "what": "Turns the answer of any AI assistant into goals and tasks.",
+   "when": "When you want a first draft for something big.",
+   "how": "You start with a plan you can cross things out of.",
+   "mistake": "Importing all of it. Keep what you will really do.",
+   "setup": "import",
+   "seeds": [],
+   "steps": [
+    {
+     "text": "Copy the prompt. Outside this practice, you add your wish and send it to any assistant.",
+     "ring": [
+      "import.copy"
+     ],
+     "at": "import",
+     "until": [
+      "use:import.copy"
+     ]
+    },
+    {
+     "text": "Paste the answer on the left. For this practice, use the example below.",
+     "ring": [
+      "import.paste"
+     ],
+     "at": "import",
+     "until": [
+      "see:import.save"
+     ],
+     "skip": [
+      {
+       "fill": true
+      }
+     ],
+     "fill": {
+      "ring": "import.paste",
+      "label": "Paste the example",
+      "text": "{\"version\":1,\"goals\":[{\"title\":\"Learn to swim\"}],\"tasks\":[{\"title\":\"Find a course\",\"estimateMin\":20},{\"title\":\"Buy goggles\",\"estimateMin\":30}]}"
+     }
+    },
+    {
+     "text": "Check the list, untick what you don't want, then import it.",
+     "ring": [
+      "import.save"
+     ],
+     "at": "import",
+     "until": [
+      "ai.import"
+     ]
+    }
+   ],
+   "offer": "import"
+  },
+  {
+   "id": "mc-palette",
+   "platform": "laptop",
+   "feature": "palette",
+   "method": "act",
+   "icon": "command",
+   "sec": 35,
+   "title": "Search and shortcuts",
+   "what": "Finds tasks and runs commands from the keyboard.",
+   "when": "When you know what you want and the mouse is slow.",
+   "how": "Your hands stay where they are.",
+   "mistake": "Learning all of them. ⌘K and N are enough.",
+   "setup": "plan",
+   "seeds": [],
+   "steps": [
+    {
+     "text": "Press ⌘K or Ctrl K.",
+     "ring": [
+      "top.search"
+     ],
+     "at": "plan",
+     "until": [
+      "see:palette"
+     ],
+     "skip": [
+      {
+       "click": "top.search"
+      }
+     ]
+    },
+    {
+     "text": "Type \"progress\" and press Enter.",
+     "ring": [
+      "palette"
+     ],
+     "at": "plan",
+     "until": [
+      "path:progress"
+     ]
+    },
+    {
+     "text": "Press the question mark key. Every shortcut is listed there.",
+     "ring": [
+      "nav.learn"
+     ],
+     "at": "progress",
+     "until": [
+      "path:learn"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "mc-offline",
+   "platform": "laptop",
+   "feature": "offline",
+   "method": "act",
+   "icon": "unplug",
+   "sec": 40,
+   "title": "If the phone disconnects",
+   "what": "Keeps your changes until the phone is back.",
+   "when": "When the phone locks itself or leaves the room.",
+   "how": "You don't lose a thought, and you don't have to stop.",
+   "mistake": "Reloading the page while the phone sleeps. The page itself comes from the phone.",
+   "setup": "today",
+   "seeds": [],
+   "steps": [
+    {
+     "text": "The phone just fell asleep. Keep working: tick off a task.",
+     "ring": [
+      "today.card"
+     ],
+     "at": "today",
+     "until": [
+      "task.complete"
+     ],
+     "link": "asleep"
+    },
+    {
+     "text": "The change waits here, see the yellow line at the top. Nothing is lost.",
+     "ring": [
+      "offline"
+     ],
+     "at": "today",
+     "link": "asleep"
+    },
+    {
+     "text": "The phone is back, and everything you changed has arrived, in order.",
+     "ring": [],
+     "at": "today",
+     "link": "online"
+    }
+   ]
+  }
+ ]
+}

@@ -4,9 +4,9 @@ import { tr } from '../i18n';
 
 export const cx = (...c: (string | false | null | undefined)[]) => c.filter(Boolean).join(' ');
 
-export function Card(p: { title?: ReactNode; action?: ReactNode; children: ReactNode; className?: string; testId?: string }) {
+export function Card(p: { title?: ReactNode; action?: ReactNode; children: ReactNode; className?: string; testId?: string; tour?: string }) {
   return (
-    <section className={cx('card', p.className)} data-testid={p.testId}>
+    <section className={cx('card', p.className)} data-testid={p.testId} data-tour={p.tour}>
       {(p.title || p.action) && <header>{p.title && <h2>{p.title}</h2>}{p.action}</header>}
       {p.children}
     </section>
@@ -62,7 +62,7 @@ export function useLayer(onClose: () => void) {
   }, []);
 }
 
-export function Dialog(p: { title?: string; onClose: () => void; children: ReactNode; className?: string }) {
+export function Dialog(p: { title?: string; onClose: () => void; children: ReactNode; className?: string; tour?: string }) {
   useLayer(p.onClose);
   const box = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -81,7 +81,7 @@ export function Dialog(p: { title?: string; onClose: () => void; children: React
   };
   return (
     <div className="scrim" onMouseDown={(e) => e.target === e.currentTarget && p.onClose()}>
-      <div className={cx('dialog', p.className)} role="dialog" aria-modal="true" aria-label={p.title} tabIndex={-1} ref={box} onKeyDown={trap}>
+      <div className={cx('dialog', p.className)} data-tour={p.tour} role="dialog" aria-modal="true" aria-label={p.title} tabIndex={-1} ref={box} onKeyDown={trap}>
         {p.title && (
           <div className="row between" style={{ marginBottom: 14 }}>
             <h1>{p.title}</h1>

@@ -84,7 +84,7 @@ class Settings {
   static const laptop = {'peak', 'workStart', 'workEnd', 'workDays', 'bufferMin', 'dayStartMin'};
 
   /// Shown on the laptop, changed on the phone only.
-  static const laptopReads = {'tools', 'gameMode', 'learned', 'focusMin', 'calm'};
+  static const laptopReads = {'tools', 'gameMode', 'learned', 'offered', 'tipDay', 'firstDay', 'focusMin', 'calm'};
 
   Object? operator [](String k) => _v.containsKey(k) ? _v[k] : defaults[k];
   Map<String, Object?> toJson() => {for (final k in defaults.keys) k: this[k]};

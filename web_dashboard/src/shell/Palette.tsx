@@ -68,7 +68,7 @@ export function Palette({ places }: { places: PlaceInfo[] }) {
   useEffect(() => { list.current?.querySelector('[aria-selected=true]')?.scrollIntoView({ block: 'nearest' }); }, [i, shown]);
   const pick = (e: Entry | undefined) => { if (!e) return; close(); e.run(); };
   return (
-    <Dialog className="pal" onClose={close}>
+    <Dialog className="pal" tour="palette" onClose={close}>
       <input autoFocus role="combobox" aria-expanded aria-controls="pal" aria-activedescendant={shown[i] && `pal-${shown[i].id}`} aria-label={tr('Search and commands')} placeholder={tr('Search tasks or type a command')} value={q} onChange={(e) => { setQ(e.target.value); setAt(0); }}
         onKeyDown={(e) => { if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); setAt((i + (e.key === 'ArrowDown' ? 1 : -1) + shown.length) % Math.max(1, shown.length)); } if (e.key === 'Enter') { e.preventDefault(); pick(shown[i]); } }} />
       <ul id="pal" role="listbox" ref={list} aria-label={tr('Results')}>

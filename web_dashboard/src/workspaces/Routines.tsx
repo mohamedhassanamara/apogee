@@ -30,7 +30,7 @@ export function Routines() {
   const r = routines.find((x) => x.id === id);
   return (
     <div className="split">
-      <Card title={tr('Routines')} action={<button type="button" className="btn small" onClick={() => choose('new')}><Plus size={15} />{tr('New')}</button>}>
+      <Card title={tr('Routines')} action={<button type="button" className="btn small" data-tour="routine.new" onClick={() => choose('new')}><Plus size={15} />{tr('New')}</button>}>
         {routines.map((x) => {
           const s = steps.filter((y) => y.routineId === x.id);
           return <button type="button" key={x.id} className={cx('li', x.id === id && 'here')} aria-current={x.id === id} onClick={() => choose(x.id)}><span className="grow"><span className={x.enabled ? 'strong' : 'faint'}>{x.title}</span><br /><span className="faint small num">{duration(routineSeconds(s, 'full') / 60)} · {tr('{n, plural, one{# step} other{# steps}}', { n: s.length })}</span></span></button>;
@@ -69,13 +69,13 @@ function Editor({ id, start, onDirty, onSaved, onGone }: { id: string | null; st
   const goal = ready ? parseHhmm(ready) : null;
 
   return (
-    <div className="col" style={{ gap: 14, minWidth: 0 }}>
+    <div className="col" style={{ gap: 14, minWidth: 0 }} data-tour="routine.editor">
       <Card>
         <div className="row" style={{ marginBottom: 14 }}>
           <input className="field big grow" aria-label={tr('Name')} placeholder={tr('Name, for example Calm morning')} value={d.title} onChange={(e) => set({ title: e.target.value })} />
           {id && <button type="button" className="btn quiet icon" aria-label={tr('Delete routine')} title={tr('Delete routine')} onClick={() => { void run('entity.delete', { type: 'routine', id }); onGone(); }}><Trash2 size={16} /></button>}
           {dirty && id && <button type="button" className="btn" onClick={() => setD(from)}>{tr('Discard')}</button>}
-          <button type="button" className="btn primary" disabled={!ok || !dirty || !online} onClick={() => void save()}>{tr('Save')}</button>
+          <span data-tour="routine.save"><button type="button" className="btn primary" data-tour={ok && dirty ? 'routine.ready' : undefined} disabled={!ok || !dirty || !online} onClick={() => void save()}>{tr('Save')}</button></span>
         </div>
         <div className="four">
           <label className="lab">{tr('Kind')}<select className="field" value={d.kind} onChange={(e) => set({ kind: e.target.value as RoutineKind })}>{([['morning', tr('Morning')], ['evening', tr('Evening')], ['workStart', tr('Start of work')], ['workShutdown', tr('End of work')], ['custom', tr('Other')]] as const).map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select></label>
@@ -104,7 +104,7 @@ function Editor({ id, start, onDirty, onSaved, onGone }: { id: string | null; st
         </div>
         {d.trigger === 'afterWake' && (
           <div className="row wrap muted small" style={{ marginTop: 10 }}>
-            <label className="row">{tr('Be ready by')}<input type="time" className="field auto inline" value={ready ?? hhmm(wake + d.triggerMin + total)} onChange={(e) => setReady(e.target.value)} /></label>
+            <label className="row" data-tour="routine.until">{tr('Be ready by')}<input type="time" className="field auto inline" value={ready ?? hhmm(wake + d.triggerMin + total)} onChange={(e) => setReady(e.target.value)} /></label>
             {goal !== null && <span className="num" data-testid="needed">{tr('means waking up at {time}.', { time: hhmm((goal - total - d.triggerMin + 1440) % 1440) })} {tr('Bedtime would be {time}.', { time: hhmm((goal - total - d.triggerMin - (plan?.targetMin ?? 480) + 2880) % 1440) })}</span>}
           </div>
         )}

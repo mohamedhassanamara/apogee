@@ -78,7 +78,7 @@ The answer holds `opId`, `value`, `label` (what happened, in words), `changes`, 
 | Focus and work | `focus.start`, `focus.pause`, `focus.resume`, `focus.extend`, `focus.finish`, `focus.cancel`, `focus.sync`, `work.start`, `work.stop`, `work.log` |
 | Screen time without measuring | `screen.manual` |
 | Body and books | `sleep.plan`, `sleep.shift`, `sleep.stopShift`, `sleep.log`, `workout.log`, `book.create`, `book.status`, `reading.log` |
-| Day and review | `calm.start`, `calm.end`, `learn.done`, `checkin.morning`, `checkin.evening`, `day.lowPower`, `review.save` |
+| Day and review | `calm.start`, `calm.end`, `learn.done`, `learn.offer`, `checkin.morning`, `checkin.evening`, `day.lowPower`, `review.save` |
 | Game | `shop.buy`, `shop.equip`, `reward.save`, `reward.delete`, `station.arrange` |
 | Rules and import | `rule.save`, `ai.import` |
 | General | `entity.create`, `entity.update`, `entity.updateMany`, `entity.delete`, `entity.restore`, `settings.set`, `undo` |

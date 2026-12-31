@@ -4,6 +4,7 @@ import { exportQueue, retryNow, undoLast, useApp } from '../api/store';
 import { tr } from '../i18n';
 import { downloadFile } from '../lib/id';
 import { layerOpen, typing } from '../ui';
+import { Offer } from '../learn/Offer';
 import { Capture } from './Capture';
 import { Bell, Celebrations, Conflicts, Decision, Toasts } from './Layers';
 import { go, setUi, usePlace, useUi } from './nav';
@@ -69,6 +70,7 @@ function Workspace() {
         </header>
         <div className="col" style={{ minHeight: 0, gap: 0 }}>
           <Offline onConnect={() => setDoor(true)} />
+          <Offer place={here.id} />
           <main className={here.flush ? 'page flush grow' : 'page grow'} key={here.id}>{here.view()}</main>
         </div>
       </div>
@@ -96,7 +98,7 @@ function Offline({ onConnect }: { onConnect: () => void }) {
   const c = useApp((s) => s.connection), n = useApp((s) => s.pending.length + s.wall.length), trusted = useApp((s) => s.browser?.trusted);
   if (c === 'online' || c === 'starting') return null;
   return (
-    <div className="banner" role="status">
+    <div className="banner" role="status" data-tour="offline">
       <MoonStar size={18} />
       <span className="grow">
         {c === 'unpaired' ? tr('The phone is back. It has to allow this browser again.') : c === 'stopped' ? tr('Mission Control was turned off on the phone. Turn it on again to reconnect.') : tr('Phone is asleep, open Apogee to reconnect.')}{' '}

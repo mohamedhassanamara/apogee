@@ -18,6 +18,19 @@ import '../domain/time/day.dart';
 
 /// Set once at start-up, or by a test.
 final appProvider = Provider<AppCommands>((_) => throw StateError('appProvider is not set'));
+
+/// True inside a tutorial, where the same pages run on sample data.
+final practiceProvider = Provider((_) => false);
+
+/// The tool that was added a moment ago, so its tutorial may be offered right away.
+final justAddedProvider = NotifierProvider<_JustAdded, ToolKey?>(_JustAdded.new);
+
+class _JustAdded extends Notifier<ToolKey?> {
+  @override
+  ToolKey? build() => null;
+  void set(ToolKey? t) => state = t;
+}
+
 final viewsProvider = Provider((ref) => Views(ref.watch(appProvider)));
 
 /// Counts committed changes of one entity type. Screens watch only what they show, so unrelated edits cost nothing.

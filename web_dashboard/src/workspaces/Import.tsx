@@ -49,14 +49,14 @@ export function Import() {
       <div className="col" style={{ gap: 14 }}>
         <Card title={tr('1. Ask any AI assistant')}>
           <p className="muted" style={{ marginBottom: 12 }}>{tr('Copy the prompt, add what you want to achieve at the end, and send it to the assistant you like. Apogee itself never talks to one.')}</p>
-          <button type="button" className="btn primary" disabled={!prompt} onClick={() => void copyText(prompt!).then((ok) => setCopied(ok ? 'yes' : 'no'))}><ClipboardCopy size={16} />{copied === 'yes' ? tr('Copied') : tr('Copy prompt for AI')}</button>
+          <button type="button" className="btn primary" data-tour="import.copy" disabled={!prompt} onClick={() => void copyText(prompt!).then((ok) => setCopied(ok ? 'yes' : 'no'))}><ClipboardCopy size={16} />{copied === 'yes' ? tr('Copied') : tr('Copy prompt for AI')}</button>
           <details open={copied === 'no'} style={{ marginTop: 12 }}><summary className="muted small">{copied === 'no' ? tr('Copying was blocked. Select the text here.') : tr('Show the prompt')}</summary><textarea className="field mono" rows={9} readOnly aria-label={tr('Prompt')} value={prompt ?? ''} onFocus={(e) => e.target.select()} /></details>
         </Card>
         <Card title={tr('2. Paste the answer')}>
-          <textarea className="field mono" rows={13} aria-label={tr('Answer of the assistant')} placeholder={tr('Paste everything, the text around the plan does not matter.')} value={text} onChange={(e) => setText(e.target.value)} />
+          <textarea className="field mono" data-tour="import.paste" rows={13} aria-label={tr('Answer of the assistant')} placeholder={tr('Paste everything, the text around the plan does not matter.')} value={text} onChange={(e) => setText(e.target.value)} />
         </Card>
       </div>
-      <Card title={tr('3. Check and import')} action={view && total > 0 && <button type="button" className="btn primary" disabled={!view.ok || !n || busy} onClick={() => void save()}>{tr('{n, plural, one{Import # item} other{Import # items}}', { n })}</button>} testId="ai-preview">
+      <Card title={tr('3. Check and import')} action={view && total > 0 && <button type="button" className="btn primary" data-tour="import.save" disabled={!view.ok || !n || busy} onClick={() => void save()}>{tr('{n, plural, one{Import # item} other{Import # items}}', { n })}</button>} testId="ai-preview">
         {!view && <Empty title={tr('Nothing to check yet')} text={online ? tr('You will see every goal, task and habit here before anything is created.') : tr('The phone checks the plan. Open Apogee to continue.')} />}
         {view?.problems.map((p, i) => <div key={i} className={`problem ${p.blocking ? 'bad' : 'warn'}`}>{p.blocking ? <OctagonAlert size={16} /> : <TriangleAlert size={16} />}<span>{msg(p.message)}</span></div>)}
         {view && KINDS.filter((k) => view[k].length).map((k) => (

@@ -13,6 +13,8 @@ const mainPaths = [
   '/tool/habits',
   '/my-plan',
   '/how',
+  '/learn',
+  '/learn/method',
   '/changed',
   '/habits',
   '/routines',

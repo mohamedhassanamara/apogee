@@ -100,7 +100,7 @@ class StationPage extends ConsumerWidget {
                 _LevelCard(s),
                 if (quest != null) ...[
                   SectionHeader(tr('Your quest')),
-                  RowGroup(children: [QuestRow(quest)]),
+                  Anchor('station.quest', child: RowGroup(children: [QuestRow(quest)])),
                 ],
                 if (boss != null) ...[const SizedBox(height: Space.md), BossCard(boss)],
                 if (s.coins > 0 || done > 0 || rooms) ...[

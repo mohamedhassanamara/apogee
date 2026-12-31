@@ -168,7 +168,7 @@ export function Planner() {
     <DndContext sensors={useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 5 } }))} onDragStart={began} onDragEnd={ended} onDragCancel={() => { setDrag(null); setGhost(null); }}>
       <div className="planner">
         {preview ? (
-          <aside className="side" aria-label={tr('Suggested plan')} data-testid="preview">
+          <aside className="side" aria-label={tr('Suggested plan')} data-testid="preview" data-tour="plan.preview">
             <h2>{tr('Suggested plan')}</h2>
             <p className="muted small">{tr('Your plan is on the left of each day, the suggestion on the right. Nothing changes until you accept it.')}</p>
             <div className="scroll">

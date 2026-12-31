@@ -90,21 +90,24 @@ class GoalPage extends ConsumerWidget {
         if (g.milestones.isEmpty)
           Text(tr('Milestones are the stops on the way. Three to five work well.'), style: context.t.secondary)
         else
-          RowGroup(
-            children: [
-              for (final m in g.milestones)
-                ListRow(
-                  leading: CheckCircle(
-                    done: m.doneAt != null,
-                    label: m.title,
-                    onTap: () => ref.act('milestone.set', {'id': m.id, 'done': m.doneAt == null}),
+          Anchor(
+            'goal.milestones',
+            child: RowGroup(
+              children: [
+                for (final m in g.milestones)
+                  ListRow(
+                    leading: CheckCircle(
+                      done: m.doneAt != null,
+                      label: m.title,
+                      onTap: () => ref.act('milestone.set', {'id': m.id, 'done': m.doneAt == null}),
+                    ),
+                    title: m.title,
+                    strike: m.doneAt != null,
+                    detail: m.dueDay == null ? null : dayMini(m.dueDay!),
+                    onTap: () => _milestone(context, ref, goal, m, 0),
                   ),
-                  title: m.title,
-                  strike: m.doneAt != null,
-                  detail: m.dueDay == null ? null : dayMini(m.dueDay!),
-                  onTap: () => _milestone(context, ref, goal, m, 0),
-                ),
-            ],
+              ],
+            ),
           ),
         if (projects.isNotEmpty) ...[
           SectionHeader(tr('Projects')),

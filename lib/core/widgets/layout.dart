@@ -468,9 +468,12 @@ Future<bool> confirm(
 
 final GlobalKey<ScaffoldMessengerState> messengerKey = GlobalKey();
 
+/// Messages of a tutorial stay inside it, and disappear with it.
+final GlobalKey<ScaffoldMessengerState> practiceMessengerKey = GlobalKey();
+
 /// Short message with an optional action (usually Undo).
 void toast(String message, {String? action, VoidCallback? onAction}) {
-  final m = messengerKey.currentState;
+  final m = practiceMessengerKey.currentState ?? messengerKey.currentState;
   if (m == null) return;
   final context = m.context;
   m

@@ -27,20 +27,23 @@ class HabitNewPage extends ConsumerWidget {
       onTap: () => context.pushReplacement('/habit-edit'),
     ),
     children: [
-      for (final k in habitKits) ...[
+      for (final (n, k) in habitKits.indexed) ...[
         SectionHeader(trMsg(k.title)),
-        RowGroup(
-          children: [
-            for (final (i, t) in k.habits.indexed)
-              ListRow(
-                icon: iconOf(t.icon),
-                iconColor: areaColor(context, t.color),
-                title: trMsg(t.title),
-                detail: _detail(t),
-                chevron: true,
-                onTap: () => context.pushReplacement('/habit-edit?kit=${k.key}&n=$i'),
-              ),
-          ],
+        Anchor(
+          n == 0 ? 'habit.ideas' : '',
+          child: RowGroup(
+            children: [
+              for (final (i, t) in k.habits.indexed)
+                ListRow(
+                  icon: iconOf(t.icon),
+                  iconColor: areaColor(context, t.color),
+                  title: trMsg(t.title),
+                  detail: _detail(t),
+                  chevron: true,
+                  onTap: () => context.pushReplacement('/habit-edit?kit=${k.key}&n=$i'),
+                ),
+            ],
+          ),
         ),
       ],
     ],
@@ -139,7 +142,10 @@ class _HabitEditPageState extends ConsumerState<HabitEditPage> {
     final goals = ref.watch(goalsProvider).value ?? const [];
     return AppPage(
       title: old == null ? tr('New habit') : tr('Edit habit'),
-      bottom: AppButton(old == null ? tr('Add habit') : tr('Save'), expand: true, onTap: title.text.trim().isEmpty ? null : save),
+      bottom: Anchor(
+        'habit.save',
+        child: AppButton(old == null ? tr('Add habit') : tr('Save'), expand: true, onTap: title.text.trim().isEmpty ? null : save),
+      ),
       children: [
         AppField(
           controller: title,

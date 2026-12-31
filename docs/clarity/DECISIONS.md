@@ -15,3 +15,8 @@
 13. **Onboarding asks four questions** and writes one plan. A tool is switched on only when the answer names its problem (phone, bedtime). The reminder permission is asked only when the person switched the reminder on.
 14. **Weekly insights stay, one level down** (Progress, "See more insights").
 15. **The laptop opens on Plan.** Everything that is not Today, Plan or Progress sits under Tools, which is closed until asked for. Old addresses (`#/bridge`, `#/wall`, …) still open the right place.
+16. **Tutorials live in one file**, `design/tutorials.json`, for both screens. A step names an element and the command that finishes it. Tests fail when either is gone.
+17. **Practice data is not demo data.** The phone seeds each practice with a few commands on the in-memory database. The laptop gets answers of the real server about an invented plan, written by `tool/gen_practice.dart`. Neither can reach the real database.
+18. **A practice always happens at the same time of day** (10:00, closing at 21:30), so the pages look as the text says.
+19. **No practice while a real session runs**, so sounds and the screen lock never get mixed up. On the laptop a practice opens only when everything has been sent.
+20. **One offer a day counts for both screens together.** A tool somebody has just added may always offer its tutorial. The first day has no offers.

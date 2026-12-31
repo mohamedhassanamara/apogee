@@ -45,19 +45,28 @@ class ScreenTimePage extends ConsumerWidget {
             ),
           ),
         if (groups.isEmpty)
-          EmptyState(
-            icon: LucideIcons.smartphone,
-            title: tr('Which apps take more time than you like?'),
-            body: tr('Make a group, for example "Short videos". The first seven days Apogee only watches. No limits, no judgement.'),
-            action: tr('Create a group'),
-            onAction: () => editGroup(context, null),
+          Anchor(
+            'limits.add',
+            child: EmptyState(
+              icon: LucideIcons.smartphone,
+              title: tr('Which apps take more time than you like?'),
+              body: tr('Make a group, for example "Short videos". The first seven days Apogee only watches. No limits, no judgement.'),
+              action: tr('Create a group'),
+              onAction: () => editGroup(context, null),
+            ),
           )
         else ...[
-          for (final (i, g) in groups.indexed) ...[if (i > 0) const SizedBox(height: Space.md), GroupCard(g, manual: manual)],
+          for (final (i, g) in groups.indexed) ...[
+            if (i > 0) const SizedBox(height: Space.md),
+            Anchor('limits.list', child: GroupCard(g, manual: manual)),
+          ],
           if (groups.length < maxScreenGroups)
             Padding(
               padding: const EdgeInsets.only(top: Space.sm),
-              child: AppButton(tr('Add a group'), icon: LucideIcons.plus, kind: ButtonKind.ghost, onTap: () => editGroup(context, null)),
+              child: Anchor(
+                'limits.add',
+                child: AppButton(tr('Add a group'), icon: LucideIcons.plus, kind: ButtonKind.ghost, onTap: () => editGroup(context, null)),
+              ),
             ),
           if (observing.isEmpty && series != null) ReclaimedCard(series.reclaimed),
           if (series != null && series.social.isNotEmpty) ...[
@@ -445,7 +454,13 @@ class _GroupFormState extends ConsumerState<_GroupForm> {
             AppButton(tr('Change apps'), kind: ButtonKind.tonal, icon: LucideIcons.layoutGrid, onTap: () => chooseApps(ref, g)),
         ],
         const SizedBox(height: Space.lg),
-        AppButton(g == null && measuring ? tr('Continue to choosing apps') : tr('Save'), onTap: name.text.trim().isEmpty ? null : save),
+        Anchor(
+          'limit.save',
+          child: AppButton(
+            g == null && measuring ? tr('Continue to choosing apps') : tr('Save'),
+            onTap: name.text.trim().isEmpty ? null : save,
+          ),
+        ),
         if (g != null) ...[
           const SizedBox(height: Space.sm),
           AppButton(

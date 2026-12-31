@@ -27,6 +27,7 @@ class ProfilePage extends ConsumerWidget {
           children: [
             row(LucideIcons.compass, tr('Your plan'), '/my-plan', tr('What you want, and how you get there')),
             row(LucideIcons.lightbulb, tr('How Apogee works'), '/how', tr('Capture, Choose, Do, Close')),
+            row(LucideIcons.graduationCap, tr('Learn'), '/learn', tr('Short practices for every part')),
           ],
         ),
         SectionHeader(tr('Tools')),

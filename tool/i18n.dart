@@ -51,6 +51,18 @@ void main(List<String> args) {
       _labels(s, out);
     }),
   );
+  // The laptop shows its own tutorials only, the phone knows the names of all.
+  for (final t
+      in ((jsonDecode(File('design/tutorials.json').readAsStringSync()) as Map)['tutorials'] as List).cast<Map<String, dynamic>>()) {
+    final out = t['platform'] == 'phone' ? phone : web;
+    out.addAll([
+      for (final k in ['title', 'what', 'when', 'how', 'mistake']) t[k] as String,
+    ]);
+    for (final s in (t['steps'] as List).cast<Map<String, dynamic>>()) {
+      out.add(s['text'] as String);
+      if (s['fill'] case final Map<String, dynamic> f) out.add(f['label'] as String);
+    }
+  }
   _juno(phone);
   _juno(web);
   var stale = false;

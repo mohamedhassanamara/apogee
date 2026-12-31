@@ -106,34 +106,57 @@ class _Frame extends StatelessWidget {
   final Widget? leading, trailing;
   final List<Widget> actions;
   @override
-  Widget build(BuildContext context) => Column(
-    children: [
-      Padding(
-        padding: const EdgeInsets.symmetric(horizontal: Space.sm, vertical: Space.xs),
-        child: Row(children: [?leading, const Spacer(), ?trailing]),
+  Widget build(BuildContext context) {
+    final head = Padding(
+      padding: const EdgeInsets.symmetric(horizontal: Space.sm, vertical: Space.xs),
+      child: Row(children: [?leading, const Spacer(), ?trailing]),
+    );
+    final buttons = Padding(
+      padding: const EdgeInsets.fromLTRB(Space.xl, Space.sm, Space.xl, Space.lg),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          for (final (i, a) in actions.indexed) ...[if (i > 0) const SizedBox(height: Space.sm), a],
+        ],
       ),
-      Expanded(
-        child: LayoutBuilder(
-          builder: (_, box) => SingleChildScrollView(
-            padding: const EdgeInsets.symmetric(horizontal: Space.xl),
-            child: ConstrainedBox(
-              constraints: BoxConstraints(minHeight: box.maxHeight),
-              child: Center(child: child),
+    );
+    return LayoutBuilder(
+      builder: (context, space) {
+        // The buttons stay at the bottom, unless large text on little space would leave no room for the timer.
+        if (space.maxHeight < MediaQuery.textScalerOf(context).scale(400)) {
+          return SingleChildScrollView(
+            child: Column(
+              children: [
+                head,
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: Space.xl),
+                  child: child,
+                ),
+                buttons,
+              ],
             ),
-          ),
-        ),
-      ),
-      Padding(
-        padding: const EdgeInsets.fromLTRB(Space.xl, Space.sm, Space.xl, Space.lg),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
+          );
+        }
+        return Column(
           children: [
-            for (final (i, a) in actions.indexed) ...[if (i > 0) const SizedBox(height: Space.sm), a],
+            head,
+            Expanded(
+              child: LayoutBuilder(
+                builder: (_, box) => SingleChildScrollView(
+                  padding: const EdgeInsets.symmetric(horizontal: Space.xl),
+                  child: ConstrainedBox(
+                    constraints: BoxConstraints(minHeight: box.maxHeight),
+                    child: Center(child: child),
+                  ),
+                ),
+              ),
+            ),
+            buttons,
           ],
-        ),
-      ),
-    ],
-  );
+        );
+      },
+    );
+  }
 }
 
 class _Running extends ConsumerStatefulWidget {
@@ -234,7 +257,10 @@ class _RunningState extends ConsumerState<_Running> {
             kind: ButtonKind.tonal,
             onTap: () => widget.onFinish(s, FocusOutcome.done),
           ),
-          AppButton(tr('Stop here, that counts'), kind: ButtonKind.ghost, onTap: () => widget.onFinish(s, FocusOutcome.partly)),
+          Anchor(
+            'session.stop',
+            child: AppButton(tr('Stop here, that counts'), kind: ButtonKind.ghost, onTap: () => widget.onFinish(s, FocusOutcome.partly)),
+          ),
         ] else ...[
           Anchor(
             'session.done',
@@ -263,7 +289,10 @@ class _RunningState extends ConsumerState<_Running> {
               ),
               const SizedBox(width: Space.sm),
               Expanded(
-                child: AppButton(tr('Stop for now'), kind: ButtonKind.tonal, onTap: () => widget.onFinish(s, FocusOutcome.partly)),
+                child: Anchor(
+                  'session.stop',
+                  child: AppButton(tr('Stop for now'), kind: ButtonKind.tonal, onTap: () => widget.onFinish(s, FocusOutcome.partly)),
+                ),
               ),
             ],
           ),
@@ -300,22 +329,29 @@ class _RunningState extends ConsumerState<_Running> {
             label: s.countUp
                 ? tr('{n} minutes so far', {'n': elapsed ~/ 60})
                 : tr('{n} minutes left', {'n': (left / 60).ceil().clamp(0, 999)}),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(over ? tr('Time') : clock(s.countUp ? elapsed : left), style: context.t.number(over ? 40 : 54)),
-                const SizedBox(height: 4),
-                Text(
-                  over
-                      ? tr('{time} done', {'time': durationText(s.plannedMin)})
-                      : (paused
-                            ? tr('paused')
-                            : (s.countUp
-                                  ? tr('counting up')
-                                  : tr('until {time}', {'time': hhmmOf(app.clock.minuteOf(FocusTimer.endsAt(s)))}))),
-                  style: context.t.secondary,
+            // Large text shrinks to the ring instead of leaving it.
+            child: Padding(
+              padding: const EdgeInsets.all(Space.xl),
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(over ? tr('Time') : clock(s.countUp ? elapsed : left), style: context.t.number(over ? 40 : 54)),
+                    const SizedBox(height: 4),
+                    Text(
+                      over
+                          ? tr('{time} done', {'time': durationText(s.plannedMin)})
+                          : (paused
+                                ? tr('paused')
+                                : (s.countUp
+                                      ? tr('counting up')
+                                      : tr('until {time}', {'time': hhmmOf(app.clock.minuteOf(FocusTimer.endsAt(s)))}))),
+                      style: context.t.secondary,
+                    ),
+                  ],
                 ),
-              ],
+              ),
             ),
           ),
           if (over && small)

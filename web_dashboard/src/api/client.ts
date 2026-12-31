@@ -20,7 +20,7 @@ export interface StationState {
 }
 export interface PhoneState {
   today: string; now: number; utcOffsetMin: number; dayStartMin: number;
-  settings: { peak: string; workStart: number; workEnd: number; workDays: number[]; bufferMin: number; dayStartMin: number; tools: string[]; gameMode: 'full' | 'quiet'; learned: string[]; focusMin: number; calm: Record<string, unknown> };
+  settings: { peak: string; workStart: number; workEnd: number; workDays: number[]; bufferMin: number; dayStartMin: number; tools: string[]; gameMode: 'full' | 'quiet'; learned: string[]; offered: string[]; tipDay: string; firstDay: string; focusMin: number; calm: Record<string, unknown> };
   ageBand: string; notesVisible: boolean; healthVisible: boolean;
   station: StationState; reclaimedWeekMin: number;
   sleep: { nights: number; averageMin: number; consistency: number | null; shortfallMin: number } | null;
@@ -69,7 +69,12 @@ export class ApiError extends Error {
   }
 }
 
+/** Practices answer here themselves, so nothing they do can leave the browser. */
+let pretend: ((method: string, path: string, body: unknown) => Promise<unknown>) | null = null;
+export const pretendPhone = (f: typeof pretend) => { pretend = f; };
+
 export async function api<T>(method: string, path: string, body?: unknown, patience = 15000): Promise<T> {
+  if (pretend) return pretend(method, path, body) as Promise<T>;
   const stop = new AbortController();
   const timer = setTimeout(() => stop.abort(), patience);
   let r: Response;

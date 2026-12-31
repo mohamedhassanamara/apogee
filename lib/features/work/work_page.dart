@@ -84,7 +84,10 @@ class _WorkPageState extends ConsumerState<WorkPage> {
                 Text('${two(sec ~/ 3600)}:${two(sec % 3600 ~/ 60)}:${two(sec % 60)}', style: context.t.number(46)),
                 Text(projects[running.projectId]?.title ?? tr('No project'), style: context.t.secondary),
                 const SizedBox(height: Space.lg),
-                AppButton(tr('Stop'), icon: LucideIcons.square, onTap: () => ref.act('work.stop')),
+                Anchor(
+                  'work.stop',
+                  child: AppButton(tr('Stop'), icon: LucideIcons.square, onTap: () => ref.act('work.stop')),
+                ),
               ] else ...[
                 SegmentedTabs<WorkKind>(
                   options: {WorkKind.deep: tr('Focused'), WorkKind.shallow: tr('Small things')},
@@ -109,10 +112,13 @@ class _WorkPageState extends ConsumerState<WorkPage> {
                   ),
                 ),
                 const SizedBox(height: Space.lg),
-                AppButton(
-                  tr('Start working'),
-                  icon: LucideIcons.play,
-                  onTap: () => ref.act('work.start', {'kind': kind.name, 'projectId': ?project}, true),
+                Anchor(
+                  'work.start',
+                  child: AppButton(
+                    tr('Start working'),
+                    icon: LucideIcons.play,
+                    onTap: () => ref.act('work.start', {'kind': kind.name, 'projectId': ?project}, true),
+                  ),
                 ),
               ],
             ],

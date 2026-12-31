@@ -41,23 +41,32 @@ class HabitsPage extends ConsumerWidget {
       bottomPadding: Space.xxxl,
       children: [
         if (habits.isEmpty)
-          EmptyState(
-            icon: LucideIcons.sprout,
-            title: tr('Start with one habit'),
-            body: tr('Small and tied to something you already do. Up to three is a good beginning.'),
-            action: tr('Choose a habit'),
-            onAction: () => context.push('/habit-new'),
+          Anchor(
+            'habits.add',
+            child: EmptyState(
+              icon: LucideIcons.sprout,
+              title: tr('Start with one habit'),
+              body: tr('Small and tied to something you already do. Up to three is a good beginning.'),
+              action: tr('Choose a habit'),
+              onAction: () => context.push('/habit-new'),
+            ),
           )
         else ...[
           if (due.isNotEmpty) Anchor('habits.today', child: HabitGroup(due)),
           if (rest.isNotEmpty) ...[SectionHeader(tr('Not due today')), HabitGroup(rest)],
           const SizedBox(height: Space.md),
           if (HabitEngine.readyForMore(habits))
-            AppButton(tr('Add a habit'), icon: LucideIcons.plus, kind: ButtonKind.tonal, onTap: () => context.push('/habit-new'))
+            Anchor(
+              'habits.add',
+              child: AppButton(tr('Add a habit'), icon: LucideIcons.plus, kind: ButtonKind.tonal, onTap: () => context.push('/habit-new')),
+            )
           else ...[
             Notice(tr('Your habits are still settling in. Adding the next one is easier once they feel automatic.')),
             const SizedBox(height: Space.sm),
-            AppButton(tr('Add one anyway'), kind: ButtonKind.ghost, onTap: () => context.push('/habit-new')),
+            Anchor(
+              'habits.add',
+              child: AppButton(tr('Add one anyway'), kind: ButtonKind.ghost, onTap: () => context.push('/habit-new')),
+            ),
           ],
         ],
       ],
@@ -77,17 +86,23 @@ class RoutinesPage extends ConsumerWidget {
       bottomPadding: Space.xxxl,
       children: [
         if (routines.isEmpty)
-          EmptyState(
-            icon: LucideIcons.listOrdered,
-            title: tr('Which part of the day gets lost?'),
-            body: tr('A routine plays your steps one after another, so you do not have to think. Six templates are ready.'),
-            action: tr('Choose a routine'),
-            onAction: () => context.push('/routine-new'),
+          Anchor(
+            'routines.add',
+            child: EmptyState(
+              icon: LucideIcons.listOrdered,
+              title: tr('Which part of the day gets lost?'),
+              body: tr('A routine plays your steps one after another, so you do not have to think. Six templates are ready.'),
+              action: tr('Choose a routine'),
+              onAction: () => context.push('/routine-new'),
+            ),
           )
         else ...[
-          RoutineList(routines),
+          Anchor('routines.list', child: RoutineList(routines)),
           const SizedBox(height: Space.md),
-          AppButton(tr('New routine'), icon: LucideIcons.plus, kind: ButtonKind.tonal, onTap: () => context.push('/routine-new')),
+          Anchor(
+            'routines.add',
+            child: AppButton(tr('New routine'), icon: LucideIcons.plus, kind: ButtonKind.tonal, onTap: () => context.push('/routine-new')),
+          ),
         ],
       ],
     );

@@ -70,42 +70,45 @@ class _PassPageState extends ConsumerState<PassPage> with SingleTickerProviderSt
               ? Padding(
                   key: const ValueKey('breath'),
                   padding: const EdgeInsets.symmetric(vertical: Space.xxl),
-                  child: Center(
-                    child: AnimatedBuilder(
-                      animation: breath,
-                      builder: (context, _) {
-                        final s = breath.value * pause, inhale = s < 4.5;
-                        // In for four and a half seconds, out for five and a half.
-                        final k = inhale ? Motion.curveInOut.transform(s / 4.5) : 1 - Motion.curveInOut.transform((s - 4.5) / 5.5);
-                        final size = context.reduceMotion ? 170.0 : 120 + 100 * k;
-                        return Semantics(
-                          liveRegion: true,
-                          label: inhale ? tr('Breathe in') : tr('Breathe out'),
-                          excludeSemantics: true,
-                          child: SizedBox(
-                            height: 260,
-                            child: Center(
-                              child: Container(
-                                width: size,
-                                height: size,
-                                alignment: Alignment.center,
-                                decoration: BoxDecoration(color: c.calmSoft, shape: BoxShape.circle),
+                  child: Anchor(
+                    'pass.breathe',
+                    child: Center(
+                      child: AnimatedBuilder(
+                        animation: breath,
+                        builder: (context, _) {
+                          final s = breath.value * pause, inhale = s < 4.5;
+                          // In for four and a half seconds, out for five and a half.
+                          final k = inhale ? Motion.curveInOut.transform(s / 4.5) : 1 - Motion.curveInOut.transform((s - 4.5) / 5.5);
+                          final size = context.reduceMotion ? 170.0 : 120 + 100 * k;
+                          return Semantics(
+                            liveRegion: true,
+                            label: inhale ? tr('Breathe in') : tr('Breathe out'),
+                            excludeSemantics: true,
+                            child: SizedBox(
+                              height: 260,
+                              child: Center(
                                 child: Container(
-                                  width: size * 0.72,
-                                  height: size * 0.72,
+                                  width: size,
+                                  height: size,
                                   alignment: Alignment.center,
-                                  decoration: BoxDecoration(color: c.calm, shape: BoxShape.circle),
-                                  child: Text(
-                                    inhale ? tr('Breathe in') : tr('Breathe out'),
-                                    textAlign: TextAlign.center,
-                                    style: t.label.copyWith(color: c.onCalm),
+                                  decoration: BoxDecoration(color: c.calmSoft, shape: BoxShape.circle),
+                                  child: Container(
+                                    width: size * 0.72,
+                                    height: size * 0.72,
+                                    alignment: Alignment.center,
+                                    decoration: BoxDecoration(color: c.calm, shape: BoxShape.circle),
+                                    child: Text(
+                                      inhale ? tr('Breathe in') : tr('Breathe out'),
+                                      textAlign: TextAlign.center,
+                                      style: t.label.copyWith(color: c.onCalm),
+                                    ),
                                   ),
                                 ),
                               ),
                             ),
-                          ),
-                        );
-                      },
+                          );
+                        },
+                      ),
                     ),
                   ),
                 )
@@ -146,7 +149,10 @@ class _PassPageState extends ConsumerState<PassPage> with SingleTickerProviderSt
                           for (final (i, m) in ScreenTimeEngine.passMinutes.indexed) ...[
                             if (i > 0) const SizedBox(width: Space.sm),
                             Expanded(
-                              child: AppButton(tr('{n} min', {'n': m}), kind: ButtonKind.tonal, onTap: busy ? null : () => open(m)),
+                              child: Anchor(
+                                'pass.choose',
+                                child: AppButton(tr('{n} min', {'n': m}), kind: ButtonKind.tonal, onTap: busy ? null : () => open(m)),
+                              ),
                             ),
                           ],
                         ],

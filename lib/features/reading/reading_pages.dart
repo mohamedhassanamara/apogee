@@ -78,7 +78,10 @@ class LibraryPage extends ConsumerWidget {
     return AppPage(
       title: tr('Reading'),
       actions: [
-        AppIconButton(LucideIcons.plus, label: tr('Add a book'), onTap: () => editBook(context, ref)),
+        Anchor(
+          'books.add',
+          child: AppIconButton(LucideIcons.plus, label: tr('Add a book'), onTap: () => editBook(context, ref)),
+        ),
         const ToolMenu(ToolKey.reading),
       ],
       children: [
@@ -172,7 +175,10 @@ class BookPage extends ConsumerWidget {
           : Row(
               children: [
                 Expanded(
-                  child: AppButton(tr('Log pages'), kind: ButtonKind.tonal, onTap: () => _log(context, ref, b)),
+                  child: Anchor(
+                    'book.log',
+                    child: AppButton(tr('Log pages'), kind: ButtonKind.tonal, onTap: () => _log(context, ref, b)),
+                  ),
                 ),
                 const SizedBox(width: Space.sm),
                 Expanded(
@@ -345,14 +351,17 @@ Future<void> _log(BuildContext context, WidgetRef ref, Book b) {
             ],
           ),
           const SizedBox(height: Space.xl),
-          AppButton(
-            tr('Save'),
-            onTap: () async {
-              final p = double.tryParse(to.text.replaceAll(',', '.'));
-              if (p == null) return toastError(tr('Enter a number'));
-              if (await act(app, 'reading.log', {'bookId': b.id, 'position': p, 'minutes': minutes}) != null && sheet.mounted)
-                Navigator.pop(sheet);
-            },
+          Anchor(
+            'book.save',
+            child: AppButton(
+              tr('Save'),
+              onTap: () async {
+                final p = double.tryParse(to.text.replaceAll(',', '.'));
+                if (p == null) return toastError(tr('Enter a number'));
+                if (await act(app, 'reading.log', {'bookId': b.id, 'position': p, 'minutes': minutes}) != null && sheet.mounted)
+                  Navigator.pop(sheet);
+              },
+            ),
           ),
         ],
       ),
@@ -450,24 +459,27 @@ Future<void> editBook(BuildContext context, WidgetRef ref, [Book? old]) {
             ),
           ],
           const SizedBox(height: Space.xl),
-          AppButton(
-            tr('Save'),
-            onTap: () async {
-              if (title.text.trim().isEmpty) return toastError(tr('Give the book a title'));
-              final data = {
-                'title': title.text.trim(),
-                'author': author.text.trim(),
-                'mode': mode.name,
-                'totalPages': int.tryParse(total.text) ?? 0,
-                'color': color,
-              };
-              final ok = old == null
-                  ? await act(app, 'book.create', {
-                      'data': {...data, 'status': reading ? 'reading' : 'want'},
-                    })
-                  : await act(app, 'entity.update', {'type': 'book', 'id': old.id, 'patch': data}, true);
-              if (ok != null && sheet.mounted) Navigator.pop(sheet);
-            },
+          Anchor(
+            'book.save',
+            child: AppButton(
+              tr('Save'),
+              onTap: () async {
+                if (title.text.trim().isEmpty) return toastError(tr('Give the book a title'));
+                final data = {
+                  'title': title.text.trim(),
+                  'author': author.text.trim(),
+                  'mode': mode.name,
+                  'totalPages': int.tryParse(total.text) ?? 0,
+                  'color': color,
+                };
+                final ok = old == null
+                    ? await act(app, 'book.create', {
+                        'data': {...data, 'status': reading ? 'reading' : 'want'},
+                      })
+                    : await act(app, 'entity.update', {'type': 'book', 'id': old.id, 'patch': data}, true);
+                if (ok != null && sheet.mounted) Navigator.pop(sheet);
+              },
+            ),
           ),
         ],
       ),

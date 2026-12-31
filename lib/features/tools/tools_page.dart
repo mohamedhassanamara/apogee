@@ -94,6 +94,7 @@ class ToolPage extends ConsumerWidget {
         if (!yes) return;
       }
       if (await act(app, 'tool.set', {'tool': key.name, 'on': true}) == null) return;
+      ref.read(justAddedProvider.notifier).set(key);
       router.pushReplacement(t.path).ignore();
     }
 

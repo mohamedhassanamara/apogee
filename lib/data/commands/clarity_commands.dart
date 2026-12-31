@@ -111,6 +111,14 @@ void registerClarity(Map<String, CommandSpec> r) {
     return null;
   });
 
+  // Shown once, and the only tip of its day.
+  r['learn.offer'] = CommandSpec((tx, a) async {
+    final id = a.str('id', max: 40);
+    await set(tx, 'offered', {...tx.prefs.strings('offered'), id}.toList());
+    await set(tx, 'tipDay', tx.today);
+    return null;
+  }, laptop: true);
+
   // One personal plan. Every line is kept by a real setting, which is written in the same step.
   r['myPlan.save'] = CommandSpec((tx, a) async {
     final p = a.map('plan');

@@ -49,12 +49,15 @@ class GoalsView extends ConsumerWidget {
             onAction: () => context.push('/goal-edit'),
           )
         else ...[
-          AnimatedItems<GoalView>(
-            items: active,
-            idOf: (g) => g.goal.id,
-            builder: (_, g, _) => Padding(
-              padding: const EdgeInsets.only(bottom: Space.md),
-              child: GoalCard(g),
+          Anchor(
+            'goals.list',
+            child: AnimatedItems<GoalView>(
+              items: active,
+              idOf: (g) => g.goal.id,
+              builder: (_, g, _) => Padding(
+                padding: const EdgeInsets.only(bottom: Space.md),
+                child: GoalCard(g),
+              ),
             ),
           ),
           if (active.length > 3)

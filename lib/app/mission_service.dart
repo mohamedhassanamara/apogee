@@ -28,13 +28,13 @@ class MissionControl extends Notifier<MissionState> {
 
   @override
   MissionState build() {
-    final s = ref.watch(missionServerProvider);
+    final s = ref.watch(missionServerProvider), practice = ref.read(practiceProvider);
     final sub = s.states.listen(_changed);
     final life = AppLifecycleListener(onHide: () => unawaited(s.suspend()), onShow: () => unawaited(s.resume()));
     ref.onDispose(() {
       sub.cancel();
       life.dispose();
-      unawaited(Device.keepAwake(on: false, by: 'mission'));
+      if (!practice) unawaited(Device.keepAwake(on: false, by: 'mission'));
     });
     return s.state;
   }
@@ -43,7 +43,7 @@ class MissionControl extends Notifier<MissionState> {
     final old = state;
     state = next;
     final on = next.status == MissionStatus.on;
-    if (on != (old.status == MissionStatus.on)) unawaited(Device.keepAwake(on: on, by: 'mission'));
+    if (!ref.read(practiceProvider) && on != (old.status == MissionStatus.on)) unawaited(Device.keepAwake(on: on, by: 'mission'));
     final asks =
         (next.pairing?.state == 'pending' && next.pairing != old.pairing) || (next.phoneRequest != null && old.phoneRequest == null);
     if (asks) {

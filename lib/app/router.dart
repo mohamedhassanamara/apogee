@@ -1,5 +1,4 @@
 import 'package:flutter/foundation.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -31,6 +30,9 @@ import '../features/today/overwhelmed_page.dart';
 import '../features/today/today_tab.dart';
 import '../features/tools/tools_page.dart';
 import '../features/insights/insights_page.dart';
+import '../features/learn/learn_page.dart';
+import '../features/learn/offer.dart';
+import '../features/learn/tutorial_page.dart';
 import '../features/mission/mission_page.dart';
 import '../features/onboarding/welcome_page.dart';
 import '../features/review/review_page.dart';
@@ -44,6 +46,7 @@ import '../features/sleep/wake_page.dart';
 import '../features/training/sport_page.dart';
 import '../features/work/work_page.dart';
 import '../features/settings/notifications_page.dart';
+import '../core/ui.dart';
 import 'providers.dart';
 import 'shell.dart';
 
@@ -56,15 +59,22 @@ const tabPaths = {'/today', '/plan', '/progress'};
 /// Addresses of the old structure. Reminders and widgets that were set before still use them.
 const movedPaths = {'/launch': '/choose', '/landing': '/close'};
 
+/// Pages that reach outside the app or change how it works. A tutorial never opens them.
+const notInPractice = {'/me', '/settings', '/advanced', '/data', '/notifications', '/automations', '/archive', '/learn', '/tools'};
+
 final routerProvider = Provider<GoRouter>((ref) {
   final rootKey = ref.watch(rootKeyProvider);
   Widget Function(BuildContext, GoRouterState) id(Widget Function(String) f) =>
       (_, s) => f(s.pathParameters['id']!);
-  GoRoute page(String path, Widget Function(BuildContext, GoRouterState) b) => GoRoute(path: path, parentNavigatorKey: rootKey, builder: b);
+  GoRoute page(String path, Widget Function(BuildContext, GoRouterState) b) => GoRoute(
+    path: path,
+    parentNavigatorKey: rootKey,
+    builder: (c, s) => TutorialOffer(path.replaceAll('/:id', ''), child: b(c, s)),
+  );
   StatefulShellBranch tab(String path, Widget Function(GoRouterState) b) => StatefulShellBranch(
     routes: [GoRoute(path: path, builder: (_, s) => b(s))],
   );
-  final app = ref.watch(appProvider);
+  final app = ref.watch(appProvider), practice = ref.watch(practiceProvider);
   // The welcome comes first, also after everything was deleted, from here or from the laptop.
   final entry = ValueNotifier(app.settings.current.flag('onboarded'));
   ref
@@ -74,6 +84,10 @@ final routerProvider = Provider<GoRouter>((ref) {
     refreshListenable: entry,
     redirect: (_, s) {
       if (!app.settings.current.flag('onboarded') && s.uri.path != '/welcome') return '/welcome';
+      if (practice && notInPractice.contains(s.uri.path)) {
+        toast(tr('This is not part of the practice.'));
+        return '/today';
+      }
       return movedPaths[s.uri.path];
     },
     navigatorKey: rootKey,
@@ -134,6 +148,8 @@ final routerProvider = Provider<GoRouter>((ref) {
       page('/station', (_, _) => const StationPage()),
       page('/me', (_, _) => const ProfilePage()),
       page('/my-plan', (_, _) => const MyPlanPage()),
+      page('/learn', (_, _) => const LearnPage()),
+      page('/learn/:id', (_, s) => TutorialPage(s.pathParameters['id']!, go: s.uri.queryParameters['go'] != null)),
       page('/how', (_, _) => const HowPage()),
       page('/changed', (_, _) => const ChangedPage()),
       page('/tools', (_, _) => const ToolsPage()),

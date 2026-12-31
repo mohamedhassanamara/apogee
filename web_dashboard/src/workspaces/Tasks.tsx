@@ -137,7 +137,7 @@ export function Tasks() {
             <input type="checkbox" aria-label={tr('Select all')} checked={rows.length > 0 && sel.length === rows.length} ref={(el) => { if (el) el.indeterminate = sel.length > 0 && sel.length < rows.length; }} onChange={() => setPicked(sel.length === rows.length ? new Set() : new Set(rows.map((t) => t.id)))} />
             <span />{head('title', tr('Task'))}{head('project', tr('Project'))}{head('area', tr('Area'), 'opt')}{head('priority', tr('Priority'))}{head('estimateMin', tr('Estimate'))}{head('scheduledDay', tr('Planned'))}{head('dueDay', tr('Due'))}
           </div>
-          <div className="tbody" ref={box} data-testid="rows">
+          <div className="tbody" ref={box} data-testid="rows" data-tour="tasks.rows">
             {!rows.length && <Empty mid title={filtered ? tr('No task matches') : tr('No open tasks')} text={filtered ? tr('Change or clear the filters.') : tr('Press N to add one, or paste a whole list.')} />}
             <div style={{ height: virtual.getTotalSize(), position: 'relative' }}>
               {virtual.getVirtualItems().map((v) => {
@@ -202,7 +202,7 @@ function Bulk({ ids, done }: { ids: string[]; done: () => void }) {
     <select className="field auto" aria-label={label} value="" onChange={(e) => { if (e.target.value) on(e.target.value === '-' ? '' : e.target.value); }}><option value="">{label}</option>{list.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select>
   );
   return (
-    <div className="bulk" role="toolbar" aria-label={tr('Change selected tasks')} data-testid="bulk">
+    <div className="bulk" role="toolbar" aria-label={tr('Change selected tasks')} data-testid="bulk" data-tour="tasks.bulk">{ids.length > 1 && <i data-tour="tasks.two" hidden />}
       <span className="strong num">{tr('{n} selected', { n: ids.length })}</span>
       <button type="button" className="btn" onClick={() => { void run('task.complete', { ids }); done(); }}><Check size={16} />{tr('Complete')}</button>
       <button type="button" className="btn" onClick={() => void run('task.schedule', { ids, day: today, min: null })}><CalendarDays size={16} />{tr('Today')}</button>

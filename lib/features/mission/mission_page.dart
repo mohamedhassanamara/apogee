@@ -43,11 +43,14 @@ class _Hangar extends ConsumerWidget {
     return AppPage(
       title: tr('Use Apogee on your laptop'),
       subtitle: tr('This is Mission Control: your plan on a big screen, straight from this iPhone. No account, no internet.'),
-      bottom: AppButton(
-        tr('Turn on Mission Control'),
-        icon: LucideIcons.rocket,
-        busy: m.status == MissionStatus.starting,
-        onTap: () => _launch(context, ref),
+      bottom: Anchor(
+        'mission.start',
+        child: AppButton(
+          tr('Turn on Mission Control'),
+          icon: LucideIcons.rocket,
+          busy: m.status == MissionStatus.starting,
+          onTap: () => _launch(context, ref),
+        ),
       ),
       children: [
         for (final (i, line) in [
@@ -298,23 +301,26 @@ class _LiveState extends ConsumerState<_Live> {
               else ...[
                 Text(tr('Type this address in the browser of your laptop'), style: t.bodyStrong, textAlign: TextAlign.center),
                 const SizedBox(height: Space.md),
-                Pressable(
-                  semanticLabel: tr('{address}, tap to copy', {'address': url}),
-                  excludeChildSemantics: true,
-                  onTap: () {
-                    unawaited(Clipboard.setData(ClipboardData(text: url)));
-                    toast(tr('Address copied'));
-                  },
-                  child: FittedBox(
-                    child: Text.rich(
-                      TextSpan(
-                        children: [
-                          TextSpan(
-                            text: 'http://',
-                            style: t.number(20).copyWith(color: c.textFaint),
-                          ),
-                          TextSpan(text: '${a!.ip}:${m.port}', style: t.number(40)),
-                        ],
+                Anchor(
+                  'mission.address',
+                  child: Pressable(
+                    semanticLabel: tr('{address}, tap to copy', {'address': url}),
+                    excludeChildSemantics: true,
+                    onTap: () {
+                      unawaited(Clipboard.setData(ClipboardData(text: url)));
+                      toast(tr('Address copied'));
+                    },
+                    child: FittedBox(
+                      child: Text.rich(
+                        TextSpan(
+                          children: [
+                            TextSpan(
+                              text: 'http://',
+                              style: t.number(20).copyWith(color: c.textFaint),
+                            ),
+                            TextSpan(text: '${a!.ip}:${m.port}', style: t.number(40)),
+                          ],
+                        ),
                       ),
                     ),
                   ),
@@ -666,7 +672,7 @@ class _PairingState extends ConsumerState<_Pairing> {
         const SizedBox(height: Space.md),
         ProgressLine(value: left / 60, height: 4, color: context.c.calm, label: tr('Time left')),
         const SizedBox(height: Space.xl),
-        AppButton(tr('Trust this browser'), onTap: left == 0 ? null : () => answer(PairAnswer.trust)),
+        Anchor('mission.trust', child: AppButton(tr('Trust this browser'), onTap: left == 0 ? null : () => answer(PairAnswer.trust))),
         const SizedBox(height: Space.sm),
         AppButton(tr('Allow once'), kind: ButtonKind.tonal, onTap: left == 0 ? null : () => answer(PairAnswer.once)),
         const SizedBox(height: Space.sm),

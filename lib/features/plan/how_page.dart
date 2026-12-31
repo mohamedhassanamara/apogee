@@ -1,3 +1,5 @@
+import 'package:go_router/go_router.dart';
+
 import '../../app/actions.dart';
 import '../../core/ui.dart';
 import '../../domain/content/tools.dart';
@@ -88,7 +90,12 @@ class HowPage extends StatelessWidget {
     return AppPage(
       title: tr('How Apogee works'),
       subtitle: tr('Four small steps, every day. Everything in the app helps with one of them.'),
-      bottomPadding: Space.xxxl,
+      bottom: AppButton(
+        tr('Try the four steps (60 sec)'),
+        icon: LucideIcons.play,
+        expand: true,
+        onTap: () => context.push('/learn/method?go=1'),
+      ),
       children: [
         for (final (icon, title, you, app, why) in rows)
           Padding(

@@ -280,3 +280,11 @@ table.data { width: 100%; border-collapse: collapse; font-size: 13px; font-varia
 .cardlink { text-align: start; color: inherit; cursor: pointer; transition: background var(--dur-quick); } .cardlink:hover { background: var(--surface-raised); } .hot { color: var(--primary-text); }
 .slim .station.side-by-side { padding: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; } .station.side-by-side .scene { max-height: 330px; } .station.side-by-side .inner { display: grid; gap: 14px; justify-items: start; padding: 26px 30px; } .station.side-by-side .inner > div { width: 100%; } .station.side-by-side h2 { font: 700 22px/1.2 Bricolage, Figtree, sans-serif; }
 @media (max-width: 1099px) { .nav.more .chev { display: none; } .tools { padding-inline-start: 0; } .top .btn kbd { display: none; } .achieved { flex-wrap: wrap; } }
+
+/* Practices: the real pages above, the coach below. */
+.practice { height: 100%; display: grid; grid-template-rows: minmax(0, 1fr) auto; } .practiceapp { min-height: 0; }
+.coach { position: relative; z-index: 60; display: flex; align-items: center; gap: 10px; min-height: 92px; padding: 14px 22px; background: var(--surface-raised); border-top: 1px solid var(--line); }
+.coach .say { font-size: 16px; margin-top: 3px; } .calmtext { color: var(--calm-text); } .calmtext.row { gap: 7px; } .oktext { color: var(--success-text); }
+.practice .toasts { inset-block-end: 112px; } .practice .drawer { inset-block-end: 92px; }
+.tourring { position: fixed; z-index: 55; pointer-events: none; border: 2px solid var(--primary); border-radius: 12px; box-shadow: 0 0 0 4px color-mix(in srgb, var(--primary) 22%, transparent); }
+.offer { display: flex; align-items: center; gap: 10px; margin: 0 24px 12px; padding: 9px 14px; border-radius: 12px; background: var(--calm-soft); }

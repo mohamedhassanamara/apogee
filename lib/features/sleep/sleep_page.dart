@@ -106,12 +106,15 @@ class _SleepPageState extends ConsumerState<SleepPage> {
         SectionHeader(tr('When you get up')),
         RowGroup(
           children: [
-            ListRow(
-              icon: LucideIcons.sun,
-              title: tr('Wake up'),
-              detail: shifting ? tr('Goal of the running shift') : tr('On workdays'),
-              trailing: _Value(hhmm(p.wakeMin)),
-              onTap: shifting ? null : () => _wake(context, ref, p),
+            Anchor(
+              'sleep.wake',
+              child: ListRow(
+                icon: LucideIcons.sun,
+                title: tr('Wake up'),
+                detail: shifting ? tr('Goal of the running shift') : tr('On workdays'),
+                trailing: _Value(hhmm(p.wakeMin)),
+                onTap: shifting ? null : () => _wake(context, ref, p),
+              ),
             ),
             ListRow(
               icon: LucideIcons.coffee,
@@ -127,8 +130,11 @@ class _SleepPageState extends ConsumerState<SleepPage> {
           Notice(trMsg(warning), icon: LucideIcons.scale, tone: NoticeTone.warning),
         ],
         const SizedBox(height: Space.md),
-        const AlarmSection(),
-        SectionHeader(tr('Last 14 nights'), action: tr('Log a night'), onAction: () => editNight(context, ref, today)),
+        const Anchor('sleep.alarm', child: AlarmSection()),
+        Anchor(
+          'sleep.nights',
+          child: SectionHeader(tr('Last 14 nights'), action: tr('Log a night'), onAction: () => editNight(context, ref, today)),
+        ),
         AppCard(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,

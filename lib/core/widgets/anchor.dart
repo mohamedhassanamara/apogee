@@ -3,7 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../design/theme.dart';
 import '../motion/motion.dart';
 
-/// Tells the anchors below it which one a tutorial points at. Outside a tutorial there is none and an anchor costs nothing.
+/// Tells the anchors below it which ones a tutorial points at, separated by spaces. Outside a tutorial there is none and an anchor costs nothing.
 class AnchorScope extends InheritedNotifier<ValueNotifier<String?>> {
   const AnchorScope({super.key, required ValueNotifier<String?> target, required super.child}) : super(notifier: target);
   static String? of(BuildContext context) => context.dependOnInheritedWidgetOfExactType<AnchorScope>()?.notifier?.value;
@@ -17,7 +17,7 @@ class Anchor extends StatelessWidget {
   final double radius;
   @override
   Widget build(BuildContext context) {
-    final on = AnchorScope.of(context) == id;
+    final on = (AnchorScope.of(context)?.split(' ').contains(id) ?? false) && id.isNotEmpty;
     // The child keeps its place in the tree, so nothing it holds is lost when the ring appears.
     return CustomPaint(
       foregroundPainter: on ? _Ring(context.c.primary, radius) : null,
@@ -49,7 +49,12 @@ class _InViewState extends State<_InView> {
 
   void _show() {
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) Scrollable.ensureVisible(context, alignment: 0.4, duration: Motion.of(context, Motion.standard));
+      if (!mounted || Scrollable.maybeOf(context) == null) return;
+      final box = context.findRenderObject()! as RenderBox, view = Scrollable.of(context).context.findRenderObject()! as RenderBox;
+      final top = box.localToGlobal(Offset.zero, ancestor: view).dy;
+      // What can already be seen stays where it is.
+      if (top >= 0 && top + box.size.height <= view.size.height) return;
+      Scrollable.ensureVisible(context, alignment: 0.4, duration: Motion.of(context, Motion.standard));
     });
   }
 

@@ -20,7 +20,7 @@ export function GoalMap() {
   return (
     <div className="col" style={{ gap: 14 }}>
       <div className="row wrap">
-        <Seg label={tr('View')} value={view} onChange={setView} options={[['time', tr('Timeline')], ['tree', tr('Tree')]]} />
+        <span data-tour="goals.view"><Seg label={tr('View')} value={view} onChange={setView} options={[['time', tr('Timeline')], ['tree', tr('Tree')]]} /></span>
         <span className="muted small grow">{view === 'time' ? tr('Drag a milestone or the end of a goal to change its date.') : tr('Drag a goal to another area, or a project to another goal.')}</span>
         <button type="button" className="btn" disabled={!online} onClick={() => setAdd(true)}><Plus size={16} />{tr('New goal')}</button>
       </div>
@@ -114,7 +114,7 @@ function Timeline({ goals, paces }: { goals: Goal[]; paces: Paces }) {
   }, [open]);
   return (
     <div className={cx('mapwrap', m && 'withside')}>
-      <div className="map" ref={box} data-testid="timeline" tabIndex={0} aria-label={tr('Timeline of goals')}>
+      <div className="map" ref={box} data-testid="timeline" data-tour="goals.map" tabIndex={0} aria-label={tr('Timeline of goals')}>
         <div className="mapin" style={{ width: NAMES + width }}>
           <div className="maphead"><span className="corner" style={{ width: NAMES }} />{months.map((d) => <span key={d} style={{ insetInlineStart: NAMES + x(d) }}>{new Intl.DateTimeFormat(undefined, { month: 'short', year: d.slice(5, 7) === '01' ? 'numeric' : undefined, timeZone: 'UTC' }).format(new Date(`${d}T00:00:00Z`))}</span>)}</div>
           <div style={{ position: 'relative', height: top }}>

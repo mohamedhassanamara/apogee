@@ -59,7 +59,7 @@ export function Capture({ onClose }: { onClose: () => void }) {
           })}
           {!parsed?.parts.length && <span className="faint small">{online ? tr('Dates, times, #tags and !priority are recognised.') : tr('The phone reads the details when it wakes up.')}</span>}
         </div>
-        <div className="row"><span className="faint small grow">{tr('Enter saves')}</span><button className="btn primary" disabled={!text.trim()}>{tr('Add task')}</button></div>
+        <div className="row"><span className="faint small grow">{tr('Enter saves')}</span><button className="btn primary" data-tour="capture.save" disabled={!text.trim()}>{tr('Add task')}</button></div>
       </form>
     </Dialog>
   );

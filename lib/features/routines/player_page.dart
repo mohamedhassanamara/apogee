@@ -195,15 +195,19 @@ class _PlayerPageState extends ConsumerState<PlayerPage> {
                 mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                 children: [
                   _Side(LucideIcons.skipForward, tr('Skip'), () => next(run, done: false)),
-                  Pressable(
-                    semanticLabel: tr('Step done'),
-                    scale: 0.93,
-                    onTap: () => next(run, done: true),
-                    child: Container(
-                      width: 84,
-                      height: 84,
-                      decoration: BoxDecoration(color: c.primary, shape: BoxShape.circle),
-                      child: Icon(LucideIcons.check, size: 38, color: c.onPrimary),
+                  Anchor(
+                    'player.done',
+                    radius: Radii.pill,
+                    child: Pressable(
+                      semanticLabel: tr('Step done'),
+                      scale: 0.93,
+                      onTap: () => next(run, done: true),
+                      child: Container(
+                        width: 84,
+                        height: 84,
+                        decoration: BoxDecoration(color: c.primary, shape: BoxShape.circle),
+                        child: Icon(LucideIcons.check, size: 38, color: c.onPrimary),
+                      ),
                     ),
                   ),
                   if (step.hasTimer)
