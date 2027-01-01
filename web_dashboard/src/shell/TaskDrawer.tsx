@@ -1,9 +1,11 @@
-import { CalendarPlus, Copy, Lock, LockOpen, Plus, Star, Trash2, X } from 'lucide-react';
+import { CalendarPlus, Copy, Crown, Feather, LifeBuoy, Lock, LockOpen, Play, Plus, Star, Trash2, X } from 'lucide-react';
 import { useState } from 'react';
-import { run, useList, useTable, useToday } from '../api/store';
+import { run, useApp, useList, useTable, useToday } from '../api/store';
 import type { Energy, Task, TaskStatus } from '../api/types.gen';
 import { tr } from '../i18n';
-import { hhmm, parseHhmm, weekday } from '../lib/day';
+import { duration, hhmm, parseHhmm, weekday } from '../lib/day';
+import { isFrog } from '../lib/plan';
+import { begin } from './Begin';
 import { CheckButton, cx, TextInput, useLayer } from '../ui';
 import { setUi } from './nav';
 
@@ -33,7 +35,8 @@ function Body({ t }: { t: Task }) {
   const subs = useList('subtask', (s) => s.taskId === t.id, [t.id]);
   const others = useList('task', (x) => x.id !== t.id && x.status !== 'done' && x.status !== 'dropped', [t.id]);
   const tasks = useTable('task');
-  const [sub, setSub] = useState('');
+  const [sub, setSub] = useState(''), usual = useApp((x) => x.phone!.settings.focusMin), length = Math.min(usual, Math.max(5, t.estimateMin ?? usual));
+  const start = (min: number) => begin(t.id, min), frog = isFrog(t, today);
   const patch = (p: Partial<Task>) => void run('entity.update', { type: 'task', id: t.id, patch: p }, { toast: false });
   const plan = (day: string | null, min: number | null) => void run('task.schedule', { id: t.id, day, min }, { toast: false });
   const done = t.status === 'done';
@@ -47,6 +50,7 @@ function Body({ t }: { t: Task }) {
       <div className="row" style={{ marginBottom: 14 }}>
         <CheckButton done={done} label={tr('Done')} onChange={() => void run(done ? 'task.reopen' : 'task.complete', { id: t.id })} />
         <span className="grow muted small">{statusName(t.status)}</span>
+        {!done && <button type="button" className={cx('btn quiet icon small', frog && 'on')} data-tour="task.frog" title={frog ? tr('Not the frog any more') : tr('Make it the frog today')} aria-label={tr('Frog of the day')} aria-pressed={frog} onClick={() => void run('task.frog', { id: t.id, on: !frog })}><Crown size={16} /></button>}
         <button type="button" className={cx('btn quiet icon small', t.focusDay === today && 'on')} title={tr('Priority for today')} aria-label={tr('Priority for today')} aria-pressed={t.focusDay === today} onClick={() => void run('task.focus', { ids: Object.values(tasks).filter((x) => x.focusDay === today && (x.id !== t.id)).map((x) => x.id).concat(t.focusDay === today ? [] : [t.id]) })}><Star size={16} /></button>
         <button type="button" className={cx('btn quiet icon small', t.locked && 'on')} title={tr('Lock in the plan')} aria-label={tr('Lock in the plan')} aria-pressed={t.locked} onClick={() => patch({ locked: !t.locked })}>{t.locked ? <Lock size={16} /> : <LockOpen size={16} />}</button>
         <button type="button" className="btn quiet icon small" title={tr('Duplicate')} aria-label={tr('Duplicate')} onClick={() => void run('task.duplicate', { id: t.id })}><Copy size={16} /></button>
@@ -55,6 +59,8 @@ function Body({ t }: { t: Task }) {
       </div>
       <div className="col" style={{ gap: 14 }}>
         <TextInput className="field big" label={tr('Title')} value={t.title} required onSave={(title) => patch({ title })} />
+        {!done && <div className="row wrap" data-tour="task.start"><button type="button" className="btn primary" onClick={() => start(length)}><Play size={16} />{tr('Start, {time}', { time: duration(length) })}</button><button type="button" className="btn" onClick={() => start(5)}><Feather size={16} />{tr('Just 5 minutes')}</button><button type="button" className="btn" onClick={() => setUi({ stuck: t.id })}><LifeBuoy size={16} />{tr('I\'m stuck')}</button></div>}
+        <label className="lab">{tr('If-then plan')}<TextInput label={tr('If-then plan')} placeholder={tr('When it is 9:00 and I am at my desk')} value={t.cue ?? ''} onSave={(v) => patch({ cue: v.trim() || null })} /></label>
         <div className="two">
           <label className="lab">{tr('Day')}<input type="date" className="field" value={t.scheduledDay ?? ''} onChange={(e) => plan(e.target.value || null, e.target.value ? t.scheduledMin : null)} /></label>
           <label className="lab">{tr('Time')}<input type="time" className="field" value={t.scheduledMin === null ? '' : hhmm(t.scheduledMin)} onChange={(e) => plan(t.scheduledDay ?? today, parseHhmm(e.target.value))} /></label>

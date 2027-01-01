@@ -55,9 +55,19 @@ class _CaptureFormState extends ConsumerState<CaptureForm> {
     PartKind.recurrence: LucideIcons.repeat,
   };
 
+  static bool _several(String s) => s.trim().split('\n').where((l) => l.trim().isNotEmpty).length > 1;
+
   Future<void> save({required bool more}) async {
     if (text.text.trim().isEmpty) return;
     final app = ref.app, navigator = Navigator.of(context);
+    if (_several(text.text)) {
+      final r = await act(app, 'task.paste', {
+        'text': text.text,
+        'data': {'projectId': ?widget.projectId, 'scheduledDay': ?widget.day},
+      });
+      if (r != null) navigator.pop();
+      return;
+    }
     final r = await act(app, 'task.capture', {
       'text': text.text.trim(),
       'ignore': ignore.toList(),
@@ -86,17 +96,22 @@ class _CaptureFormState extends ConsumerState<CaptureForm> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        AppField(
-          controller: text,
-          focusNode: focus,
-          autofocus: true,
-          hint: tr('What is on your mind?'),
-          action: TextInputAction.done,
-          onChanged: (_) => setState(() {
-            if (leading > 0) ignore.clear();
-            if (text.text.isEmpty) ignore.clear();
-          }),
-          onSubmitted: (_) => save(more: false),
+        Anchor(
+          'capture.field',
+          child: AppField(
+            controller: text,
+            focusNode: focus,
+            autofocus: true,
+            hint: tr('What is on your mind?'),
+            action: TextInputAction.done,
+            onChanged: (_) => setState(() {
+              if (leading > 0) ignore.clear();
+              if (text.text.isEmpty) ignore.clear();
+            }),
+            onSubmitted: (_) => save(more: false),
+            maxLines: 5,
+            minLines: 1,
+          ),
         ),
         AnimatedSize(
           duration: Motion.of(context, Motion.standard),
@@ -140,9 +155,12 @@ class _CaptureFormState extends ConsumerState<CaptureForm> {
             ),
             const SizedBox(width: Space.sm),
             Expanded(
-              child: AppButton(
-                tr('Save'),
-                onTap: empty && added == 0 ? null : (empty ? () => Navigator.pop(context) : () => save(more: false)),
+              child: Anchor(
+                'capture.save',
+                child: AppButton(
+                  tr('Save'),
+                  onTap: empty && added == 0 ? null : (empty ? () => Navigator.pop(context) : () => save(more: false)),
+                ),
               ),
             ),
           ],

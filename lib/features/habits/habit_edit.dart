@@ -27,20 +27,23 @@ class HabitNewPage extends ConsumerWidget {
       onTap: () => context.pushReplacement('/habit-edit'),
     ),
     children: [
-      for (final k in habitKits) ...[
+      for (final (n, k) in habitKits.indexed) ...[
         SectionHeader(trMsg(k.title)),
-        RowGroup(
-          children: [
-            for (final (i, t) in k.habits.indexed)
-              ListRow(
-                icon: iconOf(t.icon),
-                iconColor: areaColor(context, t.color),
-                title: trMsg(t.title),
-                detail: _detail(t),
-                chevron: true,
-                onTap: () => context.pushReplacement('/habit-edit?kit=${k.key}&n=$i'),
-              ),
-          ],
+        Anchor(
+          n == 0 ? 'habit.ideas' : '',
+          child: RowGroup(
+            children: [
+              for (final (i, t) in k.habits.indexed)
+                ListRow(
+                  icon: iconOf(t.icon),
+                  iconColor: areaColor(context, t.color),
+                  title: trMsg(t.title),
+                  detail: _detail(t),
+                  chevron: true,
+                  onTap: () => context.pushReplacement('/habit-edit?kit=${k.key}&n=$i'),
+                ),
+            ],
+          ),
         ),
       ],
     ],
@@ -61,7 +64,11 @@ class HabitEditPage extends ConsumerStatefulWidget {
 }
 
 class _HabitEditPageState extends ConsumerState<HabitEditPage> {
-  final title = TextEditingController(), cue = TextEditingController(), unit = TextEditingController(), minLabel = TextEditingController();
+  final title = TextEditingController(),
+      cue = TextEditingController(),
+      identity = TextEditingController(),
+      unit = TextEditingController(),
+      minLabel = TextEditingController();
   final target = TextEditingController(text: '1'), minimum = TextEditingController(text: '1');
   Habit? old;
   var type = HabitType.yesNo, schedule = HabitSchedule.daily, source = HabitSource.manual;
@@ -89,6 +96,7 @@ class _HabitEditPageState extends ConsumerState<HabitEditPage> {
     perWeek = j['perWeek']! as int;
     color = j['color']! as int;
     icon = j['icon']! as String;
+    identity.text = old?.identity ?? '';
     reminder = old?.reminderMin;
     goal = old?.goalId;
     area = old?.areaId;
@@ -99,7 +107,7 @@ class _HabitEditPageState extends ConsumerState<HabitEditPage> {
 
   @override
   void dispose() {
-    for (final c in [title, cue, unit, minLabel, target, minimum]) {
+    for (final c in [title, cue, identity, unit, minLabel, target, minimum]) {
       c.dispose();
     }
     super.dispose();
@@ -114,6 +122,7 @@ class _HabitEditPageState extends ConsumerState<HabitEditPage> {
     final data = {
       'title': title.text.trim(),
       'cue': cue.text.trim(),
+      'identity': identity.text.trim().isEmpty ? null : identity.text.trim(),
       'unit': type == HabitType.duration ? tr('min') : unit.text.trim(),
       'minLabel': minLabel.text.trim(), //
       'type': type.name,
@@ -139,7 +148,10 @@ class _HabitEditPageState extends ConsumerState<HabitEditPage> {
     final goals = ref.watch(goalsProvider).value ?? const [];
     return AppPage(
       title: old == null ? tr('New habit') : tr('Edit habit'),
-      bottom: AppButton(old == null ? tr('Add habit') : tr('Save'), expand: true, onTap: title.text.trim().isEmpty ? null : save),
+      bottom: Anchor(
+        'habit.save',
+        child: AppButton(old == null ? tr('Add habit') : tr('Save'), expand: true, onTap: title.text.trim().isEmpty ? null : save),
+      ),
       children: [
         AppField(
           controller: title,
@@ -150,6 +162,11 @@ class _HabitEditPageState extends ConsumerState<HabitEditPage> {
         ),
         const SizedBox(height: Space.md),
         AppField(controller: cue, label: tr('When exactly?'), hint: tr('after coffee')),
+        const SizedBox(height: Space.md),
+        Anchor(
+          'habit.identity',
+          child: AppField(controller: identity, label: tr('Who does it make you?'), hint: tr('I am a reader'), maxLength: 80),
+        ),
         SectionHeader(tr('How do you count it?')),
         SegmentedTabs<HabitType>(
           options: {

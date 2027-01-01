@@ -22,8 +22,6 @@ Future<void> seedDemo(AppCommands app, {int days = 60, int extraTasks = 0}) asyn
   await app.settings.set('firstDay', first);
   await app.settings.set('lastRolledDay', first);
   await app.settings.set('onboarded', true);
-  await app.settings.set('showEverything', true);
-  await app.settings.set('introSeen', ['mission']);
 
   final work = await make('area', {'name': 'Work', 'icon': 'briefcase', 'color': 1, 'module': 'workDeck'});
   final health = await make('area', {'name': 'Health', 'icon': 'heart', 'color': 3, 'module': 'gymBay'});
@@ -80,6 +78,7 @@ Future<void> seedDemo(AppCommands app, {int days = 60, int extraTasks = 0}) asyn
     'source': 'workout',
     'cue': 'After work',
     'minLabel': '10 minute walk',
+    'identity': 'I am a runner',
   });
   final pages = await make('habit', {
     'title': 'Read 20 pages',
@@ -93,6 +92,7 @@ Future<void> seedDemo(AppCommands app, {int days = 60, int extraTasks = 0}) asyn
     'unit': 'pages',
     'source': 'reading',
     'cue': 'In bed',
+    'identity': 'I am a reader',
   });
   final water = await make('habit', {
     'title': 'Drink water',
@@ -176,6 +176,12 @@ Future<void> seedDemo(AppCommands app, {int days = 60, int extraTasks = 0}) asyn
     final day = Day.add(first, i), wd = Day.weekday(day), weekend = wd >= 6;
     final good = rnd.nextDouble() < 0.55 + 0.35 * i / days;
     await app.run('day.roll');
+    if (day == Day.add(Day.weekStart(today), -28)) {
+      await run('season.start', {
+        'title': 'Launch season',
+        'goalIds': [launch, run10],
+      });
+    }
     final wake = (weekend ? 470 : 405) + rnd.nextInt(good ? 20 : 70), asleep = 400 + rnd.nextInt(good ? 90 : 60);
     now = real.at(day, wake + 15);
     await run('sleep.log', {'bedAt': real.at(day, wake) - (asleep + 15) * 60000, 'wakeAt': real.at(day, wake), 'asleepMin': asleep});

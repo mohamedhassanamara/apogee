@@ -1,0 +1,631 @@
+[
+ {
+  "id": "mc-tour",
+  "platform": "laptop",
+  "feature": "tour",
+  "group": "laptop",
+  "icon": "compass",
+  "sec": 45,
+  "title": "Tour of Mission Control",
+  "what": "The Bridge shows your whole station at once, and every workspace is one key away.",
+  "when": "The first time you sit down here.",
+  "how": "You know where to look, so the big screen saves time.",
+  "mistake": "Opening every workspace on the first day. The Bridge and the Week Planner carry most of the work.",
+  "setup": "bridge",
+  "steps": [
+   {
+    "text": "This is the Bridge. Today is on the left, your week in the middle, the station on the right. Tick off a task.",
+    "ring": [
+     "bridge.today"
+    ],
+    "at": "bridge",
+    "until": [
+     "task.complete"
+    ],
+    "skip": [
+     {
+      "click": "bridge.today",
+      "of": "[role=checkbox]",
+      "nth": 0
+     }
+    ]
+   },
+   {
+    "text": "The rail on the left holds every workspace. Click Week Planner, or press 2.",
+    "ring": [
+     "nav.planner"
+    ],
+    "at": "bridge",
+    "until": [
+     "path:planner"
+    ]
+   },
+   {
+    "text": "Press N, type a task and press Enter. That works in every workspace.",
+    "ring": [
+     "top.new",
+     "capture.save"
+    ],
+    "at": "planner",
+    "until": [
+     "task.capture",
+     "task.create"
+    ]
+   },
+   {
+    "text": "At the bottom of the rail is Learn. The big workspaces have a short practice there.",
+    "ring": [
+     "nav.learn"
+    ],
+    "at": "bridge"
+   }
+  ],
+  "offer": "bridge"
+ },
+ {
+  "id": "mc-week",
+  "platform": "laptop",
+  "feature": "plan",
+  "group": "laptop",
+  "icon": "calendar-range",
+  "sec": 50,
+  "title": "Week Planner",
+  "what": "Puts tasks on days by dragging them.",
+  "when": "Once a week, or when a day changed.",
+  "how": "You see at once what fits and what doesn't.",
+  "mistake": "Filling every hour. Leave a third of the day empty.",
+  "setup": "planner",
+  "steps": [
+   {
+    "text": "Take a task on the left and drag it onto a day, at the time you want.",
+    "ring": [
+     "plan.list",
+     "plan.week"
+    ],
+    "at": "planner",
+    "until": [
+     "task.schedule"
+    ]
+   },
+   {
+    "text": "Drag its lower edge to make it longer or shorter.",
+    "ring": [
+     "plan.week"
+    ],
+    "at": "planner",
+    "until": [
+     "entity.update"
+    ]
+   },
+   {
+    "text": "Click it once, then press the right arrow key. It moves to the next day.",
+    "ring": [
+     "plan.week"
+    ],
+    "at": "planner",
+    "until": [
+     "task.schedule"
+    ]
+   }
+  ],
+  "offer": "planner"
+ },
+ {
+  "id": "mc-rocks",
+  "platform": "laptop",
+  "feature": "plan",
+  "group": "laptop",
+  "icon": "calendar-range",
+  "sec": 45,
+  "title": "Big rocks first",
+  "what": "Gives the tasks that move your goals a place before the small ones.",
+  "when": "At the start of the week, before you plan anything else.",
+  "how": "Small things fit around big ones. The other way round there is no room.",
+  "mistake": "Placing ten rocks. Three or four a week are plenty.",
+  "setup": "planner",
+  "steps": [
+   {
+    "text": "Big rocks are the tasks of your goals, with high priority, or your frog. Drag one onto a day.",
+    "ring": [
+     "plan.rocks",
+     "plan.week"
+    ],
+    "at": "planner",
+    "until": [
+     "task.schedule"
+    ]
+   },
+   {
+    "text": "The line shows how many have a place. Once they are in, everything else fills the gaps.",
+    "ring": [
+     "plan.rocks"
+    ],
+    "at": "planner"
+   }
+  ]
+ },
+ {
+  "id": "mc-auto",
+  "platform": "laptop",
+  "feature": "autoplan",
+  "group": "laptop",
+  "icon": "wand-sparkles",
+  "sec": 40,
+  "title": "Auto-plan: preview, adjust, apply",
+  "what": "Suggests a time for every open task.",
+  "when": "When the list is long and you don't know where to begin.",
+  "how": "You correct a plan instead of inventing one.",
+  "mistake": "Accepting everything. Untick what doesn't feel right.",
+  "setup": "planner",
+  "steps": [
+   {
+    "text": "Click \"Auto-plan\". Nothing changes yet.",
+    "ring": [
+     "plan.auto"
+    ],
+    "at": "planner",
+    "until": [
+     "see:plan.preview"
+    ],
+    "skip": [
+     {
+      "click": "plan.auto"
+     }
+    ]
+   },
+   {
+    "text": "Untick one task you don't want in the plan.",
+    "ring": [
+     "plan.preview"
+    ],
+    "at": "planner",
+    "until": [
+     "use:plan.preview"
+    ]
+   },
+   {
+    "text": "Click \"Apply\". One undo takes it all back.",
+    "ring": [
+     "plan.accept"
+    ],
+    "at": "planner",
+    "until": [
+     "plan.apply"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "mc-bulk",
+  "platform": "laptop",
+  "feature": "tasks",
+  "group": "laptop",
+  "icon": "list-checks",
+  "sec": 40,
+  "title": "Task Workbench: many at once",
+  "what": "Changes ten tasks as fast as one.",
+  "when": "When you clean up.",
+  "how": "Tidying takes a minute, so it gets done.",
+  "mistake": "Giving everything a high priority. Then nothing has one.",
+  "setup": "tasks",
+  "steps": [
+   {
+    "text": "Tick two tasks. Then a bar appears at the bottom.",
+    "ring": [
+     "tasks.rows"
+    ],
+    "at": "tasks",
+    "until": [
+     "see:tasks.two"
+    ],
+    "skip": [
+     {
+      "click": "tasks.rows",
+      "of": "input[type=checkbox]",
+      "nth": 0
+     },
+     {
+      "click": "tasks.rows",
+      "of": "input[type=checkbox]",
+      "nth": 1
+     }
+    ]
+   },
+   {
+    "text": "Choose an estimate in the bar. Both tasks change together.",
+    "ring": [
+     "tasks.bulk"
+    ],
+    "at": "tasks",
+    "until": [
+     "entity.updateMany",
+     "task.schedule",
+     "task.complete",
+     "task.status"
+    ]
+   },
+   {
+    "text": "Press ⌘Z or Ctrl Z. One undo takes the whole change back.",
+    "ring": [],
+    "at": "tasks",
+    "until": [
+     "undo"
+    ]
+   }
+  ],
+  "offer": "tasks"
+ },
+ {
+  "id": "mc-routine",
+  "platform": "laptop",
+  "feature": "routines",
+  "group": "laptop",
+  "icon": "repeat",
+  "sec": 45,
+  "title": "Routine Studio",
+  "what": "Lays out the steps of a routine and works out when to start.",
+  "when": "When a morning or an evening needs more than a template.",
+  "how": "The phone then plays it step by step.",
+  "mistake": "Forgetting the time between steps. Add a minute or two.",
+  "setup": "routines",
+  "steps": [
+   {
+    "text": "Click \"New\", then give the routine a name and its first step a title.",
+    "ring": [
+     "routine.new",
+     "routine.editor"
+    ],
+    "at": "routines",
+    "until": [
+     "see:routine.ready"
+    ],
+    "skip": [
+     {
+      "click": "routine.new"
+     },
+     {
+      "type": "routine.editor",
+      "nth": 0,
+      "text": "Calm start"
+     },
+     {
+      "type": "routine.editor",
+      "nth": 1,
+      "text": "Glass of water"
+     }
+    ]
+   },
+   {
+    "text": "Click \"Save\". It is on the phone at once.",
+    "ring": [
+     "routine.save"
+    ],
+    "at": "routines",
+    "until": [
+     "routine.save"
+    ]
+   },
+   {
+    "text": "Say when you need to be ready, and see when to start.",
+    "ring": [
+     "routine.until"
+    ],
+    "at": "routines",
+    "until": [
+     "use:routine.until"
+    ]
+   }
+  ],
+  "offer": "routines"
+ },
+ {
+  "id": "mc-goals",
+  "platform": "laptop",
+  "feature": "goals",
+  "group": "laptop",
+  "icon": "map",
+  "sec": 45,
+  "title": "Goal Map",
+  "what": "Shows your goals on a timeline.",
+  "when": "When you ask yourself whether the plan still holds.",
+  "how": "A date that slips is visible weeks earlier.",
+  "mistake": "Planning a year in detail. The next two stops are enough.",
+  "setup": "goals",
+  "steps": [
+   {
+    "text": "Drag a milestone to another date. With the keyboard: select it and press an arrow key.",
+    "ring": [
+     "goals.map"
+    ],
+    "at": "goals",
+    "until": [
+     "entity.update"
+    ]
+   },
+   {
+    "text": "Click \"Tree\" to see which project belongs to which goal.",
+    "ring": [
+     "goals.view"
+    ],
+    "at": "goals",
+    "until": [
+     "use:goals.view"
+    ]
+   },
+   {
+    "text": "The words next to a goal say if you are ahead or behind, from what you really finished.",
+    "ring": [
+     "goals.map"
+    ],
+    "at": "goals"
+   }
+  ],
+  "offer": "goals"
+ },
+ {
+  "id": "mc-season",
+  "platform": "laptop",
+  "feature": "season",
+  "group": "laptop",
+  "icon": "flag",
+  "sec": 50,
+  "title": "A 12-week season on the map",
+  "what": "One to three goals, twelve weeks, and a score every week.",
+  "when": "When you plan the next months.",
+  "how": "Twelve weeks are long enough to get somewhere and short enough to feel the end.",
+  "mistake": "Changing the goals every week. Give them the twelve weeks.",
+  "setup": "goals",
+  "steps": [
+   {
+    "text": "Press \"Choose the goals\", tick one, give the season a name and start it.",
+    "ring": [
+     "season.new",
+     "season.form"
+    ],
+    "at": "goals",
+    "until": [
+     "season.start"
+    ],
+    "skip": [
+     {
+      "click": "season.new"
+     },
+     {
+      "click": "season.form",
+      "of": "input[type=checkbox]",
+      "nth": 0
+     },
+     {
+      "type": "season.form",
+      "nth": 0,
+      "text": "Spring of the website"
+     },
+     {
+      "click": "season.form",
+      "of": "button.primary",
+      "nth": 0
+     }
+    ]
+   },
+   {
+    "text": "Twelve stops lead to the beacon. A week with 80% of its plan done becomes a star, and six stars light it.",
+    "ring": [
+     "season.track"
+    ],
+    "at": "goals"
+   },
+   {
+    "text": "The Bridge shows the same line, so you see it whenever you sit down.",
+    "ring": [
+     "season.track"
+    ],
+    "at": "bridge"
+   }
+  ]
+ },
+ {
+  "id": "mc-insights",
+  "platform": "laptop",
+  "feature": "insights",
+  "group": "laptop",
+  "icon": "chart-spline",
+  "sec": 40,
+  "title": "Insights Lab",
+  "what": "Finds what your own days have in common.",
+  "when": "After three or four weeks, not before.",
+  "how": "You learn what helps you, not what helps others.",
+  "mistake": "Reading a link as a cause. It is a hint worth trying.",
+  "setup": "insights",
+  "steps": [
+   {
+    "text": "Choose what you want to look at.",
+    "ring": [
+     "insights.measure"
+    ],
+    "at": "insights",
+    "until": [
+     "use:insights.measure"
+    ]
+   },
+   {
+    "text": "Compare two things. One dot is one day.",
+    "ring": [
+     "insights.compare"
+    ],
+    "at": "insights",
+    "until": [
+     "use:insights.compare"
+    ]
+   },
+   {
+    "text": "The sentence below says how clear the link is. \"No clear link\" is an answer too.",
+    "ring": [
+     "insights.compare"
+    ],
+    "at": "insights"
+   }
+  ],
+  "offer": "insights"
+ },
+ {
+  "id": "mc-import",
+  "platform": "laptop",
+  "feature": "import",
+  "group": "laptop",
+  "icon": "sparkles",
+  "sec": 50,
+  "title": "Import a plan from an AI",
+  "what": "Turns the answer of any AI assistant into goals and tasks.",
+  "when": "When you want a first draft for something big.",
+  "how": "You start with a plan you can cross things out of.",
+  "mistake": "Importing all of it. Keep what you will really do.",
+  "setup": "import",
+  "steps": [
+   {
+    "text": "Copy the prompt. Outside this practice, you add your wish and send it to any assistant.",
+    "ring": [
+     "import.copy"
+    ],
+    "at": "import",
+    "until": [
+     "use:import.copy"
+    ]
+   },
+   {
+    "text": "Paste the answer on the left. For this practice, use the example below.",
+    "ring": [
+     "import.paste"
+    ],
+    "at": "import",
+    "until": [
+     "see:import.save"
+    ],
+    "skip": [
+     {
+      "fill": true
+     }
+    ],
+    "fill": {
+     "ring": "import.paste",
+     "label": "Paste the example",
+     "text": "{\"version\":1,\"goals\":[{\"title\":\"Learn to swim\"}],\"tasks\":[{\"title\":\"Find a course\",\"estimateMin\":20},{\"title\":\"Buy goggles\",\"estimateMin\":30}]}"
+    }
+   },
+   {
+    "text": "Check the list, untick what you don't want, then import it.",
+    "ring": [
+     "import.save"
+    ],
+    "at": "import",
+    "until": [
+     "ai.import"
+    ]
+   }
+  ],
+  "offer": "import"
+ },
+ {
+  "id": "mc-palette",
+  "platform": "laptop",
+  "feature": "palette",
+  "group": "laptop",
+  "icon": "command",
+  "sec": 35,
+  "title": "Command palette and shortcuts",
+  "what": "Finds tasks and runs commands from the keyboard.",
+  "when": "When you know what you want and the mouse is slow.",
+  "how": "Your hands stay where they are.",
+  "mistake": "Learning all of them. ⌘K and N are enough.",
+  "setup": "bridge",
+  "steps": [
+   {
+    "text": "Press ⌘K or Ctrl K.",
+    "ring": [
+     "top.search"
+    ],
+    "at": "bridge",
+    "until": [
+     "see:palette"
+    ],
+    "skip": [
+     {
+      "click": "top.search"
+     }
+    ]
+   },
+   {
+    "text": "Type \"goal map\" and press Enter.",
+    "ring": [
+     "palette"
+    ],
+    "at": "bridge",
+    "until": [
+     "path:goals"
+    ]
+   },
+   {
+    "text": "Press the question mark key. It lists every shortcut.",
+    "ring": [
+     "top.keys"
+    ],
+    "at": "goals",
+    "until": [
+     "see:keys"
+    ],
+    "skip": [
+     {
+      "click": "top.keys"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "mc-offline",
+  "platform": "laptop",
+  "feature": "offline",
+  "group": "laptop",
+  "icon": "unplug",
+  "sec": 40,
+  "title": "If the phone disconnects",
+  "what": "Keeps your changes until the phone is back.",
+  "when": "When the phone locks itself or leaves the room.",
+  "how": "You don't lose a thought, and you don't have to stop.",
+  "mistake": "Reloading the page while the phone sleeps. The page itself comes from the phone.",
+  "setup": "bridge",
+  "steps": [
+   {
+    "text": "The phone just fell asleep. Keep working: tick off a task.",
+    "ring": [
+     "bridge.today"
+    ],
+    "at": "bridge",
+    "until": [
+     "task.complete"
+    ],
+    "skip": [
+     {
+      "click": "bridge.today",
+      "of": "[role=checkbox]",
+      "nth": 1
+     }
+    ],
+    "link": "asleep"
+   },
+   {
+    "text": "The change waits here, see the yellow line at the top. Nothing is lost.",
+    "ring": [
+     "offline"
+    ],
+    "at": "bridge",
+    "link": "asleep"
+   },
+   {
+    "text": "The phone is back, and everything you changed has arrived, in order.",
+    "ring": [],
+    "at": "bridge",
+    "link": "online"
+   }
+  ]
+ }
+]

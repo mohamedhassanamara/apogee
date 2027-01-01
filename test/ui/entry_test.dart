@@ -86,13 +86,12 @@ void main() {
     await u.tap(find.text('Start'));
     expect(find.text('Priorities'), findsOneWidget);
     expect(app.settings.current.text('ageBand'), 'teen');
-    // Sport was asked for, so it is there at once. Reading arrives later.
+    // Every module is on the Me deck from the first day.
     await u.go('/me');
-    expect(find.text('Sport'), findsOneWidget);
-    expect(find.text('Reading'), findsNothing);
-    await u.tap(find.text('Show everything now'));
-    await u.seek(find.text('Reading'));
-    expect(find.text('Reading'), findsOneWidget);
+    for (final name in ['Learn', 'Sleep', 'Reading', 'Sport', 'Screen time', 'Work', 'Weekly review', 'Insights']) {
+      await u.seek(find.text(name));
+      expect(find.text(name), findsWidgets, reason: name);
+    }
     await u.end();
   });
 
@@ -106,14 +105,17 @@ void main() {
     await u.end();
   });
 
-  testWidgets('new parts are introduced once and in order', (t) async {
-    final u = await UiHarness.start(t);
-    await u.real(() => u.h.app.settings.set('firstDay', Day.add(u.h.app.clock.today, -1)));
-    await u.run('settings.set', {'key': 'haptics', 'value': true});
-    await u.go('/today');
+  testWidgets('Today offers one practice a day, in order', (t) async {
+    final u = await UiHarness.start(t, offers: true);
+    expect(find.text('Your first flight'), findsOneWidget);
     await u.tap(find.text('Not now'));
-    expect(find.text('Meet Mission Control'), findsNothing);
-    expect(u.h.app.settings.current['introSeen'], ['mission']);
+    expect(find.text('Your first flight'), findsNothing);
+    expect(find.textContaining('Practice 2 of'), findsNothing, reason: 'Only one a day');
+    u.h.forward(days: 1);
+    await u.run('day.roll');
+    await u.restart();
+    expect(find.text('Read the Today screen'), findsOneWidget);
+    expect(find.text('Your first flight'), findsNothing);
     await u.end();
   });
 

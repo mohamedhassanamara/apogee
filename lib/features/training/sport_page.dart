@@ -49,7 +49,10 @@ class SportPage extends ConsumerWidget {
     final weeks = [for (var i = 7; i >= 0; i--) Day.add(week, -7 * i)];
     return AppPage(
       title: tr('Sport'),
-      bottom: AppButton(tr('Log a workout'), icon: LucideIcons.plus, expand: true, onTap: () => logWorkout(context, ref)),
+      bottom: Anchor(
+        'sport.log',
+        child: AppButton(tr('Log a workout'), icon: LucideIcons.plus, expand: true, onTap: () => logWorkout(context, ref)),
+      ),
       children: [
         AppCard(
           child: Row(
@@ -92,15 +95,18 @@ class SportPage extends ConsumerWidget {
         const SizedBox(height: Space.md),
         RowGroup(
           children: [
-            ListRow(
-              icon: LucideIcons.target,
-              title: tr('Weekly target'),
-              trailing: NumberStepper(
-                label: tr('Weekly target'),
-                value: target,
-                min: 1,
-                max: 14,
-                onChanged: (v) => ref.set('sportTarget', v),
+            Anchor(
+              'sport.target',
+              child: ListRow(
+                icon: LucideIcons.target,
+                title: tr('Weekly target'),
+                trailing: NumberStepper(
+                  label: tr('Weekly target'),
+                  value: target,
+                  min: 1,
+                  max: 14,
+                  onChanged: (v) => ref.set('sportTarget', v),
+                ),
               ),
             ),
             const HealthRow(),
@@ -212,19 +218,22 @@ Future<void> logWorkout(BuildContext context, WidgetRef ref) {
           const SizedBox(height: Space.lg),
           AppField(controller: notes, hint: tr('Note, for example distance or exercises')),
           const SizedBox(height: Space.xl),
-          AppButton(
-            tr('Save workout'),
-            onTap: () async {
-              final c = app.clock;
-              final ok = await act(app, 'workout.log', {
-                'kind': kind,
-                'minutes': minutes,
-                if (effort > 0) 'effort': effort,
-                if (notes.text.trim().isNotEmpty) 'notes': notes.text.trim(),
-                if (yesterday) 'endedAt': c.now() - 86400000,
-              });
-              if (ok != null && sheet.mounted) Navigator.pop(sheet);
-            },
+          Anchor(
+            'sport.save',
+            child: AppButton(
+              tr('Save workout'),
+              onTap: () async {
+                final c = app.clock;
+                final ok = await act(app, 'workout.log', {
+                  'kind': kind,
+                  'minutes': minutes,
+                  if (effort > 0) 'effort': effort,
+                  if (notes.text.trim().isNotEmpty) 'notes': notes.text.trim(),
+                  if (yesterday) 'endedAt': c.now() - 86400000,
+                });
+                if (ok != null && sheet.mounted) Navigator.pop(sheet);
+              },
+            ),
           ),
         ],
       ),

@@ -58,8 +58,27 @@ export const nextCelebration = () => set((s) => ({ celebrations: s.celebrations.
 // ---- queue ------------------------------------------------------------------------------------
 
 const KEY = 'apogee.unsent', WALL = 'apogee.wall';
+/** In a practice nothing is kept in the browser, and every finished command is reported to the coach. */
+let practising: ((name: string) => void) | null = null;
+export async function practise(report: (name: string) => void) {
+  practising = report;
+  await load();
+  set({ connection: 'online' });
+}
+export function setLink(connection: 'online' | 'asleep') {
+  if (!practising) return;
+  set({ connection });
+  if (connection === 'online') void flush();
+}
+/** Back to the untouched sample data. */
+export async function resetPractice() {
+  set({ pending: [], conflicts: [], undo: [], toasts: [], celebrations: [], wall: [], rest: null, deciding: null, connection: 'online' });
+  await load();
+}
+
 /** Only a trusted browser may keep anything after the tab closes. */
 function persist() {
+  if (practising) return;
   const s = state();
   try {
     if (s.browser?.trusted && s.pending.length) localStorage.setItem(KEY, JSON.stringify(s.pending));
@@ -253,7 +272,7 @@ function after(r: CommandReply) {
   refreshSoon();
 }
 
-const BIG = new Set(['levelUp', 'rankUp', 'divisionUp', 'moduleUp', 'bossDefeated', 'questDone', 'achievement', 'goalReached', 'dayComplete', 'streak', 'milestone']);
+const BIG = new Set(['levelUp', 'rankUp', 'divisionUp', 'moduleUp', 'bossDefeated', 'questDone', 'achievement', 'goalReached', 'dayComplete', 'streak', 'milestone', 'strongWeek', 'seasonDone', 'backOnBoard']);
 let celebrationId = 0;
 function celebrate(events: GameEvent[]) {
   const e = events.filter((x) => BIG.has(x.kind)).map((event) => ({ id: ++celebrationId, event }));
@@ -281,6 +300,7 @@ export async function run(name: string, args: Record<string, unknown> = {}, o: {
       });
       after(r);
       if (o.toast !== false && r.label.t) toast(tr(r.label.t, r.label.a), { undo: r.undoable ? r.opId : undefined });
+      practising?.(name);
       return r;
     } catch (e) {
       const err = e as ApiError;
@@ -290,6 +310,7 @@ export async function run(name: string, args: Record<string, unknown> = {}, o: {
   }
   const op: PendingOp = { opId: uuid(), name, args: a, at: Date.now() };
   setQueue([...s.pending, op]);
+  practising?.(name);
   if (state().connection !== 'online') return null;
   const reply = new Promise<CommandReply | null>((resolve, reject) => waiting.set(op.opId, { resolve, reject }));
   void flush().then(() => {
@@ -358,7 +379,7 @@ export async function load(): Promise<void> {
   const base: Tables = {};
   for (const [type, list] of Object.entries(entities)) (base as Record<string, unknown>)[type] = Object.fromEntries((list as { id: string }[]).map((e) => [e.id, e]));
   let pending = state().pending;
-  if (browser.trusted && !pending.length) {
+  if (browser.trusted && !pending.length && !practising) {
     try {
       pending = (JSON.parse(localStorage.getItem(KEY) ?? '[]') as PendingOp[]).filter((o) => canQueue(o.name, o.args));
     } catch {
@@ -366,7 +387,7 @@ export async function load(): Promise<void> {
     }
   }
   let { wall, rest, mute } = state();
-  if (browser.trusted && !wall.length) {
+  if (browser.trusted && !wall.length && !practising) {
     try {
       const kept = JSON.parse(localStorage.getItem(WALL) ?? '{}') as { records?: unknown; rest?: Break | null; mute?: boolean };
       wall = readRecords(kept.records);
@@ -449,6 +470,7 @@ export function connect() {
   };
 }
 export const retryNow = () => {
+  if (practising) return;
   retry = 0;
   connect();
 };
@@ -471,6 +493,7 @@ export async function start() {
   }
 }
 export async function leave() {
+  if (practising) return;
   await api('DELETE', 'session').catch(() => {});
   set({ wall: [], rest: null, mute: false });
   setQueue([]);
@@ -509,3 +532,11 @@ export function useList<K extends EntityName>(type: K, keep?: (e: EntityMap[K]) 
 }
 export const useToday = () => useApp((s) => s.phone?.today ?? '1970-01-01');
 export const useOnline = () => useApp((s) => s.connection === 'online');
+
+/** One click to a running timer. A session that already runs is opened instead. */
+export async function startSession(taskId: string, min: number): Promise<boolean> {
+  const s = state(), cur = activeFocus(s.tables, s.wall);
+  if (!cur) return focusAct('start', { taskId, plannedMin: min, breakMin: min >= 50 ? 10 : 5 });
+  if (cur.taskId !== taskId) toast(tr('This session is still running. Finish it first.'));
+  return true;
+}

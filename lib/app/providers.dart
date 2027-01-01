@@ -14,6 +14,10 @@ import '../domain/time/day.dart';
 
 /// Set once at start-up, or by a test.
 final appProvider = Provider<AppCommands>((_) => throw StateError('appProvider is not set'));
+
+/// True inside a tutorial, where the same pages run on sample data.
+final practiceProvider = Provider((_) => false);
+
 final viewsProvider = Provider((ref) => Views(ref.watch(appProvider)));
 
 /// Counts committed changes of one entity type. Screens watch only what they show, so unrelated edits cost nothing.
@@ -122,7 +126,7 @@ final prioritiesProvider = FutureProvider((ref) {
     'task',
     where: "focus_day = ? OR (focus_day < ? AND status = 'todo')",
     args: [today, today],
-    order: "status = 'done', priority DESC, sort_order",
+    order: "status = 'done', frog_day IS NOT NULL AND frog_day <= '$today' DESC, priority DESC, sort_order",
   );
 });
 final summaryProvider = FutureProvider((ref) async {

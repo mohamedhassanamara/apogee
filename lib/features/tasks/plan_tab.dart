@@ -21,10 +21,41 @@ class _Section extends Notifier<PlanSection> {
   void go(PlanSection s) => state = s;
 }
 
-class PlanTab extends ConsumerWidget {
-  const PlanTab({super.key});
+class PlanTab extends ConsumerStatefulWidget {
+  const PlanTab({super.key, this.view});
+
+  /// Opens one part: inbox, today, upcoming, day, habits or goals.
+  final String? view;
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<PlanTab> createState() => _PlanTabState();
+}
+
+class _PlanTabState extends ConsumerState<PlanTab> {
+  @override
+  void initState() {
+    super.initState();
+    _show();
+  }
+
+  @override
+  void didUpdateWidget(PlanTab old) {
+    super.didUpdateWidget(old);
+    if (old.view != widget.view) _show();
+  }
+
+  void _show() {
+    final v = widget.view;
+    if (v == null) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final filter = TaskFilter.values.where((f) => f.name == v).firstOrNull;
+      ref.read(planSectionProvider.notifier).go(PlanSection.values.where((s) => s.name == v).firstOrNull ?? PlanSection.tasks);
+      if (filter != null) ref.read(taskFilterProvider.notifier).go(filter);
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final s = ref.watch(planSectionProvider);
     return Scaffold(
       body: SafeArea(
@@ -33,15 +64,18 @@ class PlanTab extends ConsumerWidget {
           children: [
             Padding(
               padding: const EdgeInsets.fromLTRB(Space.lg, Space.md, Space.lg, Space.sm),
-              child: SegmentedTabs<PlanSection>(
-                options: {
-                  PlanSection.tasks: tr('Tasks'),
-                  PlanSection.day: tr('Day'),
-                  PlanSection.habits: tr('Habits'),
-                  PlanSection.goals: tr('Goals'),
-                },
-                value: s,
-                onChanged: ref.read(planSectionProvider.notifier).go,
+              child: Anchor(
+                'plan.tabs',
+                child: SegmentedTabs<PlanSection>(
+                  options: {
+                    PlanSection.tasks: tr('Tasks'),
+                    PlanSection.day: tr('Day'),
+                    PlanSection.habits: tr('Habits'),
+                    PlanSection.goals: tr('Goals'),
+                  },
+                  value: s,
+                  onChanged: ref.read(planSectionProvider.notifier).go,
+                ),
               ),
             ),
             Expanded(

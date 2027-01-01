@@ -21,6 +21,7 @@ class GoalRows extends Table with EntityColumns {
   TextColumn get areaId => text().nullable()();
   TextColumn get title => text()();
   TextColumn get why => text()();
+  TextColumn get identity => text().nullable()();
   TextColumn get unit => text()();
   TextColumn get mode => textEnum<GoalMode>()();
   RealColumn get startValue => real()();
@@ -31,6 +32,17 @@ class GoalRows extends Table with EntityColumns {
   TextColumn get status => textEnum<GoalStatus>()();
   IntColumn get completedAt => integer().nullable()();
   RealColumn get sortOrder => real()();
+}
+
+@UseRowClass(Season)
+class SeasonRows extends Table with EntityColumns {
+  String get tableName => 'seasons';
+  TextColumn get title => text()();
+  TextColumn get startDay => text()();
+  TextColumn get status => textEnum<SeasonStatus>()();
+  TextColumn get goalIds => text().map(const StringListConverter())();
+  TextColumn get weeks => text().map(const JsonMapConverter()).nullable()();
+  IntColumn get completedAt => integer().nullable()();
 }
 
 @UseRowClass(Milestone)
@@ -82,6 +94,8 @@ class TaskRows extends Table with EntityColumns {
   TextColumn get tags => text().map(const StringListConverter())();
   TextColumn get blockedBy => text().map(const StringListConverter())();
   TextColumn get focusDay => text().nullable()();
+  TextColumn get frogDay => text().nullable()();
+  TextColumn get cue => text().nullable()();
   IntColumn get postponeCount => integer()();
   IntColumn get stuckHandledAt => integer()();
   IntColumn get completedAt => integer().nullable()();
@@ -127,6 +141,7 @@ class HabitRows extends Table with EntityColumns {
   TextColumn get days => text().map(const IntListConverter())();
   IntColumn get perWeek => integer()();
   TextColumn get cue => text()();
+  TextColumn get identity => text().nullable()();
   TextColumn get unit => text()();
   RealColumn get target => real()();
   RealColumn get minTarget => real()();
@@ -287,6 +302,17 @@ class ScreenPassRows extends Table with EntityColumns {
   IntColumn get minutes => integer()();
   TextColumn get reason => text()();
   IntColumn get grantedAt => integer()();
+}
+
+@TableIndex(name: 'urges_logical_day', columns: {#logicalDay})
+@UseRowClass(Urge)
+class UrgeRows extends Table with EntityColumns {
+  String get tableName => 'urges';
+  TextColumn get groupId => text().nullable()();
+  TextColumn get logicalDay => text()();
+  TextColumn get feeling => text()();
+  BoolColumn get opened => boolean()();
+  IntColumn get at => integer()();
 }
 
 @UseRowClass(Book)
@@ -530,6 +556,7 @@ class AppliedOperationRows extends Table with EntityColumns {
 const entityTables = <Type>[
   AreaRows,
   GoalRows,
+  SeasonRows,
   MilestoneRows,
   ProjectRows,
   TaskRows,
@@ -546,6 +573,7 @@ const entityTables = <Type>[
   ScreenGroupRows,
   ScreenSampleRows,
   ScreenPassRows,
+  UrgeRows,
   BookRows,
   BookNoteRows,
   ReadingSessionRows,

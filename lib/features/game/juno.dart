@@ -120,7 +120,7 @@ class JunoCard extends ConsumerWidget {
     final says = ref.watch(junoSaysProvider), today = ref.watch(todayProvider), c = context.c;
     void remember(JunoSays? s) {
       final shown = ref.read(settingsProvider).map('juno').cast<String, String>();
-      if (s != null && shown[s.key] != today) ref.set('juno', Juno.remember(shown, s.key, today));
+      if (s != null && !ref.read(practiceProvider) && shown[s.key] != today) ref.set('juno', Juno.remember(shown, s.key, today));
     }
 
     ref.listen(junoSaysProvider, (_, s) => remember(s));

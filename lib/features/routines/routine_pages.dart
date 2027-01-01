@@ -49,34 +49,37 @@ class RoutineNewPage extends ConsumerWidget {
       onTap: () => context.pushReplacement('/routine-edit'),
     ),
     children: [
-      for (final t in routineTemplates)
+      for (final (n, t) in routineTemplates.indexed)
         Padding(
           padding: const EdgeInsets.only(bottom: Space.md),
-          child: AppCard(
-            onTap: () => context.pushReplacement('/routine-edit?template=${t.key}'),
-            child: Row(
-              children: [
-                IconBadge(routineIcon(t.kind), color: context.c.calmText),
-                const SizedBox(width: Space.md),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(trMsg(t.title), style: context.t.section),
-                      const SizedBox(height: 2),
-                      Text(trMsg(t.detail), style: context.t.secondary),
-                      const SizedBox(height: Space.xs),
-                      Text(
-                        tr('{full} full, {short} short', {
-                          'full': durationText(t.steps.fold<int>(0, (s, x) => s + x.min)),
-                          'short': durationText(t.steps.where((x) => !x.optional).fold<int>(0, (s, x) => s + x.short)),
-                        }),
-                        style: context.t.caption,
-                      ),
-                    ],
+          child: Anchor(
+            n == 0 ? 'routines.ideas' : '',
+            child: AppCard(
+              onTap: () => context.pushReplacement('/routine-edit?template=${t.key}'),
+              child: Row(
+                children: [
+                  IconBadge(routineIcon(t.kind), color: context.c.calmText),
+                  const SizedBox(width: Space.md),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(trMsg(t.title), style: context.t.section),
+                        const SizedBox(height: 2),
+                        Text(trMsg(t.detail), style: context.t.secondary),
+                        const SizedBox(height: Space.xs),
+                        Text(
+                          tr('{full} full, {short} short', {
+                            'full': durationText(t.steps.fold<int>(0, (s, x) => s + x.min)),
+                            'short': durationText(t.steps.where((x) => !x.optional).fold<int>(0, (s, x) => s + x.short)),
+                          }),
+                          style: context.t.caption,
+                        ),
+                      ],
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),
@@ -134,10 +137,13 @@ class RoutinePage extends ConsumerWidget {
                   const SizedBox(width: Space.sm),
                 ],
                 Expanded(
-                  child: AppButton(
-                    tr('Start, {time}', {'time': secText(full)}),
-                    kind: fits == RunVersion.full ? ButtonKind.primary : ButtonKind.tonal,
-                    onTap: () => startRoutine(context, ref, id, RunVersion.full),
+                  child: Anchor(
+                    'routine.start',
+                    child: AppButton(
+                      tr('Start, {time}', {'time': secText(full)}),
+                      kind: fits == RunVersion.full ? ButtonKind.primary : ButtonKind.tonal,
+                      onTap: () => startRoutine(context, ref, id, RunVersion.full),
+                    ),
                   ),
                 ),
               ],
@@ -309,7 +315,10 @@ class _RoutineEditPageState extends ConsumerState<RoutineEditPage> {
       subtitle: start == null
           ? tr('{time} in total', {'time': secText(total)})
           : tr('{a} to {b}, {time} in total', {'a': hhmm(start), 'b': hhmm(start + total ~/ 60), 'time': secText(total)}),
-      bottom: AppButton(tr('Save'), expand: true, onTap: title.text.trim().isEmpty || total == 0 ? null : save),
+      bottom: Anchor(
+        'routine.save',
+        child: AppButton(tr('Save'), expand: true, onTap: title.text.trim().isEmpty || total == 0 ? null : save),
+      ),
       children: [
         AppField(controller: title, label: tr('Name'), hint: tr('Calm morning'), onChanged: (_) => setState(() {})),
         SectionHeader(tr('Starts')),

@@ -57,3 +57,21 @@ Choices made where the brief was open, newest last.
 53. **A late session belongs to the day it began.** A closed day gets its altitude, kept count and quests worked out again. Rules only react when the session ended within the last five minutes.
 54. **"Allow once" stays "allow once".** Such a browser keeps the timer in the open tab only, and the phone asks for a new code when Mission Control starts again.
 55. **Breaks live on the wall only.** Nothing is recorded for them. A break starts when at least half of the planned time was focus.
+56. **The five tabs and the Bridge stay.** A version with three tabs and tools that were off by default (branch `feature/clarity-redesign`) was tried and rejected: it looked like a hobby, not like a control station. Tutorials explain the station instead of hiding it.
+57. **Everything is visible from the first day.** Modules no longer appear one by one over ten days. Today offers one practice a day instead.
+58. **Fixes kept from that version:** Start runs the timer in one tap, a finished task leads to the next priority, "Just 5 minutes", "I'm stuck", new tasks are visible on Today at once ("Also today", "Inbox"), and social media is named next to Screen time.
+59. **The usual focus length is the last one chosen** (setting `focusMin`). A task with a shorter estimate gets the shorter time.
+60. **Tutorials live in one file**, `design/tutorials.json`, for both screens. A step names an element and the command that finishes it. Tests fail when either is gone, or when a main feature has no tutorial.
+61. **Practices never touch real data.** The phone runs the real screens on a second database in memory, without notifications or alarms. The laptop answers itself from `practice.gen.json`, so no request leaves the browser except "this practice is done".
+62. **At most one offer a day, phone and laptop together, once per practice**, never on the first day by a page and never during a session or a routine. The card on Today is the exception: it may start on day one.
+63. **No change to the database tables.** Settings the three-tab version wrote are ignored, and its reminders and widgets open the matching tab.
+64. **Ten methods became part of what was there, not new tabs.** Frog, first action, if-then plan and shutdown live in the Morning launch, the big card and the Evening landing. The season lives with the goals, the urge check with Screen time.
+65. **A frog is one of the priorities**, one a day, and only the newest unfinished one is kept. It pays 35 XP and 15 extra coins. More XP made ranks come too early in the economy simulation, so the rest of the reward is coins.
+66. **Apogee asks for a first action only when a task starts or becomes a priority**, only when its name hides one, once per task, and always with a way past. The rule works on words and length, on the phone and the laptop alike.
+67. **The Comeback mission appears only after an empty day that followed at least one good day.** One small habit or task is enough. The older three-day mission is now called "Streak repair".
+68. **The Evening landing closes the day, the work shutdown closes work.** They stay two rituals; the work page leads to the landing.
+69. **A season is twelve weeks from Monday, with one to three goals.** The weekly score counts the planned tasks and habits of those goals. From 80% a week is strong, and six strong weeks earn the season beacon. Ending early costs nothing.
+70. **The limit counts tasks that were begun, not tasks that wait**, is off until somebody sets it, and never forbids: "Start anyway" is always there.
+71. **The urge check cannot see an app being opened in Lite**, so there it is a button the person presses. In Full it is also part of the pass for a closed app. The answers stay on the phone: Mission Control refuses to read or write them.
+72. **Database version 2 only adds** columns and two tables. Before the upgrade the old file is copied next to the database (`.v1`).
+73. **Practice data can let days go by** (`practice.wait`), because some things show up only on the next day. It starts in the past, so it always ends today.

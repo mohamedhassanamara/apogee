@@ -1,5 +1,4 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 
 import '../../app/actions.dart';
 import '../../app/format.dart';
@@ -7,6 +6,7 @@ import '../../app/providers.dart';
 import '../../core/ui.dart';
 import '../../domain/entities/entities.dart';
 import '../../domain/time/day.dart';
+import '../focus/start.dart';
 import 'pickers.dart';
 import 'task_actions.dart';
 
@@ -127,10 +127,9 @@ class TaskPage extends ConsumerWidget {
               children: [
                 Expanded(
                   child: AppButton(
-                    tr('Focus'),
-                    icon: LucideIcons.timer,
-                    kind: ButtonKind.tonal,
-                    onTap: () => context.go('/focus?task=$id'),
+                    tr('Start, {time}', {'time': durationText(focusLength(ref, t))}),
+                    icon: LucideIcons.play,
+                    onTap: () => startFocusOn(context, ref, task: t),
                   ),
                 ),
                 const SizedBox(width: Space.sm),
@@ -138,6 +137,7 @@ class TaskPage extends ConsumerWidget {
                   child: AppButton(
                     tr('Done'),
                     icon: LucideIcons.check,
+                    kind: ButtonKind.tonal,
                     onTap: () async {
                       final nav = Navigator.of(context);
                       if (await act(app, 'task.complete', {'id': id}) != null && nav.canPop()) nav.pop();
@@ -235,6 +235,17 @@ class TaskPage extends ConsumerWidget {
         ),
         const SizedBox(height: Space.lg),
         SavedField(value: t.notes, hint: tr('Notes'), maxLines: null, onSave: (v) => set({'notes': v})),
+        const SizedBox(height: Space.sm),
+        Anchor(
+          'task.cue',
+          child: SavedField(
+            value: t.cue ?? '',
+            label: tr('If-then plan'),
+            hint: tr('When it is 9:00 and I am at my desk'),
+            maxLines: null,
+            onSave: (v) => set({'cue': v.trim().isEmpty ? null : v.trim()}),
+          ),
+        ),
         SectionHeader(tr('Steps')),
         AppCard(
           padding: const EdgeInsets.symmetric(horizontal: Space.sm, vertical: Space.xs),
@@ -266,6 +277,7 @@ class TaskPage extends ConsumerWidget {
             ],
           ),
         ),
+        if (!done && t.status != TaskStatus.dropped) ...[const SizedBox(height: Space.md), HardStart(t)],
         SectionHeader(tr('Belongs to')),
         RowGroup(
           children: [

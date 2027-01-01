@@ -72,12 +72,12 @@ test('rule builder: trial run, saving, a real run and its log', async ({ page, p
 });
 
 test('focus wall shows the timer of the phone and controls it', async ({ page, phone }) => {
-  await phone.run('task.create', { data: { title: 'Essay', scheduledDay: day(0) } });
+  await phone.run('task.create', { data: { title: 'Write the essay', scheduledDay: day(0) } });
   await pair(page, phone);
   await page.keyboard.press('8');
   const wall = page.getByTestId('wall');
   await wall.getByLabel('What will be finished at the end?').fill('Two pages');
-  await wall.getByLabel('Task').selectOption({ label: 'Essay' });
+  await wall.getByLabel('Task').selectOption({ label: 'Write the essay' });
   await wall.getByRole('button', { name: /25/ }).click();
   await expect(wall.getByRole('timer')).toHaveText(/^(25:00|24:5\d)$/);
   await expect(wall).toContainText('Two pages');
@@ -121,7 +121,7 @@ test.describe('station', () => {
   test('designer: swap modules, place and store a decoration', async ({ page, phone }) => {
     await pair(page, phone);
     await phone.run('reward.save', { title: 'Tea', price: 5 });
-    const item = (await list(page, 'shopItem')).filter((i) => i.kind === 'decoration').sort((a, b) => (a.price as number) - (b.price as number))[0]!;
+    const item = (await list(page, 'shopItem')).filter((i) => i.kind === 'decoration' && (i.price as number) > 0).sort((a, b) => (a.price as number) - (b.price as number))[0]!;
     await phone.run('shop.buy', { id: item.id });
     await page.keyboard.press('9');
     const slot = async (k: string) => (await list(page, 'stationModule')).find((m) => m.key === k)!;
@@ -166,4 +166,20 @@ test('calendar files: preview, import once, export; the printable week shows it'
   await expect(paper).toContainText('<b>Dentist</b>');
   await page.emulateMedia({ media: 'print' });
   await expect(page.getByRole('navigation')).toBeHidden();
+});
+
+test('a task starts in one click, in five minutes, or says what is in the way', async ({ page, phone }) => {
+  await phone.run('task.create', { data: { title: 'Write the offer', estimateMin: 20, scheduledDay: day(0) } });
+  await pair(page, phone);
+  await page.getByTestId('today').getByRole('button', { name: 'Start Write the offer' }).click();
+  await expect(page.getByRole('heading', { name: 'Focus Wall' })).toBeVisible();
+  await expect(page.getByText(/^(20:00|19:5\d)$/)).toBeVisible();
+  await phone.run('focus.cancel');
+  await page.keyboard.press('1');
+  await page.getByTestId('today').getByRole('button', { name: 'Write the offer', exact: true }).click();
+  await page.getByTestId('drawer').getByRole('button', { name: 'I\'m stuck' }).click();
+  await page.getByRole('button', { name: /It is too big/ }).click();
+  await page.getByRole('textbox', { name: 'Smaller tasks' }).fill('Find the prices\nWrite one page');
+  await page.getByRole('button', { name: 'Split it' }).click();
+  await expect(page.getByTestId('today')).toContainText('Find the prices');
 });

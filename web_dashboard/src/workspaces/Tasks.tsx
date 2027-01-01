@@ -1,12 +1,12 @@
 import { DndContext, DragOverlay, PointerSensor, useDraggable, useDroppable, useSensor, useSensors } from '@dnd-kit/core';
 import { useVirtualizer } from '@tanstack/react-virtual';
-import { ArrowDown, ArrowUp, Bookmark, CalendarDays, Check, ClipboardList, Search, Star, Trash2, X } from 'lucide-react';
+import { ArrowDown, ArrowUp, Bookmark, CalendarDays, Check, ClipboardList, Crown, Search, Star, Trash2, X } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { run, toast, useList, useTable, useToday } from '../api/store';
 import type { Task, TaskStatus } from '../api/types.gen';
 import { tr } from '../i18n';
 import { addDays, dayMini, duration, hhmm, weekStart } from '../lib/day';
-import { isOpen, matches, noFilter, type SortKey, type TaskFilter } from '../lib/plan';
+import { isFrog, isOpen, matches, noFilter, type SortKey, type TaskFilter } from '../lib/plan';
 import { setUi, useIntent, useUi } from '../shell/nav';
 import { priorityName, statusName } from '../shell/TaskDrawer';
 import { CheckButton, cx, Dialog, Empty, layerOpen, Seg, typing } from '../ui';
@@ -133,7 +133,7 @@ export function Tasks() {
             <input type="checkbox" aria-label={tr('Select all')} checked={rows.length > 0 && sel.length === rows.length} ref={(el) => { if (el) el.indeterminate = sel.length > 0 && sel.length < rows.length; }} onChange={() => setPicked(sel.length === rows.length ? new Set() : new Set(rows.map((t) => t.id)))} />
             <span />{head('title', tr('Task'))}{head('project', tr('Project'))}{head('area', tr('Area'), 'opt')}{head('priority', tr('Priority'))}{head('estimateMin', tr('Estimate'))}{head('scheduledDay', tr('Planned'))}{head('dueDay', tr('Due'))}
           </div>
-          <div className="tbody" ref={box} data-testid="rows">
+          <div className="tbody" ref={box} data-testid="rows" data-tour="tasks.rows">
             {!rows.length && <Empty mid title={filtered ? tr('No task matches') : tr('No open tasks')} text={filtered ? tr('Change or clear the filters.') : tr('Press N to add one, or paste a whole list.')} />}
             <div style={{ height: virtual.getTotalSize(), position: 'relative' }}>
               {virtual.getVirtualItems().map((v) => {
@@ -146,7 +146,7 @@ export function Tasks() {
                     {renaming === t.id ? <Rename t={t} done={() => setRenaming(null)} /> : (
                       <span className="cut title" role="cell" onDoubleClick={() => setRenaming(t.id)}>
                         <button type="button" className="linkish" onClick={(e) => { if (e.shiftKey || e.metaKey || e.ctrlKey) return; e.stopPropagation(); setCursor(v.index); setUi({ task: t.id }); }}>{t.title}</button>
-                        {t.focusDay === today && <Star size={12} className="hot" />}{t.tags.map((x) => <span key={x} className="faint small"> #{x}</span>)}
+                        {isFrog(t, today) ? <Crown size={12} className="hot" aria-label={tr('Frog')} /> : t.focusDay === today && <Star size={12} className="hot" />}{t.tags.map((x) => <span key={x} className="faint small"> #{x}</span>)}
                       </span>
                     )}
                     <Cell label={tr('Project')} value={t.projectId ?? ''} text={projects[t.projectId ?? '']?.title ?? ''} list={[['', tr('None')], ...Object.values(projects).map((p) => [p.id, p.title] as const)]} on={(x) => patch(t, { projectId: x || null })} />
@@ -198,7 +198,7 @@ function Bulk({ ids, done }: { ids: string[]; done: () => void }) {
     <select className="field auto" aria-label={label} value="" onChange={(e) => { if (e.target.value) on(e.target.value === '-' ? '' : e.target.value); }}><option value="">{label}</option>{list.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select>
   );
   return (
-    <div className="bulk" role="toolbar" aria-label={tr('Change selected tasks')} data-testid="bulk">
+    <div className="bulk" role="toolbar" aria-label={tr('Change selected tasks')} data-testid="bulk" data-tour="tasks.bulk">{ids.length > 1 && <i data-tour="tasks.two" hidden />}
       <span className="strong num">{tr('{n} selected', { n: ids.length })}</span>
       <button type="button" className="btn" onClick={() => { void run('task.complete', { ids }); done(); }}><Check size={16} />{tr('Complete')}</button>
       <button type="button" className="btn" onClick={() => void run('task.schedule', { ids, day: today, min: null })}><CalendarDays size={16} />{tr('Today')}</button>

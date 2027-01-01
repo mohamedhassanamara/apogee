@@ -1,5 +1,4 @@
 import 'package:flutter/foundation.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -16,6 +15,7 @@ import '../features/habits/habit_page.dart';
 import '../features/routines/player_page.dart';
 import '../features/routines/routine_pages.dart';
 import '../features/screentime/pass_page.dart';
+import '../features/season/season_page.dart';
 import '../features/screentime/screentime_page.dart';
 import '../features/settings/me_tab.dart';
 import '../features/tasks/plan_tab.dart';
@@ -23,8 +23,10 @@ import '../features/tasks/task_page.dart';
 import '../features/today/launch.dart';
 import '../features/today/today_tab.dart';
 import '../features/insights/insights_page.dart';
+import '../features/learn/learn_page.dart';
+import '../features/learn/offer.dart';
+import '../features/learn/tutorial_page.dart';
 import '../features/mission/mission_page.dart';
-import '../features/mission/tour_page.dart';
 import '../features/onboarding/welcome_page.dart';
 import '../features/review/review_page.dart';
 import '../features/settings/archive_page.dart';
@@ -37,19 +39,47 @@ import '../features/sleep/wake_page.dart';
 import '../features/training/sport_page.dart';
 import '../features/work/work_page.dart';
 import '../features/settings/notifications_page.dart';
+import '../core/ui.dart';
 import 'providers.dart';
 import 'shell.dart';
 
-final rootKey = GlobalKey<NavigatorState>(debugLabel: 'root');
+/// One navigator per container, so a tutorial can run the same pages next to the real app.
+final rootKeyProvider = Provider((_) => GlobalKey<NavigatorState>(debugLabel: 'root'));
+
+/// The five decks of the app.
+const tabPaths = {'/today', '/plan', '/focus', '/station', '/me'};
+
+/// Addresses an earlier version used. Reminders and widgets that were set by it may still open them.
+const movedPaths = {
+  '/choose': '/launch',
+  '/close': '/landing',
+  '/progress': '/station',
+  '/habits': '/plan?view=habits',
+  '/routines': '/plan?view=habits',
+  '/mission-tour': '/learn/laptop',
+};
+
+/// Pages that reach outside the app or change how it works. A tutorial never opens them.
+const notInPractice = {'/me', '/settings', '/data', '/notifications', '/automations', '/archive', '/learn'};
 
 final routerProvider = Provider<GoRouter>((ref) {
+  final rootKey = ref.watch(rootKeyProvider);
   Widget Function(BuildContext, GoRouterState) id(Widget Function(String) f) =>
       (_, s) => f(s.pathParameters['id']!);
-  GoRoute page(String path, Widget Function(BuildContext, GoRouterState) b) => GoRoute(path: path, parentNavigatorKey: rootKey, builder: b);
-  StatefulShellBranch tab(String path, Widget Function(GoRouterState) b) => StatefulShellBranch(
-    routes: [GoRoute(path: path, builder: (_, s) => b(s))],
+  GoRoute page(String path, Widget Function(BuildContext, GoRouterState) b) => GoRoute(
+    path: path,
+    parentNavigatorKey: rootKey,
+    builder: (c, s) => TutorialOffer(path.replaceAll('/:id', ''), child: b(c, s)),
   );
-  final app = ref.watch(appProvider);
+  StatefulShellBranch tab(String path, Widget Function(GoRouterState) b) => StatefulShellBranch(
+    routes: [
+      GoRoute(
+        path: path,
+        builder: (_, s) => TutorialOffer(path, child: b(s)),
+      ),
+    ],
+  );
+  final app = ref.watch(appProvider), practice = ref.watch(practiceProvider);
   // The welcome comes first, also after everything was deleted, from here or from the laptop.
   final entry = ValueNotifier(app.settings.current.flag('onboarded'));
   ref
@@ -57,7 +87,14 @@ final routerProvider = Provider<GoRouter>((ref) {
     ..onDispose(entry.dispose);
   final router = GoRouter(
     refreshListenable: entry,
-    redirect: (_, s) => app.settings.current.flag('onboarded') || s.uri.path == '/welcome' ? null : '/welcome',
+    redirect: (_, s) {
+      if (!app.settings.current.flag('onboarded') && s.uri.path != '/welcome') return '/welcome';
+      if (practice && notInPractice.contains(s.uri.path)) {
+        toast(tr('This is not part of the practice.'));
+        return '/today';
+      }
+      return movedPaths[s.uri.path];
+    },
     navigatorKey: rootKey,
     initialLocation: '/today',
     routes: [
@@ -65,7 +102,7 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (_, _, shell) => AppShell(shell),
         branches: [
           tab('/today', (_) => const TodayTab()),
-          tab('/plan', (_) => const PlanTab()),
+          tab('/plan', (s) => PlanTab(view: s.uri.queryParameters['view'])),
           tab('/focus', (s) => FocusTab(taskId: s.uri.queryParameters['task'], bookId: s.uri.queryParameters['book'])),
           tab('/station', (_) => const StationTab()),
           tab('/me', (_) => const MeTab()),
@@ -102,8 +139,11 @@ final routerProvider = Provider<GoRouter>((ref) {
       page('/arrange', (_, _) => const ArrangePage()),
       page('/screentime', (_, _) => const ScreenTimePage()),
       page('/pass', (_, s) => PassPage(s.uri.queryParameters['group'] ?? '')),
+      page('/urge', (_, _) => const PassPage(null)),
+      page('/season', (_, _) => const SeasonPage()),
       page('/mission', (_, _) => const MissionPage()),
-      page('/mission-tour', (_, _) => const MissionTourPage()),
+      page('/learn', (_, _) => const LearnPage()),
+      page('/learn/:id', (_, s) => TutorialPage(s.pathParameters['id']!, go: s.uri.queryParameters['go'] != null)),
       page('/welcome', (_, _) => const WelcomePage()),
       page('/review', (_, s) => ReviewPage(week: s.uri.queryParameters['week'])),
       page('/insights', (_, _) => const InsightsPage()),

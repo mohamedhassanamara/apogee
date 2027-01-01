@@ -40,6 +40,7 @@ class Sim {
       final paid = x.tasks.take(Economy.paidTasksPerDay).fold<int>(0, (s, e) => s + Economy.taskXp(e));
       var day =
           x.priorities * Economy.priorityTask +
+          (x.priorities > 0 ? Economy.frogTask - Economy.priorityTask : 0) +
           paid +
           min(x.instant, max(0, Economy.paidTasksPerDay - x.tasks.length)) * Economy.instantTask;
       day +=

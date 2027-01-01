@@ -10,6 +10,7 @@ import '../../domain/sleep/sleep.dart';
 import '../../domain/tasks/planner.dart';
 import '../../domain/time/day.dart';
 import '../routines/routine_pages.dart';
+import 'ready.dart';
 import 'today_tab.dart';
 
 /// Instant of an offset from midnight of [day]. Negative offsets are the evening before.
@@ -44,7 +45,10 @@ class RitualPage extends StatelessWidget {
     bottomNavigationBar: BottomActions(
       child: Row(
         children: [
-          for (final (i, a) in actions.indexed) ...[if (i > 0) const SizedBox(width: Space.sm), Expanded(child: a)],
+          for (final (i, a) in actions.indexed) ...[
+            if (i > 0) const SizedBox(width: Space.sm),
+            Expanded(child: i == actions.length - 1 ? Anchor('ritual.next', child: a) : a),
+          ],
         ],
       ),
     ),
@@ -237,20 +241,47 @@ class _LaunchPageState extends ConsumerState<LaunchPage> {
     for (final t in ref.read(prioritiesProvider).value ?? const <Task>[])
       if (t.status != TaskStatus.done) t.id,
   ];
+  late String? frog = currentFrog(ref) ?? ids.firstOrNull;
+  final first = TextEditingController(), cue = TextEditingController();
+  Task? hard;
   PlanResult? plan;
   Map<String, String> titles = const {};
 
   SleepLog? get logged => ref.read(sleepLogsProvider).value?.where((l) => l.logicalDay == ref.read(todayProvider)).firstOrNull;
 
+  @override
+  void dispose() {
+    first.dispose();
+    cue.dispose();
+    super.dispose();
+  }
+
+  /// A frog that was prepared in the evening needs no second question.
+  Future<void> choose() async {
+    final t = frog == null ? null : await ref.app.store.get<Task>(frog!);
+    if (!mounted) return;
+    if (t == null || t.cue != null) return afterPriorities();
+    setState(() {
+      if (hard?.id != t.id) first.text = '';
+      hard = t;
+      step = 3;
+    });
+  }
+
   Future<void> afterPriorities() async {
-    if (await ref.act('checkin.morning', {'energy': energy, 'priorities': ids}, true) == null) return;
-    final app = ref.app, today = ref.read(todayProvider);
+    final app = ref.app;
+    if (await act(app, 'checkin.morning', {'energy': energy, 'priorities': ids, 'frog': frog}, true) == null) return;
+    if (hard != null && (first.text.trim().isNotEmpty || cue.text.trim().isNotEmpty)) {
+      if (await act(app, 'task.prepare', {'id': hard!.id, 'step': first.text.trim(), 'cue': cue.text.trim()}, true) == null) return;
+    }
+    if (!mounted) return;
+    final today = ref.read(todayProvider);
     final p = await ref.read(viewsProvider).autoPlan(from: today, to: today);
     titles = {for (final t in await app.store.list<Task>(where: "status IN ('todo','inbox')")) t.id: t.title};
     if (!mounted) return;
     setState(() {
       plan = p;
-      step = 3;
+      step = 4;
     });
   }
 
@@ -291,14 +322,37 @@ class _LaunchPageState extends ConsumerState<LaunchPage> {
       1 => (
         tr('How much energy do you have?'),
         tr('Honest is better than high.'),
-        EnergyPicker(value: energy, onChanged: (v) => setState(() => energy = v)),
+        Anchor(
+          'launch.energy',
+          child: EnergyPicker(value: energy, onChanged: (v) => setState(() => energy = v)),
+        ),
         [AppButton(tr('Next'), onTap: energy == null ? null : next)],
       ),
       2 => (
         tr('What matters today?'),
-        (energy ?? 3) <= 2 ? tr('With low energy, one priority is plenty.') : tr('Up to three. Everything else is a bonus.'),
-        PriorityList(ids: ids, limit: 10, onChanged: (v) => setState(() => ids = v)),
-        [AppButton(ids.isEmpty ? tr('Continue without') : tr('Next'), onTap: afterPriorities)],
+        (energy ?? 3) <= 2
+            ? tr('With low energy, one priority is plenty.')
+            : tr('Up to three. The one that matters most is your frog: it goes first.'),
+        Anchor(
+          'launch.list',
+          child: PriorityList(
+            ids: ids,
+            limit: 10,
+            frog: frog,
+            onFrog: (v) => setState(() => frog = v),
+            onChanged: (v) => setState(() {
+              ids = v;
+              frog = nextFrog(v, frog);
+            }),
+          ),
+        ),
+        [AppButton(ids.isEmpty ? tr('Continue without') : tr('Next'), onTap: choose)],
+      ),
+      3 => (
+        tr('How will you start?'),
+        tr('A first action and a moment make it easy to begin. Both are optional.'),
+        ReadyForm(title: hard!.title, step: first, cue: cue),
+        [AppButton(tr('Next'), onTap: afterPriorities)],
       ),
       _ => (
         tr('Your day'),
@@ -349,10 +403,10 @@ class _LaunchPageState extends ConsumerState<LaunchPage> {
     };
     return RitualPage(
       step: step,
-      steps: 4,
+      steps: 5,
       title: title,
       subtitle: subtitle,
-      onBack: () => step == 0 ? context.pop() : setState(() => step--),
+      onBack: () => step == 0 ? context.pop() : setState(() => step -= step == 4 && hard == null ? 2 : 1),
       actions: actions,
       child: KeyedSubtree(key: ValueKey('$today-$step'), child: child),
     );
@@ -388,11 +442,14 @@ class LandingPage extends ConsumerStatefulWidget {
 
 class _LandingPageState extends ConsumerState<LandingPage> {
   var step = 0;
-  final note = TextEditingController();
+  final note = TextEditingController(), action = TextEditingController(), cue = TextEditingController();
   String? first;
+  Task? frog;
   @override
   void dispose() {
     note.dispose();
+    action.dispose();
+    cue.dispose();
     super.dispose();
   }
 
@@ -409,6 +466,30 @@ class _LandingPageState extends ConsumerState<LandingPage> {
     final evening = ref.watch(routinesProvider).value?.where((r) => r.kind == RoutineKind.evening && r.enabled).firstOrNull;
     final bed = ref.watch(dayTimesProvider).bed;
     void next() => setState(() => step++);
+    Future<void> land() async {
+      final router = GoRouter.of(context), app = ref.app, name = frog?.title;
+      if (await act(app, 'checkin.evening', {
+            if (note.text.trim().isNotEmpty) 'note': note.text.trim(),
+            'nextTaskId': ?first,
+            if (first != null && action.text.trim().isNotEmpty) 'step': action.text.trim(),
+            if (first != null && cue.text.trim().isNotEmpty) 'cue': cue.text.trim(),
+          }, true) ==
+          null)
+        return;
+      Feedbacks.celebrate();
+      router.pop();
+      if (evening != null && await act(app, 'routine.start', {'id': evening.id, 'version': 'full'}, true) != null) {
+        await router.push('/player');
+      } else {
+        toast(
+          name == null
+              ? tr('Day landed. Lights down by {time}.', {'time': hhmm(bed)})
+              : tr('Day landed. "{title}" is ready for tomorrow, so you can let it go.', {'title': name}),
+        );
+      }
+    }
+
+    final landText = evening != null ? tr('Start {title}', {'title': evening.title}) : tr('Land the day');
     final (title, subtitle, child, actions) = switch (step) {
       0 => (
         tr('What got done'),
@@ -449,28 +530,31 @@ class _LandingPageState extends ConsumerState<LandingPage> {
         Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            AnimatedItems<Task>(
-              items: left,
-              idOf: (t) => t.id,
-              builder: (_, t, _) => Padding(
-                padding: const EdgeInsets.only(bottom: Space.md),
-                child: AppCard(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(t.title, style: context.t.bodyStrong),
-                      const SizedBox(height: Space.sm),
-                      Wrap(
-                        spacing: Space.xs,
-                        runSpacing: Space.xs,
-                        children: [
-                          AppChip(tr('Tomorrow'), onTap: () => ref.act('task.schedule', {'id': t.id, 'day': tomorrow}, true)),
-                          AppChip(tr('Someday'), onTap: () => ref.act('task.status', {'id': t.id, 'status': 'someday'}, true)),
-                          AppChip(tr('Done already'), onTap: () => ref.act('task.complete', {'id': t.id})),
-                          AppChip(tr('Let it go'), onTap: () => ref.act('task.drop', {'id': t.id}, true)),
-                        ],
-                      ),
-                    ],
+            Anchor(
+              'landing.left',
+              child: AnimatedItems<Task>(
+                items: left,
+                idOf: (t) => t.id,
+                builder: (_, t, _) => Padding(
+                  padding: const EdgeInsets.only(bottom: Space.md),
+                  child: AppCard(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(t.title, style: context.t.bodyStrong),
+                        const SizedBox(height: Space.sm),
+                        Wrap(
+                          spacing: Space.xs,
+                          runSpacing: Space.xs,
+                          children: [
+                            AppChip(tr('Tomorrow'), onTap: () => ref.act('task.schedule', {'id': t.id, 'day': tomorrow}, true)),
+                            AppChip(tr('Someday'), onTap: () => ref.act('task.status', {'id': t.id, 'status': 'someday'}, true)),
+                            AppChip(tr('Done already'), onTap: () => ref.act('task.complete', {'id': t.id})),
+                            AppChip(tr('Let it go'), onTap: () => ref.act('task.drop', {'id': t.id}, true)),
+                          ],
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               ),
@@ -496,36 +580,43 @@ class _LandingPageState extends ConsumerState<LandingPage> {
         AppField(controller: note, hint: tr('Good talk with a friend. Work was slow.'), maxLines: 5, minLines: 3),
         [AppButton(tr('Next'), onTap: next)],
       ),
-      _ => (
-        tr('Where do you start tomorrow?'),
-        tr('One clear first step makes the morning lighter.'),
-        PriorityList(ids: [?first], limit: 8, onChanged: (v) => setState(() => first = v.isEmpty ? null : v.last)),
+      3 => (
+        tr('What is tomorrow\'s frog?'),
+        tr('The one task that matters most. You do it first, then the day is already a good one.'),
+        Anchor(
+          'landing.first',
+          child: PriorityList(ids: [?first], limit: 8, onChanged: (v) => setState(() => first = v.isEmpty ? null : v.last)),
+        ),
         [
           AppButton(
-            evening != null ? tr('Start {title}', {'title': evening.title}) : tr('Land the day'),
-            onTap: () async {
-              final router = GoRouter.of(context), app = ref.app;
-              if (await act(app, 'checkin.evening', {
-                    if (note.text.trim().isNotEmpty) 'note': note.text.trim(),
-                    'nextTaskId': ?first,
-                  }, true) ==
-                  null)
-                return;
-              Feedbacks.celebrate();
-              router.pop();
-              if (evening != null && await act(app, 'routine.start', {'id': evening.id, 'version': 'full'}, true) != null) {
-                await router.push('/player');
-              } else {
-                toast(tr('Day landed. Lights down by {time}.', {'time': hhmm(bed)}));
-              }
-            },
+            first == null ? landText : tr('Next'),
+            onTap: first == null
+                ? land
+                : () async {
+                    final t = await ref.app.store.get<Task>(first!);
+                    if (t == null || !mounted) return;
+                    setState(() {
+                      if (frog?.id != t.id) {
+                        action.text = '';
+                        cue.text = t.cue ?? '';
+                      }
+                      frog = t;
+                      step = 4;
+                    });
+                  },
           ),
         ],
+      ),
+      _ => (
+        tr('How will you start?'),
+        tr('Decide it now and your head can stop working on it. Both are optional.'),
+        ReadyForm(title: frog!.title, step: action, cue: cue),
+        [AppButton(landText, onTap: land)],
       ),
     };
     return RitualPage(
       step: step,
-      steps: 4,
+      steps: first == null ? 4 : 5,
       title: title,
       subtitle: subtitle,
       onBack: () => step == 0 ? context.pop() : setState(() => step--),

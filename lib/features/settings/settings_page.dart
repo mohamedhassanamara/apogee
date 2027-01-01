@@ -77,6 +77,21 @@ class SettingsPage extends ConsumerWidget {
                 onChanged: (v) => ref.set('bufferMin', v),
               ),
             ),
+            ListRow(
+              title: tr('Tasks begun at once'),
+              detail: s.integer('openLimit') == 0
+                  ? tr('No limit. Five is a good number to try.')
+                  : tr('At {n} you finish one first, or decide otherwise', {'n': s.integer('openLimit')}),
+              trailing: Anchor(
+                'settings.openLimit',
+                child: NumberStepper(
+                  label: tr('Tasks begun at once'),
+                  value: s.integer('openLimit'),
+                  max: 9,
+                  onChanged: (v) => ref.set('openLimit', v),
+                ),
+              ),
+            ),
             time('dayStartMin', tr('A new day starts at'), ok: (v) => v <= 480, error: tr('Choose a time between midnight and 08:00.')),
           ],
         ),
@@ -128,12 +143,7 @@ class SettingsPage extends ConsumerWidget {
         SectionHeader(tr('App')),
         RowGroup(
           children: [
-            flag(
-              'showEverything',
-              tr('Show everything now'),
-              icon: LucideIcons.layoutGrid,
-              detail: tr('Instead of one new part at a time'),
-            ),
+            ListRow(icon: LucideIcons.graduationCap, title: tr('Learn'), chevron: true, onTap: () => context.push('/learn')),
             ListRow(icon: LucideIcons.bell, title: tr('Reminders'), chevron: true, onTap: () => context.push('/notifications')),
             ListRow(
               icon: LucideIcons.scale,

@@ -20,6 +20,11 @@ class Metrics {
         'tasks',
         "status = 'done' AND ${span('completed_day')} AND focus_day IS NOT NULL AND focus_day <= completed_day",
       ),
+      Metric.frogs => count('tasks', "status = 'done' AND ${span('completed_day')} AND frog_day IS NOT NULL AND frog_day <= completed_day"),
+      Metric.steps =>
+        "SELECT (SELECT COUNT(*) FROM tasks WHERE deleted_at IS NULL AND status = 'done' AND ${span('completed_day')}) + (SELECT COUNT(*) FROM habit_logs WHERE deleted_at IS NULL AND $_done AND ${span('logical_day')}) + (SELECT COUNT(*) FROM focus_sessions WHERE deleted_at IS NULL AND status = 'done' AND focused_min >= 5 AND ${span('logical_day')})",
+      Metric.seasons => count('seasons', "status = 'done' AND :a <= :b"),
+      Metric.comebackDays => count('quests', "kind = 'comeback' AND status = 'done' AND ${span('period_day')}"),
       Metric.tasks => count('tasks', "status = 'done' AND ${span('completed_day')}"),
       Metric.oldTasks => count(
         'tasks',

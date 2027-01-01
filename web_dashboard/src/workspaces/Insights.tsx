@@ -35,7 +35,7 @@ export function InsightsLab() {
     <div className="col" style={{ gap: 14 }}>
       <div className="row wrap">
         <Seg label={tr('Range')} value={span} onChange={setSpan} options={[['30', tr('30 days')], ['90', tr('90 days')], ['365', tr('One year')]]} />
-        <select className="field auto" aria-label={tr('Measure')} value={measure} onChange={(e) => setMeasure(e.target.value)}>{names.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select>
+        <select className="field auto" data-tour="insights.measure" aria-label={tr('Measure')} value={measure} onChange={(e) => setMeasure(e.target.value)}>{names.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select>
       </div>
       <Heatmap from={yearFrom} today={today} measure={measure} title={title} values={year?.series[measure] ?? {}} />
       <div className="grid cols2">
@@ -160,7 +160,7 @@ function Explorer({ names, from, today }: { names: (readonly [string, string])[]
   const menu = (v: string, set: (x: string) => void, l: string) => <select className="field auto" aria-label={l} value={v} onChange={(e) => set(e.target.value)}>{names.map(([k, n]) => <option key={k} value={k}>{n}</option>)}</select>;
   const d = a === b ? undefined : q.data, up = ticks(Math.max(1, ...(d?.points ?? []).map((p) => p.b)), MINUTES.has(b));
   return (
-    <Card title={tr('Compare two things')} testId="explorer">
+    <Card title={tr('Compare two things')} testId="explorer" tour="insights.compare">
       <div className="row wrap" style={{ marginBottom: 8 }}>{menu(a, setA, tr('First measure'))}<span className="muted">{tr('and')}</span>{menu(b, setB, tr('Second measure'))}</div>
       {a === b ? <Empty title={tr('Choose two different measures')} /> : !d ? null : !d.enough ? <Empty title={tr('{n} of {min} days', { n: d.days, min: d.minDays })} text={tr('Fewer than two weeks with both measures would only show chance.')} /> : (
         <>

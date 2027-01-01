@@ -269,6 +269,7 @@ class Views {
     final areas = {for (final a in await store.list<Area>()) a.id: a};
     final projects = {for (final p in await store.list<Project>()) p.id: p};
     final areaOf = {for (final p in projects.values) p.id: p.areaId};
+    final rocks = {for (final g in await store.list<Goal>(where: "status = 'active'")) g.id};
     final factors = prefs.map('estimateFactors');
     final open = await store.list<Task>(where: "status IN ('todo','inbox')", order: 'sort_order, id');
     final chosen = open.where((t) {
@@ -308,6 +309,8 @@ class Views {
             energy: t.energy,
             dueDay: t.dueDay,
             focusDay: t.focusDay,
+            frogDay: t.frogDay,
+            rock: rocks.contains(t.goalId ?? projects[t.projectId]?.goalId),
             // A day the user already chose is kept.
             notBefore: t.scheduledDay,
             blockedBy: t.blockedBy,

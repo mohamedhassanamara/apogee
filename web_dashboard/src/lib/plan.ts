@@ -2,6 +2,11 @@ import type { RoutineStep, Task } from '../api/types.gen';
 
 export const DEFAULT_ESTIMATE = 30;
 export const minutesOf = (t: Pick<Task, 'estimateMin'>) => t.estimateMin ?? DEFAULT_ESTIMATE;
+/** The frog keeps its place until it is done or another one is chosen. */
+export const isFrog = (t: Pick<Task, 'frogDay'>, today: string) => t.frogDay !== null && t.frogDay <= today;
+/** What moves a goal, or matters most. These get their place in the week before the small things. */
+export const isRock = (t: Pick<Task, 'frogDay' | 'priority' | 'goalId' | 'projectId'>, active: Set<string>, goalOf: (project: string) => string | null | undefined) =>
+  t.frogDay !== null || t.priority === 3 || active.has(t.goalId ?? (t.projectId ? goalOf(t.projectId) : null) ?? '');
 export const isOpen = (t: Pick<Task, 'status'>) => t.status !== 'done' && t.status !== 'dropped';
 
 export interface Placed<T> { item: T; lane: number; lanes: number }

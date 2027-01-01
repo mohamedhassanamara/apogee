@@ -3,6 +3,7 @@
     "TaskStatus": ["inbox", "todo", "someday", "done", "dropped"],
     "Energy": ["low", "medium", "high"],
     "GoalStatus": ["active", "paused", "done", "dropped"],
+    "SeasonStatus": ["active", "done", "ended"],
     "GoalMode": ["manual", "milestones", "tasks"],
     "ProjectStatus": ["active", "paused", "done"],
     "BlockKind": ["task", "event", "work", "focus", "personal"],
@@ -32,9 +33,11 @@
     "area": {"table": "areas", "fields": {
       "name": "string!120", "icon": "string=circle", "color": "int=1", "module": "ModuleKey?", "sortOrder": "double=0"}},
     "goal": {"table": "goals", "fields": {
-      "areaId": "ref?area", "title": "string!200", "why": "string=", "unit": "string=", "mode": "GoalMode=manual",
+      "areaId": "ref?area", "title": "string!200", "why": "string=", "identity": "string?", "unit": "string=", "mode": "GoalMode=manual",
       "startValue": "double=0", "targetValue": "double=1", "currentValue": "double=0", "startDay": "day", "deadline": "day?",
       "status": "GoalStatus=active", "completedAt": "ts?", "sortOrder": "double=0"}},
+    "season": {"table": "seasons", "fields": {
+      "title": "string!120", "startDay": "day", "status": "SeasonStatus=active", "goalIds": "strings", "weeks": "json?", "completedAt": "ts?"}},
     "milestone": {"table": "milestones", "fields": {
       "goalId": "ref!goal", "title": "string!200", "dueDay": "day?", "doneAt": "ts?", "dependsOn": "strings", "sortOrder": "double=0"}},
     "project": {"table": "projects", "fields": {
@@ -45,7 +48,7 @@
       "status": "TaskStatus=inbox", "priority": "int=0", "estimateMin": "int?", "actualMin": "int=0", "energy": "Energy?",
       "dueDay": "day?", "scheduledDay": "day?", "scheduledMin": "int?", "locked": "bool=false",
       "recurrence": "json?", "seriesId": "string?", "tags": "strings", "blockedBy": "strings",
-      "focusDay": "day?", "postponeCount": "int=0", "stuckHandledAt": "int=0",
+      "focusDay": "day?", "frogDay": "day?", "cue": "string?", "postponeCount": "int=0", "stuckHandledAt": "int=0",
       "completedAt": "ts?", "completedDay": "day?", "sortOrder": "double=0"}},
     "subtask": {"table": "subtasks", "index": ["taskId"], "fields": {
       "taskId": "ref!task", "title": "string!500", "done": "bool=false", "sortOrder": "double=0"}},
@@ -54,7 +57,7 @@
       "locked": "bool=true", "externalId": "string?", "color": "int?"}},
     "habit": {"table": "habits", "fields": {
       "areaId": "ref?area", "goalId": "ref?goal", "title": "string!200", "icon": "string=sprout", "color": "int=3", "type": "HabitType=yesNo",
-      "schedule": "HabitSchedule=daily", "days": "ints", "perWeek": "int=3", "cue": "string=", "unit": "string=",
+      "schedule": "HabitSchedule=daily", "days": "ints", "perWeek": "int=3", "cue": "string=", "identity": "string?", "unit": "string=",
       "target": "double=1", "minTarget": "double=1", "minLabel": "string=", "source": "HabitSource=manual",
       "strength": "double=0", "reminderMin": "int?", "startDay": "day", "archivedAt": "ts?", "sortOrder": "double=0"}},
     "habitLog": {"table": "habit_logs", "index": ["habitId", "logicalDay"], "unique": ["habitId", "logicalDay"], "fields": {
@@ -87,6 +90,8 @@
       "groupId": "ref!screenGroup", "logicalDay": "day", "minutes": "int", "at": "ts", "source": "DataSource=ladder", "accepted": "bool=true"}},
     "screenPass": {"table": "screen_passes", "fields": {
       "groupId": "ref!screenGroup", "logicalDay": "day", "minutes": "int", "reason": "string=", "grantedAt": "ts"}},
+    "urge": {"table": "urges", "index": ["logicalDay"], "fields": {
+      "groupId": "ref?screenGroup", "logicalDay": "day", "feeling": "private=", "opened": "bool=false", "at": "ts"}},
     "book": {"table": "books", "fields": {
       "title": "string!300", "author": "string=", "status": "BookStatus=want", "mode": "BookMode=pages", "totalPages": "int=0",
       "position": "double=0", "color": "int=2", "startedDay": "day?", "finishedDay": "day?", "sortOrder": "double=0"}},

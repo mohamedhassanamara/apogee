@@ -13,6 +13,7 @@ import '../../platform/device.dart';
 import '../routines/player_page.dart' show clock, hhmmOf;
 import '../tasks/pickers.dart';
 import 'soundscape.dart';
+import 'start.dart';
 
 class FocusTab extends ConsumerWidget {
   const FocusTab({super.key, this.taskId, this.bookId});
@@ -55,9 +56,14 @@ class FocusSetup extends ConsumerStatefulWidget {
 class _FocusSetupState extends ConsumerState<FocusSetup> {
   late String? task = widget.taskId, book = widget.bookId;
   String? project;
-  var minutes = 25, breakMin = 5, countUp = false;
-  final intention = TextEditingController();
+  late var minutes = ref.read(settingsProvider).integer('focusMin'), breakMin = _breakFor(minutes);
+  var countUp = false;
+
+  /// Until somebody chooses, the first open priority is suggested. A finished task never stays here.
+  var chosen = false;
   static const presets = [(25, 5), (50, 10), (90, 20)];
+  static int _breakFor(int m) => presets.where((x) => x.$1 == m).firstOrNull?.$2 ?? (m / 5).round().clamp(3, 30);
+  final intention = TextEditingController();
 
   @override
   void dispose() {
@@ -87,6 +93,7 @@ class _FocusSetupState extends ConsumerState<FocusSetup> {
     );
     if (v == null) return;
     setState(() {
+      chosen = true;
       task = v.value?.$1 == 'task' ? v.value!.$2 : null;
       book = v.value?.$1 == 'book' ? v.value!.$2 : null;
       project = v.value?.$1 == 'project' ? v.value!.$2 : null;
@@ -95,7 +102,12 @@ class _FocusSetupState extends ConsumerState<FocusSetup> {
 
   @override
   Widget build(BuildContext context) {
-    final t = task == null ? null : ref.watch(taskProvider(task!)).value;
+    var t = task == null ? null : ref.watch(taskProvider(task!)).value;
+    if (t?.status == TaskStatus.done || t?.status == TaskStatus.dropped) t = null;
+    if (t == null && !chosen && book == null && project == null) {
+      t = ref.watch(prioritiesProvider).value?.where((t) => t.status == TaskStatus.todo).firstOrNull;
+    }
+    final target = t;
     final b = ref.watch(booksProvider).value?.where((b) => b.id == book).firstOrNull;
     final p = ref.watch(projectMapProvider)[project];
     final done = ref.watch(focusTodayProvider).value ?? const <FocusSession>[];
@@ -125,53 +137,60 @@ class _FocusSetupState extends ConsumerState<FocusSetup> {
                 ),
               ),
               const SizedBox(height: Space.xl),
-              Wrap(
-                alignment: WrapAlignment.center,
-                spacing: Space.sm,
-                runSpacing: Space.sm,
-                children: [
-                  for (final (m, r) in presets)
-                    AppChip(
-                      '$m / $r',
-                      selected: !countUp && minutes == m,
-                      onTap: () => setState(() {
-                        minutes = m;
-                        breakMin = r;
-                        countUp = false;
-                      }),
-                    ),
-                  AppChip(
-                    custom ? durationText(minutes) : tr('Custom'),
-                    selected: custom,
-                    onTap: () async {
-                      final v = await pickDuration(context, value: minutes, title: tr('Focus for'), clearable: false);
-                      if (v?.value != null) {
-                        setState(() {
-                          minutes = v!.value!.clamp(5, 240);
-                          breakMin = (minutes / 5).round().clamp(3, 30);
+              Anchor(
+                'focus.length',
+                child: Wrap(
+                  alignment: WrapAlignment.center,
+                  spacing: Space.sm,
+                  runSpacing: Space.sm,
+                  children: [
+                    for (final (m, r) in presets)
+                      AppChip(
+                        '$m / $r',
+                        selected: !countUp && minutes == m,
+                        onTap: () => setState(() {
+                          minutes = m;
+                          breakMin = r;
                           countUp = false;
-                        });
-                      }
-                    },
-                  ),
-                  AppChip(tr('Stopwatch'), selected: countUp, onTap: () => setState(() => countUp = true)),
-                ],
+                        }),
+                      ),
+                    AppChip(
+                      custom ? durationText(minutes) : tr('Custom'),
+                      selected: custom,
+                      onTap: () async {
+                        final v = await pickDuration(context, value: minutes, title: tr('Focus for'), clearable: false);
+                        if (v?.value != null) {
+                          setState(() {
+                            minutes = v!.value!.clamp(5, 240);
+                            breakMin = _breakFor(minutes);
+                            countUp = false;
+                          });
+                        }
+                      },
+                    ),
+                    AppChip(tr('Stopwatch'), selected: countUp, onTap: () => setState(() => countUp = true)),
+                  ],
+                ),
               ),
             ],
           ),
         ),
         const SizedBox(height: Space.md),
-        RowGroup(
-          children: [
-            ListRow(
-              icon: b != null ? LucideIcons.bookOpen : (p != null ? LucideIcons.folder : LucideIcons.target),
-              title: t?.title ?? b?.title ?? p?.title ?? tr('Choose a task, book or project'),
-              detail: t?.estimateMin == null ? null : tr('Estimated {time}', {'time': durationText(t!.estimateMin!)}),
-              chevron: true,
-              onTap: choose,
-            ),
-          ],
+        Anchor(
+          'focus.task',
+          child: RowGroup(
+            children: [
+              ListRow(
+                icon: b != null ? LucideIcons.bookOpen : (p != null ? LucideIcons.folder : LucideIcons.target),
+                title: t?.title ?? b?.title ?? p?.title ?? tr('Choose a task, book or project'),
+                detail: t?.estimateMin == null ? null : tr('Estimated {time}', {'time': durationText(t!.estimateMin!)}),
+                chevron: true,
+                onTap: choose,
+              ),
+            ],
+          ),
         ),
+        if (target != null) ...[const SizedBox(height: Space.sm), HardStart(target)],
         const SizedBox(height: Space.md),
         AppField(
           controller: intention,
@@ -180,23 +199,29 @@ class _FocusSetupState extends ConsumerState<FocusSetup> {
           action: TextInputAction.done,
         ),
         const SizedBox(height: Space.lg),
-        AppButton(
-          tr('Start focus'),
-          icon: LucideIcons.play,
-          expand: true,
-          onTap: () async {
-            FocusScope.of(context).unfocus();
-            final r = await ref.act('focus.start', {
-              'taskId': ?task,
-              'bookId': ?book,
-              'projectId': ?project,
-              'plannedMin': minutes,
-              'breakMin': breakMin,
-              'countUp': countUp,
-              'intention': intention.text.trim(),
-            }, true);
-            if (r != null) await startChosenSoundscape(ref);
-          },
+        Anchor(
+          'focus.start',
+          child: AppButton(
+            tr('Start focus'),
+            icon: LucideIcons.play,
+            expand: true,
+            onTap: () async {
+              FocusScope.of(context).unfocus();
+              if (target != null && !await mayBegin(context, ref.app, target)) return;
+              final r = await ref.act('focus.start', {
+                'taskId': ?target?.id,
+                'bookId': ?book,
+                'projectId': ?project,
+                'plannedMin': minutes,
+                'breakMin': breakMin,
+                'countUp': countUp,
+                'intention': intention.text.trim(),
+              }, true);
+              if (r == null) return;
+              await startChosenSoundscape(ref);
+              if (!countUp) await ref.set('focusMin', minutes);
+            },
+          ),
         ),
         const SizedBox(height: Space.lg),
         const RowGroup(children: [SoundscapeRow()]),
@@ -299,22 +324,28 @@ class _FocusRunningState extends ConsumerState<FocusRunning> {
                 label: s.countUp
                     ? tr('{n} minutes focused', {'n': elapsed ~/ 60})
                     : tr('{n} minutes left', {'n': (left / 60).ceil().clamp(0, 999)}),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(over ? tr('Done') : clock(s.countUp ? elapsed : left), style: context.t.number(over ? 40 : 54)),
-                    const SizedBox(height: 4),
-                    Text(
-                      over
-                          ? tr('{time} focused', {'time': durationText(s.plannedMin)})
-                          : (paused
-                                ? tr('paused')
-                                : (s.countUp
-                                      ? tr('counting up')
-                                      : tr('until {time}', {'time': hhmmOf(app.clock.minuteOf(FocusTimer.endsAt(s)))}))),
-                      style: context.t.secondary,
+                child: Padding(
+                  padding: const EdgeInsets.all(Space.xl),
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(over ? tr('Done') : clock(s.countUp ? elapsed : left), style: context.t.number(over ? 40 : 54)),
+                        const SizedBox(height: 4),
+                        Text(
+                          over
+                              ? tr('{time} focused', {'time': durationText(s.plannedMin)})
+                              : (paused
+                                    ? tr('paused')
+                                    : (s.countUp
+                                          ? tr('counting up')
+                                          : tr('until {time}', {'time': hhmmOf(app.clock.minuteOf(FocusTimer.endsAt(s)))}))),
+                          style: context.t.secondary,
+                        ),
+                      ],
                     ),
-                  ],
+                  ),
                 ),
               ),
               const SizedBox(height: Space.xl),
@@ -332,7 +363,10 @@ class _FocusRunningState extends ConsumerState<FocusRunning> {
                     ),
                     const SizedBox(width: Space.sm),
                     Expanded(
-                      child: AppButton(tr('Finish now'), kind: ButtonKind.tonal, onTap: () => finishFocus(context, ref, s, distractions)),
+                      child: Anchor(
+                        'focus.finish',
+                        child: AppButton(tr('Finish now'), kind: ButtonKind.tonal, onTap: () => finishFocus(context, ref, s, distractions)),
+                      ),
                     ),
                   ],
                 ),
@@ -443,10 +477,13 @@ class _FinishFormState extends State<_FinishForm> {
         ],
       ),
       const SizedBox(height: Space.lg),
-      AppButton(
-        widget.s.taskId != null ? tr('Finished, complete the task') : tr('Finished'),
-        icon: LucideIcons.check,
-        onTap: () => go(FocusOutcome.done),
+      Anchor(
+        'focus.done',
+        child: AppButton(
+          widget.s.taskId != null ? tr('Finished, complete the task') : tr('Finished'),
+          icon: LucideIcons.check,
+          onTap: () => go(FocusOutcome.done),
+        ),
       ),
       const SizedBox(height: Space.sm),
       AppButton(tr('Partly'), kind: ButtonKind.tonal, onTap: () => go(FocusOutcome.partly)),

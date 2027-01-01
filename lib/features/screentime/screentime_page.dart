@@ -15,6 +15,7 @@ import '../../domain/screentime/shield_plan.dart';
 import '../../domain/time/day.dart';
 import '../../platform/device.dart';
 import '../../platform/screen_time.dart';
+import 'urge.dart';
 
 class ScreenTimePage extends ConsumerWidget {
   const ScreenTimePage({super.key});
@@ -26,6 +27,9 @@ class ScreenTimePage extends ConsumerWidget {
     final observing = groups.where((g) => g.observing).toList();
     return AppPage(
       title: tr('Screen time'),
+      subtitle: manual
+          ? tr('Enter your minutes once a day. You find them in iOS Settings, under Screen Time. This version does not block apps.')
+          : null,
       actions: [AppIconButton(LucideIcons.info, label: tr('How it works'), onTap: () => _about(context, st.mode))],
       bottomPadding: Space.xxxl,
       children: [
@@ -40,19 +44,28 @@ class ScreenTimePage extends ConsumerWidget {
             ),
           ),
         if (groups.isEmpty)
-          EmptyState(
-            icon: LucideIcons.smartphone,
-            title: tr('Which apps take more time than you like?'),
-            body: tr('Make a group, for example "Short videos". The first seven days Apogee only watches. No limits, no judgement.'),
-            action: tr('Create a group'),
-            onAction: () => editGroup(context, null),
+          Anchor(
+            'limits.add',
+            child: EmptyState(
+              icon: LucideIcons.smartphone,
+              title: tr('Which apps take more time than you like?'),
+              body: tr('Make a group, for example "Short videos". The first seven days Apogee only watches. No limits, no judgement.'),
+              action: tr('Create a group'),
+              onAction: () => editGroup(context, null),
+            ),
           )
         else ...[
-          for (final (i, g) in groups.indexed) ...[if (i > 0) const SizedBox(height: Space.md), GroupCard(g, manual: manual)],
+          for (final (i, g) in groups.indexed) ...[
+            if (i > 0) const SizedBox(height: Space.md),
+            Anchor('limits.list', child: GroupCard(g, manual: manual)),
+          ],
           if (groups.length < maxScreenGroups)
             Padding(
               padding: const EdgeInsets.only(top: Space.sm),
-              child: AppButton(tr('Add a group'), icon: LucideIcons.plus, kind: ButtonKind.ghost, onTap: () => editGroup(context, null)),
+              child: Anchor(
+                'limits.add',
+                child: AppButton(tr('Add a group'), icon: LucideIcons.plus, kind: ButtonKind.ghost, onTap: () => editGroup(context, null)),
+              ),
             ),
           if (observing.isEmpty && series != null) ReclaimedCard(series.reclaimed),
           if (series != null && series.social.isNotEmpty) ...[
@@ -78,6 +91,7 @@ class ScreenTimePage extends ConsumerWidget {
           if (st.mode == ScreenMode.ios && st.allowed) const _Exact(),
           if (!manual) const _Blocks(),
         ],
+        const UrgeCard(),
         if (kDebugMode && st.mode == ScreenMode.fake && groups.isNotEmpty) _Simulate(groups),
       ],
     );
@@ -212,10 +226,16 @@ class GroupCard extends ConsumerWidget {
             spacing: Space.sm,
             children: [
               if (used == null)
-                Text(tr('Nothing yet today'), style: t.bodyStrong.copyWith(color: c.textMuted))
+                Text(manual ? tr('Today is not entered yet') : tr('Nothing yet today'), style: t.bodyStrong.copyWith(color: c.textMuted))
               else
                 AnimatedNumber(used, format: (v) => '≈ ${durationText(v.round())}', style: t.number(28)),
-              if (limit != null) Text(tr('of {time}', {'time': durationText(limit)}), style: t.secondary),
+              if (limit != null)
+                Text(
+                  used == null
+                      ? tr('Your limit: {time} a day', {'time': durationText(limit)})
+                      : tr('of {time}', {'time': durationText(limit)}),
+                  style: t.secondary,
+                ),
             ],
           ),
           const SizedBox(height: Space.md),
@@ -236,7 +256,8 @@ class GroupCard extends ConsumerWidget {
               style: t.secondary,
             ),
           ],
-          if (next != null) ...[
+          // First today's number, then the question about the next week.
+          if (next != null && (limit == null || !manual || used != null)) ...[
             const SizedBox(height: Space.md),
             Container(
               padding: const EdgeInsets.all(Space.md),
@@ -250,7 +271,7 @@ class GroupCard extends ConsumerWidget {
                             'a': _tight(x.baselineMin!.round()),
                             'b': _tight(next),
                           })
-                        : tr('A week at {a} went by. Next step: {b}.', {'a': _tight(limit), 'b': _tight(next)}),
+                        : tr('A week with a limit of {a} went by. Ready for a little less?', {'a': _tight(limit), 'b': _tight(next)}),
                     style: t.body,
                   ),
                   const SizedBox(height: Space.sm),
@@ -258,13 +279,16 @@ class GroupCard extends ConsumerWidget {
                     spacing: Space.sm,
                     children: [
                       AppButton(
-                        tr('Use {time}', {'time': durationText(next)}),
+                        limit == null
+                            ? tr('Set the limit to {time}', {'time': durationText(next)})
+                            : tr('Lower it to {time}', {'time': durationText(next)}),
                         compact: true,
+                        kind: manual ? ButtonKind.tonal : ButtonKind.primary,
                         onTap: () => ref.act('screen.group', {'id': x.id, 'limitMin': next}),
                       ),
                       if (limit != null)
                         AppButton(
-                          tr('Stay here'),
+                          tr('Keep {time}', {'time': durationText(limit)}),
                           compact: true,
                           kind: ButtonKind.ghost,
                           onTap: () => ref.act('screen.group', {'id': x.id, 'limitMin': limit}, true),
@@ -277,14 +301,7 @@ class GroupCard extends ConsumerWidget {
           ],
           if (manual) ...[
             const SizedBox(height: Space.md),
-            Wrap(
-              spacing: Space.sm,
-              runSpacing: Space.sm,
-              children: [
-                for (final (d, label) in [(Day.add(today, -1), tr('Enter yesterday')), (today, tr('Enter today'))])
-                  AppButton(label, compact: true, kind: ButtonKind.tonal, onTap: () => enterMinutes(context, x, d)),
-              ],
-            ),
+            AppButton(tr('Enter minutes'), icon: LucideIcons.pencil, compact: true, onTap: () => enterMinutes(context, x, today)),
           ] else if (!x.hasSelection)
             Padding(
               padding: const EdgeInsets.only(top: Space.md),
@@ -304,7 +321,9 @@ Future<void> chooseApps(WidgetRef ref, ScreenGroup g) async {
   await service.sync();
 }
 
-Future<void> enterMinutes(BuildContext context, ScreenGroup g, String day) {
+/// Starts on yesterday: only a finished day has its real number.
+Future<void> enterMinutes(BuildContext context, ScreenGroup g, String today) {
+  var day = Day.add(today, -1);
   num v = g.limitMin ?? g.baselineMin?.round() ?? 60;
   v = (v / 5).round() * 5;
   return showAppSheet<void>(
@@ -315,8 +334,12 @@ Future<void> enterMinutes(BuildContext context, ScreenGroup g, String day) {
         builder: (context, set) => Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(dayLong(day), style: context.t.secondary),
-            const SizedBox(height: Space.md),
+            SegmentedTabs<String>(
+              options: {Day.add(today, -1): tr('Yesterday'), today: tr('Today')},
+              value: day,
+              onChanged: (d) => set(() => day = d),
+            ),
+            const SizedBox(height: Space.lg),
             NumberStepper(
               value: v,
               min: 0,
@@ -440,7 +463,13 @@ class _GroupFormState extends ConsumerState<_GroupForm> {
             AppButton(tr('Change apps'), kind: ButtonKind.tonal, icon: LucideIcons.layoutGrid, onTap: () => chooseApps(ref, g)),
         ],
         const SizedBox(height: Space.lg),
-        AppButton(g == null && measuring ? tr('Continue to choosing apps') : tr('Save'), onTap: name.text.trim().isEmpty ? null : save),
+        Anchor(
+          'limit.save',
+          child: AppButton(
+            g == null && measuring ? tr('Continue to choosing apps') : tr('Save'),
+            onTap: name.text.trim().isEmpty ? null : save,
+          ),
+        ),
         if (g != null) ...[
           const SizedBox(height: Space.sm),
           AppButton(
@@ -502,7 +531,7 @@ class ReclaimedCard extends ConsumerWidget {
             const SizedBox(height: Space.xs),
             Text(switch (min) {
               < 10 => tr('Counted against your first week. It never goes below zero.'),
-              _ when pages >= 5 => tr('About {n} pages at your pace.', {'n': pages}),
+              _ when pages >= 5 => tr('Since Monday. Enough to read about {n} pages of your book.', {'n': pages}),
               _ => tr('Enough for {n, plural, one{# walk} other{# walks}} of twenty minutes.', {'n': (min / 20).floor().clamp(1, 99)}),
             }, style: context.t.body),
           ],

@@ -7,6 +7,7 @@ import 'package:apogee/app/providers.dart';
 import 'package:apogee/app/router.dart';
 import 'package:apogee/core/ui.dart';
 import 'package:apogee/data/dev/seeder.dart';
+import 'package:apogee/features/learn/offer.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -43,8 +44,11 @@ Future<void> loadFonts() => _fonts ??= () async {
 
 /// The real app on the real data layer, with a clock the test moves.
 class UiHarness {
-  UiHarness(this.tester, this.h, this.overrides);
+  UiHarness(this.tester, this.h, this.overrides, {this.offers = false});
   final List<Override> overrides;
+
+  /// Tutorial offers would stand in the way of tests about something else.
+  final bool offers;
   final WidgetTester tester;
   final Harness h;
   final boundary = GlobalKey();
@@ -54,11 +58,13 @@ class UiHarness {
     Size size = proPhone,
     int min = 600,
     bool demo = false,
+    int demoDays = 60,
     Brightness brightness = Brightness.dark,
     String? at,
     double text = 1,
     bool onboarded = true,
     List<Override> overrides = const [],
+    bool offers = false,
   }) async {
     tester.view
       ..physicalSize = size * 2
@@ -75,11 +81,11 @@ class UiHarness {
       await loadFonts();
       final h = await Harness.start(min: min);
       if (demo) {
-        await seedDemo(h.app);
+        await seedDemo(h.app, days: demoDays);
       } else if (onboarded) {
         await h.app.settings.set('onboarded', true);
       }
-      u = UiHarness(tester, h, overrides);
+      u = UiHarness(tester, h, overrides, offers: offers);
     });
     await u._mount();
     if (at != null) await u.go(at);
@@ -90,7 +96,10 @@ class UiHarness {
     await tester.pumpWidget(
       RepaintBoundary(
         key: boundary,
-        child: ProviderScope(overrides: [appProvider.overrideWithValue(h.app), ...overrides], child: const ApogeeApp()),
+        child: ProviderScope(
+          overrides: [appProvider.overrideWithValue(h.app), offersOnProvider.overrideWithValue(offers), ...overrides],
+          child: const ApogeeApp(),
+        ),
       ),
     );
     await settle();
@@ -121,8 +130,7 @@ class UiHarness {
 
   Future<void> go(String path) async {
     final r = container.read(routerProvider);
-    const tabs = {'/today', '/plan', '/focus', '/station', '/me'};
-    tabs.contains(path) ? r.go(path) : r.push(path);
+    tabPaths.contains(Uri.parse(path).path) ? r.go(path) : r.push(path);
     await settle();
   }
 

@@ -1,24 +1,66 @@
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:apogee/data/commands/import_commands.dart';
 import 'package:apogee/data/db/database.dart';
+import 'package:apogee/data/db/safety.dart';
 import 'package:apogee/data/errors.dart';
+import 'package:apogee/data/store.dart';
 import 'package:apogee/domain/automation/ai_plan.dart';
 import 'package:apogee/domain/entities/entities.dart';
+import 'package:drift/native.dart';
 import 'package:drift_dev/api/migrations_native.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:sqlite3/sqlite3.dart';
 
 import '../support/harness.dart';
 import 'generated/schema.dart';
+import 'generated/schema_v1.dart' as v1;
 
 void main() {
   group('schema', () {
-    test('a fresh database matches the recorded version 1', () async {
+    test('a fresh database and an upgraded one both match the recorded version', () async {
       final verifier = SchemaVerifier(GeneratedHelper());
-      final c = await verifier.startAt(1);
-      final db = AppDatabase(c);
-      await verifier.migrateAndValidate(db, 1);
+      for (final from in [1, AppDatabase.version]) {
+        final db = AppDatabase(await verifier.startAt(from));
+        await verifier.migrateAndValidate(db, AppDatabase.version);
+        await db.close();
+      }
+    });
+
+    test('the upgrade keeps every row and leaves a copy of the old file', () async {
+      final dir = Directory.systemTemp.createTempSync('apogee'), file = File('${dir.path}/apogee.sqlite');
+      addTearDown(() => dir.deleteSync(recursive: true));
+      final old = v1.DatabaseAtV1(NativeDatabase(file));
+      const base = '100, 100, 1, NULL';
+      await old.customStatement(
+        "INSERT INTO tasks (id, created_at, updated_at, revision, deleted_at, title, notes, status, priority, actual_min, locked, tags, blocked_by, focus_day, postpone_count, stuck_handled_at, sort_order) VALUES ('t', $base, 'Old', '', 'todo', 2, 7, 0, '[\"x\"]', '[]', '2026-07-15', 1, 0, 1)",
+      );
+      await old.customStatement(
+        "INSERT INTO goals (id, created_at, updated_at, revision, deleted_at, title, why, unit, mode, start_value, target_value, current_value, start_day, status, sort_order) VALUES ('g', $base, 'Goal', 'why', '', 'manual', 0, 10, 4, '2026-01-01', 'active', 0)",
+      );
+      await old.customStatement(
+        "INSERT INTO ledger (id, created_at, updated_at, revision, deleted_at, source_key, base_key, kind, amount, logical_day, at, reason) VALUES ('l', $base, 'k', 'k', 'xp', 30, '2026-07-01', 100, 'task')",
+      );
+      await old.close();
+
+      keepBeforeUpgrade(file);
+      final db = AppDatabase(NativeDatabase(file)), store = EntityStore(db);
+      final t = (await store.get<Task>('t'))!, g = (await store.get<Goal>('g'))!;
+      expect((t.title, t.actualMin, t.focusDay, t.frogDay, t.cue), ('Old', 7, '2026-07-15', null, null));
+      expect(t.tags, ['x']);
+      expect((g.why, g.currentValue, g.identity), ('why', 4, null));
+      expect(await store.scalar('SELECT SUM(amount) FROM ledger'), 30);
+      expect(await store.list<Season>(), isEmpty);
       await db.close();
+
+      expect(copiesOf(file), hasLength(1));
+      final copy = sqlite3.open(copiesOf(file).single.path);
+      expect(copy.select('PRAGMA user_version').first.values.first, 1);
+      expect(copy.select('SELECT title FROM tasks').first.values.first, 'Old');
+      copy.close();
+      keepBeforeUpgrade(file);
+      expect(copiesOf(file), hasLength(1));
     });
   });
 

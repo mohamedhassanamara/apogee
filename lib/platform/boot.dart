@@ -12,6 +12,7 @@ import 'package:timezone/timezone.dart' as tz;
 import '../app/widget_service.dart' show applyWidgetTaps;
 import '../data/commands/commands.dart';
 import '../data/db/database.dart';
+import '../data/db/safety.dart';
 import '../data/settings.dart';
 import '../data/store.dart';
 import '../domain/time/day.dart';
@@ -43,7 +44,9 @@ Future<AppCommands> openApp({bool roll = true}) async {
   tzdata.initializeTimeZones();
   final dir = await getApplicationSupportDirectory();
   await dir.create(recursive: true);
-  final db = AppDatabase(NativeDatabase.createInBackground(File('${dir.path}/apogee.sqlite')));
+  final file = File('${dir.path}/apogee.sqlite');
+  keepBeforeUpgrade(file);
+  final db = AppDatabase(NativeDatabase.createInBackground(file));
   final settings = SettingsStore(db);
   await settings.load();
   final app = AppCommands(
@@ -62,7 +65,10 @@ Future<AppCommands> openApp({bool roll = true}) async {
 /// Keeps the clock and the day right: travel, a new day start, midnight, and every return to the app.
 class DayKeeper {
   DayKeeper(this.app) {
-    _sub = app.live.listen((_) => _applyDayStart());
+    _sub = app.live.listen((u) {
+      _applyDayStart();
+      if (u.events.any((e) => e.kind == 'wiped')) unawaited(_dropCopy());
+    });
     _life = AppLifecycleListener(onResume: refresh);
     _timer = Timer.periodic(const Duration(minutes: 1), (_) => _rollIfNeeded());
     _day = app.clock.today;
@@ -86,6 +92,14 @@ class DayKeeper {
     _version = v;
     await applyWidgetTaps(app);
     await _roll();
+  }
+
+  /// Copies kept before an upgrade. "Delete everything" means those too.
+  Future<void> _dropCopy() async {
+    final dir = (await getApplicationSupportDirectory()).path;
+    for (final f in [File('$dir/apogee-before-clarity.sqlite'), ...copiesOf(File('$dir/apogee.sqlite'))]) {
+      if (f.existsSync()) await f.delete();
+    }
   }
 
   int? _version;

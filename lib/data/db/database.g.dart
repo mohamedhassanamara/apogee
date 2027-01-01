@@ -572,6 +572,15 @@ class $GoalRowsTable extends GoalRows with TableInfo<$GoalRowsTable, Goal> {
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _identityMeta = const VerificationMeta('identity');
+  @override
+  late final GeneratedColumn<String> identity = GeneratedColumn<String>(
+    'identity',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _unitMeta = const VerificationMeta('unit');
   @override
   late final GeneratedColumn<String> unit = GeneratedColumn<String>(
@@ -670,6 +679,7 @@ class $GoalRowsTable extends GoalRows with TableInfo<$GoalRowsTable, Goal> {
     areaId,
     title,
     why,
+    identity,
     unit,
     mode,
     startValue,
@@ -726,6 +736,9 @@ class $GoalRowsTable extends GoalRows with TableInfo<$GoalRowsTable, Goal> {
     } else if (isInserting) {
       context.missing(_whyMeta);
     }
+    if (data.containsKey('identity')) {
+      context.handle(_identityMeta, identity.isAcceptableOrUnknown(data['identity']!, _identityMeta));
+    }
     if (data.containsKey('unit')) {
       context.handle(_unitMeta, unit.isAcceptableOrUnknown(data['unit']!, _unitMeta));
     } else if (isInserting) {
@@ -779,6 +792,7 @@ class $GoalRowsTable extends GoalRows with TableInfo<$GoalRowsTable, Goal> {
       areaId: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}area_id']),
       title: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}title'])!,
       why: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}why'])!,
+      identity: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}identity']),
       unit: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}unit'])!,
       mode: $GoalRowsTable.$convertermode.fromSql(attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}mode'])!),
       startValue: attachedDatabase.typeMapping.read(DriftSqlType.double, data['${effectivePrefix}start_value'])!,
@@ -812,6 +826,7 @@ class GoalRowsCompanion extends UpdateCompanion<Goal> {
   final Value<String?> areaId;
   final Value<String> title;
   final Value<String> why;
+  final Value<String?> identity;
   final Value<String> unit;
   final Value<GoalMode> mode;
   final Value<double> startValue;
@@ -832,6 +847,7 @@ class GoalRowsCompanion extends UpdateCompanion<Goal> {
     this.areaId = const Value.absent(),
     this.title = const Value.absent(),
     this.why = const Value.absent(),
+    this.identity = const Value.absent(),
     this.unit = const Value.absent(),
     this.mode = const Value.absent(),
     this.startValue = const Value.absent(),
@@ -853,6 +869,7 @@ class GoalRowsCompanion extends UpdateCompanion<Goal> {
     this.areaId = const Value.absent(),
     required String title,
     required String why,
+    this.identity = const Value.absent(),
     required String unit,
     required GoalMode mode,
     required double startValue,
@@ -887,6 +904,7 @@ class GoalRowsCompanion extends UpdateCompanion<Goal> {
     Expression<String>? areaId,
     Expression<String>? title,
     Expression<String>? why,
+    Expression<String>? identity,
     Expression<String>? unit,
     Expression<String>? mode,
     Expression<double>? startValue,
@@ -908,6 +926,7 @@ class GoalRowsCompanion extends UpdateCompanion<Goal> {
       if (areaId != null) 'area_id': areaId,
       if (title != null) 'title': title,
       if (why != null) 'why': why,
+      if (identity != null) 'identity': identity,
       if (unit != null) 'unit': unit,
       if (mode != null) 'mode': mode,
       if (startValue != null) 'start_value': startValue,
@@ -931,6 +950,7 @@ class GoalRowsCompanion extends UpdateCompanion<Goal> {
     Value<String?>? areaId,
     Value<String>? title,
     Value<String>? why,
+    Value<String?>? identity,
     Value<String>? unit,
     Value<GoalMode>? mode,
     Value<double>? startValue,
@@ -952,6 +972,7 @@ class GoalRowsCompanion extends UpdateCompanion<Goal> {
       areaId: areaId ?? this.areaId,
       title: title ?? this.title,
       why: why ?? this.why,
+      identity: identity ?? this.identity,
       unit: unit ?? this.unit,
       mode: mode ?? this.mode,
       startValue: startValue ?? this.startValue,
@@ -992,6 +1013,9 @@ class GoalRowsCompanion extends UpdateCompanion<Goal> {
     }
     if (why.present) {
       map['why'] = Variable<String>(why.value);
+    }
+    if (identity.present) {
+      map['identity'] = Variable<String>(identity.value);
     }
     if (unit.present) {
       map['unit'] = Variable<String>(unit.value);
@@ -1040,6 +1064,7 @@ class GoalRowsCompanion extends UpdateCompanion<Goal> {
           ..write('areaId: $areaId, ')
           ..write('title: $title, ')
           ..write('why: $why, ')
+          ..write('identity: $identity, ')
           ..write('unit: $unit, ')
           ..write('mode: $mode, ')
           ..write('startValue: $startValue, ')
@@ -1050,6 +1075,376 @@ class GoalRowsCompanion extends UpdateCompanion<Goal> {
           ..write('status: $status, ')
           ..write('completedAt: $completedAt, ')
           ..write('sortOrder: $sortOrder, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $SeasonRowsTable extends SeasonRows with TableInfo<$SeasonRowsTable, Season> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $SeasonRowsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta('createdAt');
+  @override
+  late final GeneratedColumn<int> createdAt = GeneratedColumn<int>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta('updatedAt');
+  @override
+  late final GeneratedColumn<int> updatedAt = GeneratedColumn<int>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _revisionMeta = const VerificationMeta('revision');
+  @override
+  late final GeneratedColumn<int> revision = GeneratedColumn<int>(
+    'revision',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _deletedAtMeta = const VerificationMeta('deletedAt');
+  @override
+  late final GeneratedColumn<int> deletedAt = GeneratedColumn<int>(
+    'deleted_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _titleMeta = const VerificationMeta('title');
+  @override
+  late final GeneratedColumn<String> title = GeneratedColumn<String>(
+    'title',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _startDayMeta = const VerificationMeta('startDay');
+  @override
+  late final GeneratedColumn<String> startDay = GeneratedColumn<String>(
+    'start_day',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  @override
+  late final GeneratedColumnWithTypeConverter<SeasonStatus, String> status = GeneratedColumn<String>(
+    'status',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  ).withConverter<SeasonStatus>($SeasonRowsTable.$converterstatus);
+  @override
+  late final GeneratedColumnWithTypeConverter<List<String>, String> goalIds = GeneratedColumn<String>(
+    'goal_ids',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  ).withConverter<List<String>>($SeasonRowsTable.$convertergoalIds);
+  @override
+  late final GeneratedColumnWithTypeConverter<Map<String, Object?>?, String> weeks = GeneratedColumn<String>(
+    'weeks',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  ).withConverter<Map<String, Object?>?>($SeasonRowsTable.$converterweeksn);
+  static const VerificationMeta _completedAtMeta = const VerificationMeta('completedAt');
+  @override
+  late final GeneratedColumn<int> completedAt = GeneratedColumn<int>(
+    'completed_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    createdAt,
+    updatedAt,
+    revision,
+    deletedAt,
+    title,
+    startDay,
+    status,
+    goalIds,
+    weeks,
+    completedAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'seasons';
+  @override
+  VerificationContext validateIntegrity(Insertable<Season> instance, {bool isInserting = false}) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(_createdAtMeta, createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta));
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(_updatedAtMeta, updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta));
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
+    if (data.containsKey('revision')) {
+      context.handle(_revisionMeta, revision.isAcceptableOrUnknown(data['revision']!, _revisionMeta));
+    } else if (isInserting) {
+      context.missing(_revisionMeta);
+    }
+    if (data.containsKey('deleted_at')) {
+      context.handle(_deletedAtMeta, deletedAt.isAcceptableOrUnknown(data['deleted_at']!, _deletedAtMeta));
+    }
+    if (data.containsKey('title')) {
+      context.handle(_titleMeta, title.isAcceptableOrUnknown(data['title']!, _titleMeta));
+    } else if (isInserting) {
+      context.missing(_titleMeta);
+    }
+    if (data.containsKey('start_day')) {
+      context.handle(_startDayMeta, startDay.isAcceptableOrUnknown(data['start_day']!, _startDayMeta));
+    } else if (isInserting) {
+      context.missing(_startDayMeta);
+    }
+    if (data.containsKey('completed_at')) {
+      context.handle(_completedAtMeta, completedAt.isAcceptableOrUnknown(data['completed_at']!, _completedAtMeta));
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  Season map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return Season(
+      id: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}id'])!,
+      createdAt: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}created_at'])!,
+      updatedAt: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}updated_at'])!,
+      revision: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}revision'])!,
+      deletedAt: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}deleted_at']),
+      title: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}title'])!,
+      startDay: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}start_day'])!,
+      status: $SeasonRowsTable.$converterstatus.fromSql(
+        attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}status'])!,
+      ),
+      goalIds: $SeasonRowsTable.$convertergoalIds.fromSql(
+        attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}goal_ids'])!,
+      ),
+      weeks: $SeasonRowsTable.$converterweeksn.fromSql(
+        attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}weeks']),
+      ),
+      completedAt: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}completed_at']),
+    );
+  }
+
+  @override
+  $SeasonRowsTable createAlias(String alias) {
+    return $SeasonRowsTable(attachedDatabase, alias);
+  }
+
+  static JsonTypeConverter2<SeasonStatus, String, String> $converterstatus = const EnumNameConverter<SeasonStatus>(SeasonStatus.values);
+  static TypeConverter<List<String>, String> $convertergoalIds = const StringListConverter();
+  static TypeConverter<Map<String, Object?>, String> $converterweeks = const JsonMapConverter();
+  static TypeConverter<Map<String, Object?>?, String?> $converterweeksn = NullAwareTypeConverter.wrap($converterweeks);
+}
+
+class SeasonRowsCompanion extends UpdateCompanion<Season> {
+  final Value<String> id;
+  final Value<int> createdAt;
+  final Value<int> updatedAt;
+  final Value<int> revision;
+  final Value<int?> deletedAt;
+  final Value<String> title;
+  final Value<String> startDay;
+  final Value<SeasonStatus> status;
+  final Value<List<String>> goalIds;
+  final Value<Map<String, Object?>?> weeks;
+  final Value<int?> completedAt;
+  final Value<int> rowid;
+  const SeasonRowsCompanion({
+    this.id = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.revision = const Value.absent(),
+    this.deletedAt = const Value.absent(),
+    this.title = const Value.absent(),
+    this.startDay = const Value.absent(),
+    this.status = const Value.absent(),
+    this.goalIds = const Value.absent(),
+    this.weeks = const Value.absent(),
+    this.completedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  SeasonRowsCompanion.insert({
+    required String id,
+    required int createdAt,
+    required int updatedAt,
+    required int revision,
+    this.deletedAt = const Value.absent(),
+    required String title,
+    required String startDay,
+    required SeasonStatus status,
+    required List<String> goalIds,
+    this.weeks = const Value.absent(),
+    this.completedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       createdAt = Value(createdAt),
+       updatedAt = Value(updatedAt),
+       revision = Value(revision),
+       title = Value(title),
+       startDay = Value(startDay),
+       status = Value(status),
+       goalIds = Value(goalIds);
+  static Insertable<Season> custom({
+    Expression<String>? id,
+    Expression<int>? createdAt,
+    Expression<int>? updatedAt,
+    Expression<int>? revision,
+    Expression<int>? deletedAt,
+    Expression<String>? title,
+    Expression<String>? startDay,
+    Expression<String>? status,
+    Expression<String>? goalIds,
+    Expression<String>? weeks,
+    Expression<int>? completedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (revision != null) 'revision': revision,
+      if (deletedAt != null) 'deleted_at': deletedAt,
+      if (title != null) 'title': title,
+      if (startDay != null) 'start_day': startDay,
+      if (status != null) 'status': status,
+      if (goalIds != null) 'goal_ids': goalIds,
+      if (weeks != null) 'weeks': weeks,
+      if (completedAt != null) 'completed_at': completedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  SeasonRowsCompanion copyWith({
+    Value<String>? id,
+    Value<int>? createdAt,
+    Value<int>? updatedAt,
+    Value<int>? revision,
+    Value<int?>? deletedAt,
+    Value<String>? title,
+    Value<String>? startDay,
+    Value<SeasonStatus>? status,
+    Value<List<String>>? goalIds,
+    Value<Map<String, Object?>?>? weeks,
+    Value<int?>? completedAt,
+    Value<int>? rowid,
+  }) {
+    return SeasonRowsCompanion(
+      id: id ?? this.id,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      revision: revision ?? this.revision,
+      deletedAt: deletedAt ?? this.deletedAt,
+      title: title ?? this.title,
+      startDay: startDay ?? this.startDay,
+      status: status ?? this.status,
+      goalIds: goalIds ?? this.goalIds,
+      weeks: weeks ?? this.weeks,
+      completedAt: completedAt ?? this.completedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<int>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<int>(updatedAt.value);
+    }
+    if (revision.present) {
+      map['revision'] = Variable<int>(revision.value);
+    }
+    if (deletedAt.present) {
+      map['deleted_at'] = Variable<int>(deletedAt.value);
+    }
+    if (title.present) {
+      map['title'] = Variable<String>(title.value);
+    }
+    if (startDay.present) {
+      map['start_day'] = Variable<String>(startDay.value);
+    }
+    if (status.present) {
+      map['status'] = Variable<String>($SeasonRowsTable.$converterstatus.toSql(status.value));
+    }
+    if (goalIds.present) {
+      map['goal_ids'] = Variable<String>($SeasonRowsTable.$convertergoalIds.toSql(goalIds.value));
+    }
+    if (weeks.present) {
+      map['weeks'] = Variable<String>($SeasonRowsTable.$converterweeksn.toSql(weeks.value));
+    }
+    if (completedAt.present) {
+      map['completed_at'] = Variable<int>(completedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SeasonRowsCompanion(')
+          ..write('id: $id, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('revision: $revision, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('title: $title, ')
+          ..write('startDay: $startDay, ')
+          ..write('status: $status, ')
+          ..write('goalIds: $goalIds, ')
+          ..write('weeks: $weeks, ')
+          ..write('completedAt: $completedAt, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -2047,6 +2442,24 @@ class $TaskRowsTable extends TaskRows with TableInfo<$TaskRowsTable, Task> {
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _frogDayMeta = const VerificationMeta('frogDay');
+  @override
+  late final GeneratedColumn<String> frogDay = GeneratedColumn<String>(
+    'frog_day',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _cueMeta = const VerificationMeta('cue');
+  @override
+  late final GeneratedColumn<String> cue = GeneratedColumn<String>(
+    'cue',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _postponeCountMeta = const VerificationMeta('postponeCount');
   @override
   late final GeneratedColumn<int> postponeCount = GeneratedColumn<int>(
@@ -2118,6 +2531,8 @@ class $TaskRowsTable extends TaskRows with TableInfo<$TaskRowsTable, Task> {
     tags,
     blockedBy,
     focusDay,
+    frogDay,
+    cue,
     postponeCount,
     stuckHandledAt,
     completedAt,
@@ -2208,6 +2623,12 @@ class $TaskRowsTable extends TaskRows with TableInfo<$TaskRowsTable, Task> {
     if (data.containsKey('focus_day')) {
       context.handle(_focusDayMeta, focusDay.isAcceptableOrUnknown(data['focus_day']!, _focusDayMeta));
     }
+    if (data.containsKey('frog_day')) {
+      context.handle(_frogDayMeta, frogDay.isAcceptableOrUnknown(data['frog_day']!, _frogDayMeta));
+    }
+    if (data.containsKey('cue')) {
+      context.handle(_cueMeta, cue.isAcceptableOrUnknown(data['cue']!, _cueMeta));
+    }
     if (data.containsKey('postpone_count')) {
       context.handle(_postponeCountMeta, postponeCount.isAcceptableOrUnknown(data['postpone_count']!, _postponeCountMeta));
     } else if (isInserting) {
@@ -2270,6 +2691,8 @@ class $TaskRowsTable extends TaskRows with TableInfo<$TaskRowsTable, Task> {
         attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}blocked_by'])!,
       ),
       focusDay: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}focus_day']),
+      frogDay: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}frog_day']),
+      cue: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}cue']),
       postponeCount: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}postpone_count'])!,
       stuckHandledAt: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}stuck_handled_at'])!,
       completedAt: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}completed_at']),
@@ -2317,6 +2740,8 @@ class TaskRowsCompanion extends UpdateCompanion<Task> {
   final Value<List<String>> tags;
   final Value<List<String>> blockedBy;
   final Value<String?> focusDay;
+  final Value<String?> frogDay;
+  final Value<String?> cue;
   final Value<int> postponeCount;
   final Value<int> stuckHandledAt;
   final Value<int?> completedAt;
@@ -2348,6 +2773,8 @@ class TaskRowsCompanion extends UpdateCompanion<Task> {
     this.tags = const Value.absent(),
     this.blockedBy = const Value.absent(),
     this.focusDay = const Value.absent(),
+    this.frogDay = const Value.absent(),
+    this.cue = const Value.absent(),
     this.postponeCount = const Value.absent(),
     this.stuckHandledAt = const Value.absent(),
     this.completedAt = const Value.absent(),
@@ -2380,6 +2807,8 @@ class TaskRowsCompanion extends UpdateCompanion<Task> {
     required List<String> tags,
     required List<String> blockedBy,
     this.focusDay = const Value.absent(),
+    this.frogDay = const Value.absent(),
+    this.cue = const Value.absent(),
     required int postponeCount,
     required int stuckHandledAt,
     this.completedAt = const Value.absent(),
@@ -2426,6 +2855,8 @@ class TaskRowsCompanion extends UpdateCompanion<Task> {
     Expression<String>? tags,
     Expression<String>? blockedBy,
     Expression<String>? focusDay,
+    Expression<String>? frogDay,
+    Expression<String>? cue,
     Expression<int>? postponeCount,
     Expression<int>? stuckHandledAt,
     Expression<int>? completedAt,
@@ -2458,6 +2889,8 @@ class TaskRowsCompanion extends UpdateCompanion<Task> {
       if (tags != null) 'tags': tags,
       if (blockedBy != null) 'blocked_by': blockedBy,
       if (focusDay != null) 'focus_day': focusDay,
+      if (frogDay != null) 'frog_day': frogDay,
+      if (cue != null) 'cue': cue,
       if (postponeCount != null) 'postpone_count': postponeCount,
       if (stuckHandledAt != null) 'stuck_handled_at': stuckHandledAt,
       if (completedAt != null) 'completed_at': completedAt,
@@ -2492,6 +2925,8 @@ class TaskRowsCompanion extends UpdateCompanion<Task> {
     Value<List<String>>? tags,
     Value<List<String>>? blockedBy,
     Value<String?>? focusDay,
+    Value<String?>? frogDay,
+    Value<String?>? cue,
     Value<int>? postponeCount,
     Value<int>? stuckHandledAt,
     Value<int?>? completedAt,
@@ -2524,6 +2959,8 @@ class TaskRowsCompanion extends UpdateCompanion<Task> {
       tags: tags ?? this.tags,
       blockedBy: blockedBy ?? this.blockedBy,
       focusDay: focusDay ?? this.focusDay,
+      frogDay: frogDay ?? this.frogDay,
+      cue: cue ?? this.cue,
       postponeCount: postponeCount ?? this.postponeCount,
       stuckHandledAt: stuckHandledAt ?? this.stuckHandledAt,
       completedAt: completedAt ?? this.completedAt,
@@ -2608,6 +3045,12 @@ class TaskRowsCompanion extends UpdateCompanion<Task> {
     if (focusDay.present) {
       map['focus_day'] = Variable<String>(focusDay.value);
     }
+    if (frogDay.present) {
+      map['frog_day'] = Variable<String>(frogDay.value);
+    }
+    if (cue.present) {
+      map['cue'] = Variable<String>(cue.value);
+    }
     if (postponeCount.present) {
       map['postpone_count'] = Variable<int>(postponeCount.value);
     }
@@ -2656,6 +3099,8 @@ class TaskRowsCompanion extends UpdateCompanion<Task> {
           ..write('tags: $tags, ')
           ..write('blockedBy: $blockedBy, ')
           ..write('focusDay: $focusDay, ')
+          ..write('frogDay: $frogDay, ')
+          ..write('cue: $cue, ')
           ..write('postponeCount: $postponeCount, ')
           ..write('stuckHandledAt: $stuckHandledAt, ')
           ..write('completedAt: $completedAt, ')
@@ -3575,6 +4020,15 @@ class $HabitRowsTable extends HabitRows with TableInfo<$HabitRowsTable, Habit> {
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _identityMeta = const VerificationMeta('identity');
+  @override
+  late final GeneratedColumn<String> identity = GeneratedColumn<String>(
+    'identity',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _unitMeta = const VerificationMeta('unit');
   @override
   late final GeneratedColumn<String> unit = GeneratedColumn<String>(
@@ -3681,6 +4135,7 @@ class $HabitRowsTable extends HabitRows with TableInfo<$HabitRowsTable, Habit> {
     days,
     perWeek,
     cue,
+    identity,
     unit,
     target,
     minTarget,
@@ -3755,6 +4210,9 @@ class $HabitRowsTable extends HabitRows with TableInfo<$HabitRowsTable, Habit> {
     } else if (isInserting) {
       context.missing(_cueMeta);
     }
+    if (data.containsKey('identity')) {
+      context.handle(_identityMeta, identity.isAcceptableOrUnknown(data['identity']!, _identityMeta));
+    }
     if (data.containsKey('unit')) {
       context.handle(_unitMeta, unit.isAcceptableOrUnknown(data['unit']!, _unitMeta));
     } else if (isInserting) {
@@ -3822,6 +4280,7 @@ class $HabitRowsTable extends HabitRows with TableInfo<$HabitRowsTable, Habit> {
       days: $HabitRowsTable.$converterdays.fromSql(attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}days'])!),
       perWeek: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}per_week'])!,
       cue: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}cue'])!,
+      identity: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}identity']),
       unit: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}unit'])!,
       target: attachedDatabase.typeMapping.read(DriftSqlType.double, data['${effectivePrefix}target'])!,
       minTarget: attachedDatabase.typeMapping.read(DriftSqlType.double, data['${effectivePrefix}min_target'])!,
@@ -3866,6 +4325,7 @@ class HabitRowsCompanion extends UpdateCompanion<Habit> {
   final Value<List<int>> days;
   final Value<int> perWeek;
   final Value<String> cue;
+  final Value<String?> identity;
   final Value<String> unit;
   final Value<double> target;
   final Value<double> minTarget;
@@ -3893,6 +4353,7 @@ class HabitRowsCompanion extends UpdateCompanion<Habit> {
     this.days = const Value.absent(),
     this.perWeek = const Value.absent(),
     this.cue = const Value.absent(),
+    this.identity = const Value.absent(),
     this.unit = const Value.absent(),
     this.target = const Value.absent(),
     this.minTarget = const Value.absent(),
@@ -3921,6 +4382,7 @@ class HabitRowsCompanion extends UpdateCompanion<Habit> {
     required List<int> days,
     required int perWeek,
     required String cue,
+    this.identity = const Value.absent(),
     required String unit,
     required double target,
     required double minTarget,
@@ -3968,6 +4430,7 @@ class HabitRowsCompanion extends UpdateCompanion<Habit> {
     Expression<String>? days,
     Expression<int>? perWeek,
     Expression<String>? cue,
+    Expression<String>? identity,
     Expression<String>? unit,
     Expression<double>? target,
     Expression<double>? minTarget,
@@ -3996,6 +4459,7 @@ class HabitRowsCompanion extends UpdateCompanion<Habit> {
       if (days != null) 'days': days,
       if (perWeek != null) 'per_week': perWeek,
       if (cue != null) 'cue': cue,
+      if (identity != null) 'identity': identity,
       if (unit != null) 'unit': unit,
       if (target != null) 'target': target,
       if (minTarget != null) 'min_target': minTarget,
@@ -4026,6 +4490,7 @@ class HabitRowsCompanion extends UpdateCompanion<Habit> {
     Value<List<int>>? days,
     Value<int>? perWeek,
     Value<String>? cue,
+    Value<String?>? identity,
     Value<String>? unit,
     Value<double>? target,
     Value<double>? minTarget,
@@ -4054,6 +4519,7 @@ class HabitRowsCompanion extends UpdateCompanion<Habit> {
       days: days ?? this.days,
       perWeek: perWeek ?? this.perWeek,
       cue: cue ?? this.cue,
+      identity: identity ?? this.identity,
       unit: unit ?? this.unit,
       target: target ?? this.target,
       minTarget: minTarget ?? this.minTarget,
@@ -4116,6 +4582,9 @@ class HabitRowsCompanion extends UpdateCompanion<Habit> {
     if (cue.present) {
       map['cue'] = Variable<String>(cue.value);
     }
+    if (identity.present) {
+      map['identity'] = Variable<String>(identity.value);
+    }
     if (unit.present) {
       map['unit'] = Variable<String>(unit.value);
     }
@@ -4170,6 +4639,7 @@ class HabitRowsCompanion extends UpdateCompanion<Habit> {
           ..write('days: $days, ')
           ..write('perWeek: $perWeek, ')
           ..write('cue: $cue, ')
+          ..write('identity: $identity, ')
           ..write('unit: $unit, ')
           ..write('target: $target, ')
           ..write('minTarget: $minTarget, ')
@@ -8692,6 +9162,340 @@ class ScreenPassRowsCompanion extends UpdateCompanion<ScreenPass> {
           ..write('minutes: $minutes, ')
           ..write('reason: $reason, ')
           ..write('grantedAt: $grantedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $UrgeRowsTable extends UrgeRows with TableInfo<$UrgeRowsTable, Urge> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $UrgeRowsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta('createdAt');
+  @override
+  late final GeneratedColumn<int> createdAt = GeneratedColumn<int>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta('updatedAt');
+  @override
+  late final GeneratedColumn<int> updatedAt = GeneratedColumn<int>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _revisionMeta = const VerificationMeta('revision');
+  @override
+  late final GeneratedColumn<int> revision = GeneratedColumn<int>(
+    'revision',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _deletedAtMeta = const VerificationMeta('deletedAt');
+  @override
+  late final GeneratedColumn<int> deletedAt = GeneratedColumn<int>(
+    'deleted_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _groupIdMeta = const VerificationMeta('groupId');
+  @override
+  late final GeneratedColumn<String> groupId = GeneratedColumn<String>(
+    'group_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _logicalDayMeta = const VerificationMeta('logicalDay');
+  @override
+  late final GeneratedColumn<String> logicalDay = GeneratedColumn<String>(
+    'logical_day',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _feelingMeta = const VerificationMeta('feeling');
+  @override
+  late final GeneratedColumn<String> feeling = GeneratedColumn<String>(
+    'feeling',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _openedMeta = const VerificationMeta('opened');
+  @override
+  late final GeneratedColumn<bool> opened = GeneratedColumn<bool>(
+    'opened',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways('CHECK ("opened" IN (0, 1))'),
+  );
+  static const VerificationMeta _atMeta = const VerificationMeta('at');
+  @override
+  late final GeneratedColumn<int> at = GeneratedColumn<int>('at', aliasedName, false, type: DriftSqlType.int, requiredDuringInsert: true);
+  @override
+  List<GeneratedColumn> get $columns => [id, createdAt, updatedAt, revision, deletedAt, groupId, logicalDay, feeling, opened, at];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'urges';
+  @override
+  VerificationContext validateIntegrity(Insertable<Urge> instance, {bool isInserting = false}) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(_createdAtMeta, createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta));
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(_updatedAtMeta, updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta));
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
+    if (data.containsKey('revision')) {
+      context.handle(_revisionMeta, revision.isAcceptableOrUnknown(data['revision']!, _revisionMeta));
+    } else if (isInserting) {
+      context.missing(_revisionMeta);
+    }
+    if (data.containsKey('deleted_at')) {
+      context.handle(_deletedAtMeta, deletedAt.isAcceptableOrUnknown(data['deleted_at']!, _deletedAtMeta));
+    }
+    if (data.containsKey('group_id')) {
+      context.handle(_groupIdMeta, groupId.isAcceptableOrUnknown(data['group_id']!, _groupIdMeta));
+    }
+    if (data.containsKey('logical_day')) {
+      context.handle(_logicalDayMeta, logicalDay.isAcceptableOrUnknown(data['logical_day']!, _logicalDayMeta));
+    } else if (isInserting) {
+      context.missing(_logicalDayMeta);
+    }
+    if (data.containsKey('feeling')) {
+      context.handle(_feelingMeta, feeling.isAcceptableOrUnknown(data['feeling']!, _feelingMeta));
+    } else if (isInserting) {
+      context.missing(_feelingMeta);
+    }
+    if (data.containsKey('opened')) {
+      context.handle(_openedMeta, opened.isAcceptableOrUnknown(data['opened']!, _openedMeta));
+    } else if (isInserting) {
+      context.missing(_openedMeta);
+    }
+    if (data.containsKey('at')) {
+      context.handle(_atMeta, at.isAcceptableOrUnknown(data['at']!, _atMeta));
+    } else if (isInserting) {
+      context.missing(_atMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  Urge map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return Urge(
+      id: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}id'])!,
+      createdAt: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}created_at'])!,
+      updatedAt: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}updated_at'])!,
+      revision: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}revision'])!,
+      deletedAt: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}deleted_at']),
+      groupId: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}group_id']),
+      logicalDay: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}logical_day'])!,
+      feeling: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}feeling'])!,
+      opened: attachedDatabase.typeMapping.read(DriftSqlType.bool, data['${effectivePrefix}opened'])!,
+      at: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}at'])!,
+    );
+  }
+
+  @override
+  $UrgeRowsTable createAlias(String alias) {
+    return $UrgeRowsTable(attachedDatabase, alias);
+  }
+}
+
+class UrgeRowsCompanion extends UpdateCompanion<Urge> {
+  final Value<String> id;
+  final Value<int> createdAt;
+  final Value<int> updatedAt;
+  final Value<int> revision;
+  final Value<int?> deletedAt;
+  final Value<String?> groupId;
+  final Value<String> logicalDay;
+  final Value<String> feeling;
+  final Value<bool> opened;
+  final Value<int> at;
+  final Value<int> rowid;
+  const UrgeRowsCompanion({
+    this.id = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.revision = const Value.absent(),
+    this.deletedAt = const Value.absent(),
+    this.groupId = const Value.absent(),
+    this.logicalDay = const Value.absent(),
+    this.feeling = const Value.absent(),
+    this.opened = const Value.absent(),
+    this.at = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  UrgeRowsCompanion.insert({
+    required String id,
+    required int createdAt,
+    required int updatedAt,
+    required int revision,
+    this.deletedAt = const Value.absent(),
+    this.groupId = const Value.absent(),
+    required String logicalDay,
+    required String feeling,
+    required bool opened,
+    required int at,
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       createdAt = Value(createdAt),
+       updatedAt = Value(updatedAt),
+       revision = Value(revision),
+       logicalDay = Value(logicalDay),
+       feeling = Value(feeling),
+       opened = Value(opened),
+       at = Value(at);
+  static Insertable<Urge> custom({
+    Expression<String>? id,
+    Expression<int>? createdAt,
+    Expression<int>? updatedAt,
+    Expression<int>? revision,
+    Expression<int>? deletedAt,
+    Expression<String>? groupId,
+    Expression<String>? logicalDay,
+    Expression<String>? feeling,
+    Expression<bool>? opened,
+    Expression<int>? at,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (revision != null) 'revision': revision,
+      if (deletedAt != null) 'deleted_at': deletedAt,
+      if (groupId != null) 'group_id': groupId,
+      if (logicalDay != null) 'logical_day': logicalDay,
+      if (feeling != null) 'feeling': feeling,
+      if (opened != null) 'opened': opened,
+      if (at != null) 'at': at,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  UrgeRowsCompanion copyWith({
+    Value<String>? id,
+    Value<int>? createdAt,
+    Value<int>? updatedAt,
+    Value<int>? revision,
+    Value<int?>? deletedAt,
+    Value<String?>? groupId,
+    Value<String>? logicalDay,
+    Value<String>? feeling,
+    Value<bool>? opened,
+    Value<int>? at,
+    Value<int>? rowid,
+  }) {
+    return UrgeRowsCompanion(
+      id: id ?? this.id,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      revision: revision ?? this.revision,
+      deletedAt: deletedAt ?? this.deletedAt,
+      groupId: groupId ?? this.groupId,
+      logicalDay: logicalDay ?? this.logicalDay,
+      feeling: feeling ?? this.feeling,
+      opened: opened ?? this.opened,
+      at: at ?? this.at,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<int>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<int>(updatedAt.value);
+    }
+    if (revision.present) {
+      map['revision'] = Variable<int>(revision.value);
+    }
+    if (deletedAt.present) {
+      map['deleted_at'] = Variable<int>(deletedAt.value);
+    }
+    if (groupId.present) {
+      map['group_id'] = Variable<String>(groupId.value);
+    }
+    if (logicalDay.present) {
+      map['logical_day'] = Variable<String>(logicalDay.value);
+    }
+    if (feeling.present) {
+      map['feeling'] = Variable<String>(feeling.value);
+    }
+    if (opened.present) {
+      map['opened'] = Variable<bool>(opened.value);
+    }
+    if (at.present) {
+      map['at'] = Variable<int>(at.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('UrgeRowsCompanion(')
+          ..write('id: $id, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('revision: $revision, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('groupId: $groupId, ')
+          ..write('logicalDay: $logicalDay, ')
+          ..write('feeling: $feeling, ')
+          ..write('opened: $opened, ')
+          ..write('at: $at, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -15715,6 +16519,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $SettingRowsTable settingRows = $SettingRowsTable(this);
   late final $AreaRowsTable areaRows = $AreaRowsTable(this);
   late final $GoalRowsTable goalRows = $GoalRowsTable(this);
+  late final $SeasonRowsTable seasonRows = $SeasonRowsTable(this);
   late final $MilestoneRowsTable milestoneRows = $MilestoneRowsTable(this);
   late final $ProjectRowsTable projectRows = $ProjectRowsTable(this);
   late final $TaskRowsTable taskRows = $TaskRowsTable(this);
@@ -15731,6 +16536,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $ScreenGroupRowsTable screenGroupRows = $ScreenGroupRowsTable(this);
   late final $ScreenSampleRowsTable screenSampleRows = $ScreenSampleRowsTable(this);
   late final $ScreenPassRowsTable screenPassRows = $ScreenPassRowsTable(this);
+  late final $UrgeRowsTable urgeRows = $UrgeRowsTable(this);
   late final $BookRowsTable bookRows = $BookRowsTable(this);
   late final $BookNoteRowsTable bookNoteRows = $BookNoteRowsTable(this);
   late final $ReadingSessionRowsTable readingSessionRows = $ReadingSessionRowsTable(this);
@@ -15778,6 +16584,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     'screen_samples_group_id',
     'CREATE INDEX screen_samples_group_id ON screen_samples (group_id)',
   );
+  late final Index urgesLogicalDay = Index('urges_logical_day', 'CREATE INDEX urges_logical_day ON urges (logical_day)');
   late final Index bookNotesBookId = Index('book_notes_book_id', 'CREATE INDEX book_notes_book_id ON book_notes (book_id)');
   late final Index readingSessionsLogicalDay = Index(
     'reading_sessions_logical_day',
@@ -15799,6 +16606,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     settingRows,
     areaRows,
     goalRows,
+    seasonRows,
     milestoneRows,
     projectRows,
     taskRows,
@@ -15815,6 +16623,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     screenGroupRows,
     screenSampleRows,
     screenPassRows,
+    urgeRows,
     bookRows,
     bookNoteRows,
     readingSessionRows,
@@ -15847,6 +16656,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     focusSessionsLogicalDay,
     screenSamplesLogicalDay,
     screenSamplesGroupId,
+    urgesLogicalDay,
     bookNotesBookId,
     readingSessionsLogicalDay,
     workoutsLogicalDay,
@@ -16186,6 +16996,7 @@ typedef $$GoalRowsTableCreateCompanionBuilder = GoalRowsCompanion Function({
   Value<String?> areaId,
   required String title,
   required String why,
+  Value<String?> identity,
   required String unit,
   required GoalMode mode,
   required double startValue,
@@ -16207,6 +17018,7 @@ typedef $$GoalRowsTableUpdateCompanionBuilder = GoalRowsCompanion Function({
   Value<String?> areaId,
   Value<String> title,
   Value<String> why,
+  Value<String?> identity,
   Value<String> unit,
   Value<GoalMode> mode,
   Value<double> startValue,
@@ -16243,6 +17055,8 @@ class $$GoalRowsTableFilterComposer extends Composer<_$AppDatabase, $GoalRowsTab
   ColumnFilters<String> get title => $composableBuilder(column: $table.title, builder: (column) => ColumnFilters(column));
 
   ColumnFilters<String> get why => $composableBuilder(column: $table.why, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get identity => $composableBuilder(column: $table.identity, builder: (column) => ColumnFilters(column));
 
   ColumnFilters<String> get unit => $composableBuilder(column: $table.unit, builder: (column) => ColumnFilters(column));
 
@@ -16291,6 +17105,8 @@ class $$GoalRowsTableOrderingComposer extends Composer<_$AppDatabase, $GoalRowsT
 
   ColumnOrderings<String> get why => $composableBuilder(column: $table.why, builder: (column) => ColumnOrderings(column));
 
+  ColumnOrderings<String> get identity => $composableBuilder(column: $table.identity, builder: (column) => ColumnOrderings(column));
+
   ColumnOrderings<String> get unit => $composableBuilder(column: $table.unit, builder: (column) => ColumnOrderings(column));
 
   ColumnOrderings<String> get mode => $composableBuilder(column: $table.mode, builder: (column) => ColumnOrderings(column));
@@ -16335,6 +17151,8 @@ class $$GoalRowsTableAnnotationComposer extends Composer<_$AppDatabase, $GoalRow
   GeneratedColumn<String> get title => $composableBuilder(column: $table.title, builder: (column) => column);
 
   GeneratedColumn<String> get why => $composableBuilder(column: $table.why, builder: (column) => column);
+
+  GeneratedColumn<String> get identity => $composableBuilder(column: $table.identity, builder: (column) => column);
 
   GeneratedColumn<String> get unit => $composableBuilder(column: $table.unit, builder: (column) => column);
 
@@ -16390,6 +17208,7 @@ class $$GoalRowsTableTableManager
                 Value<String?> areaId = const Value.absent(),
                 Value<String> title = const Value.absent(),
                 Value<String> why = const Value.absent(),
+                Value<String?> identity = const Value.absent(),
                 Value<String> unit = const Value.absent(),
                 Value<GoalMode> mode = const Value.absent(),
                 Value<double> startValue = const Value.absent(),
@@ -16410,6 +17229,7 @@ class $$GoalRowsTableTableManager
                 areaId: areaId,
                 title: title,
                 why: why,
+                identity: identity,
                 unit: unit,
                 mode: mode,
                 startValue: startValue,
@@ -16432,6 +17252,7 @@ class $$GoalRowsTableTableManager
                 Value<String?> areaId = const Value.absent(),
                 required String title,
                 required String why,
+                Value<String?> identity = const Value.absent(),
                 required String unit,
                 required GoalMode mode,
                 required double startValue,
@@ -16452,6 +17273,7 @@ class $$GoalRowsTableTableManager
                 areaId: areaId,
                 title: title,
                 why: why,
+                identity: identity,
                 unit: unit,
                 mode: mode,
                 startValue: startValue,
@@ -16484,6 +17306,238 @@ typedef $$GoalRowsTableProcessedTableManager =
       $$GoalRowsTableUpdateCompanionBuilder,
       (Goal, BaseReferences<_$AppDatabase, $GoalRowsTable, Goal>),
       Goal,
+      PrefetchHooks Function()
+    >;
+typedef $$SeasonRowsTableCreateCompanionBuilder = SeasonRowsCompanion Function({
+  required String id,
+  required int createdAt,
+  required int updatedAt,
+  required int revision,
+  Value<int?> deletedAt,
+  required String title,
+  required String startDay,
+  required SeasonStatus status,
+  required List<String> goalIds,
+  Value<Map<String, Object?>?> weeks,
+  Value<int?> completedAt,
+  Value<int> rowid,
+});
+typedef $$SeasonRowsTableUpdateCompanionBuilder = SeasonRowsCompanion Function({
+  Value<String> id,
+  Value<int> createdAt,
+  Value<int> updatedAt,
+  Value<int> revision,
+  Value<int?> deletedAt,
+  Value<String> title,
+  Value<String> startDay,
+  Value<SeasonStatus> status,
+  Value<List<String>> goalIds,
+  Value<Map<String, Object?>?> weeks,
+  Value<int?> completedAt,
+  Value<int> rowid,
+});
+
+class $$SeasonRowsTableFilterComposer extends Composer<_$AppDatabase, $SeasonRowsTable> {
+  $$SeasonRowsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(column: $table.id, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get createdAt => $composableBuilder(column: $table.createdAt, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get updatedAt => $composableBuilder(column: $table.updatedAt, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get revision => $composableBuilder(column: $table.revision, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get deletedAt => $composableBuilder(column: $table.deletedAt, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get title => $composableBuilder(column: $table.title, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get startDay => $composableBuilder(column: $table.startDay, builder: (column) => ColumnFilters(column));
+
+  ColumnWithTypeConverterFilters<SeasonStatus, SeasonStatus, String> get status =>
+      $composableBuilder(column: $table.status, builder: (column) => ColumnWithTypeConverterFilters(column));
+
+  ColumnWithTypeConverterFilters<List<String>, List<String>, String> get goalIds =>
+      $composableBuilder(column: $table.goalIds, builder: (column) => ColumnWithTypeConverterFilters(column));
+
+  ColumnWithTypeConverterFilters<Map<String, Object?>?, Map<String, Object>?, String> get weeks =>
+      $composableBuilder(column: $table.weeks, builder: (column) => ColumnWithTypeConverterFilters(column));
+
+  ColumnFilters<int> get completedAt => $composableBuilder(column: $table.completedAt, builder: (column) => ColumnFilters(column));
+}
+
+class $$SeasonRowsTableOrderingComposer extends Composer<_$AppDatabase, $SeasonRowsTable> {
+  $$SeasonRowsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(column: $table.id, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get createdAt => $composableBuilder(column: $table.createdAt, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get updatedAt => $composableBuilder(column: $table.updatedAt, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get revision => $composableBuilder(column: $table.revision, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get deletedAt => $composableBuilder(column: $table.deletedAt, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get title => $composableBuilder(column: $table.title, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get startDay => $composableBuilder(column: $table.startDay, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get status => $composableBuilder(column: $table.status, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get goalIds => $composableBuilder(column: $table.goalIds, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get weeks => $composableBuilder(column: $table.weeks, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get completedAt => $composableBuilder(column: $table.completedAt, builder: (column) => ColumnOrderings(column));
+}
+
+class $$SeasonRowsTableAnnotationComposer extends Composer<_$AppDatabase, $SeasonRowsTable> {
+  $$SeasonRowsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id => $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<int> get createdAt => $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<int> get updatedAt => $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  GeneratedColumn<int> get revision => $composableBuilder(column: $table.revision, builder: (column) => column);
+
+  GeneratedColumn<int> get deletedAt => $composableBuilder(column: $table.deletedAt, builder: (column) => column);
+
+  GeneratedColumn<String> get title => $composableBuilder(column: $table.title, builder: (column) => column);
+
+  GeneratedColumn<String> get startDay => $composableBuilder(column: $table.startDay, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<SeasonStatus, String> get status =>
+      $composableBuilder(column: $table.status, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<List<String>, String> get goalIds =>
+      $composableBuilder(column: $table.goalIds, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<Map<String, Object?>?, String> get weeks =>
+      $composableBuilder(column: $table.weeks, builder: (column) => column);
+
+  GeneratedColumn<int> get completedAt => $composableBuilder(column: $table.completedAt, builder: (column) => column);
+}
+
+class $$SeasonRowsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $SeasonRowsTable,
+          Season,
+          $$SeasonRowsTableFilterComposer,
+          $$SeasonRowsTableOrderingComposer,
+          $$SeasonRowsTableAnnotationComposer,
+          $$SeasonRowsTableCreateCompanionBuilder,
+          $$SeasonRowsTableUpdateCompanionBuilder,
+          (Season, BaseReferences<_$AppDatabase, $SeasonRowsTable, Season>),
+          Season,
+          PrefetchHooks Function()
+        > {
+  $$SeasonRowsTableTableManager(_$AppDatabase db, $SeasonRowsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () => $$SeasonRowsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () => $$SeasonRowsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () => $$SeasonRowsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<int> createdAt = const Value.absent(),
+                Value<int> updatedAt = const Value.absent(),
+                Value<int> revision = const Value.absent(),
+                Value<int?> deletedAt = const Value.absent(),
+                Value<String> title = const Value.absent(),
+                Value<String> startDay = const Value.absent(),
+                Value<SeasonStatus> status = const Value.absent(),
+                Value<List<String>> goalIds = const Value.absent(),
+                Value<Map<String, Object?>?> weeks = const Value.absent(),
+                Value<int?> completedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => SeasonRowsCompanion(
+                id: id,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                revision: revision,
+                deletedAt: deletedAt,
+                title: title,
+                startDay: startDay,
+                status: status,
+                goalIds: goalIds,
+                weeks: weeks,
+                completedAt: completedAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required int createdAt,
+                required int updatedAt,
+                required int revision,
+                Value<int?> deletedAt = const Value.absent(),
+                required String title,
+                required String startDay,
+                required SeasonStatus status,
+                required List<String> goalIds,
+                Value<Map<String, Object?>?> weeks = const Value.absent(),
+                Value<int?> completedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => SeasonRowsCompanion.insert(
+                id: id,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                revision: revision,
+                deletedAt: deletedAt,
+                title: title,
+                startDay: startDay,
+                status: status,
+                goalIds: goalIds,
+                weeks: weeks,
+                completedAt: completedAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) =>
+                    (e.readTable<$SeasonRowsTable, Season>(table), BaseReferences<_$AppDatabase, $SeasonRowsTable, Season>(db, table, e)),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$SeasonRowsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $SeasonRowsTable,
+      Season,
+      $$SeasonRowsTableFilterComposer,
+      $$SeasonRowsTableOrderingComposer,
+      $$SeasonRowsTableAnnotationComposer,
+      $$SeasonRowsTableCreateCompanionBuilder,
+      $$SeasonRowsTableUpdateCompanionBuilder,
+      (Season, BaseReferences<_$AppDatabase, $SeasonRowsTable, Season>),
+      Season,
       PrefetchHooks Function()
     >;
 typedef $$MilestoneRowsTableCreateCompanionBuilder = MilestoneRowsCompanion Function({
@@ -16983,6 +18037,8 @@ typedef $$TaskRowsTableCreateCompanionBuilder = TaskRowsCompanion Function({
   required List<String> tags,
   required List<String> blockedBy,
   Value<String?> focusDay,
+  Value<String?> frogDay,
+  Value<String?> cue,
   required int postponeCount,
   required int stuckHandledAt,
   Value<int?> completedAt,
@@ -17015,6 +18071,8 @@ typedef $$TaskRowsTableUpdateCompanionBuilder = TaskRowsCompanion Function({
   Value<List<String>> tags,
   Value<List<String>> blockedBy,
   Value<String?> focusDay,
+  Value<String?> frogDay,
+  Value<String?> cue,
   Value<int> postponeCount,
   Value<int> stuckHandledAt,
   Value<int?> completedAt,
@@ -17084,6 +18142,10 @@ class $$TaskRowsTableFilterComposer extends Composer<_$AppDatabase, $TaskRowsTab
 
   ColumnFilters<String> get focusDay => $composableBuilder(column: $table.focusDay, builder: (column) => ColumnFilters(column));
 
+  ColumnFilters<String> get frogDay => $composableBuilder(column: $table.frogDay, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get cue => $composableBuilder(column: $table.cue, builder: (column) => ColumnFilters(column));
+
   ColumnFilters<int> get postponeCount => $composableBuilder(column: $table.postponeCount, builder: (column) => ColumnFilters(column));
 
   ColumnFilters<int> get stuckHandledAt => $composableBuilder(column: $table.stuckHandledAt, builder: (column) => ColumnFilters(column));
@@ -17150,6 +18212,10 @@ class $$TaskRowsTableOrderingComposer extends Composer<_$AppDatabase, $TaskRowsT
   ColumnOrderings<String> get blockedBy => $composableBuilder(column: $table.blockedBy, builder: (column) => ColumnOrderings(column));
 
   ColumnOrderings<String> get focusDay => $composableBuilder(column: $table.focusDay, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get frogDay => $composableBuilder(column: $table.frogDay, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get cue => $composableBuilder(column: $table.cue, builder: (column) => ColumnOrderings(column));
 
   ColumnOrderings<int> get postponeCount => $composableBuilder(column: $table.postponeCount, builder: (column) => ColumnOrderings(column));
 
@@ -17221,6 +18287,10 @@ class $$TaskRowsTableAnnotationComposer extends Composer<_$AppDatabase, $TaskRow
 
   GeneratedColumn<String> get focusDay => $composableBuilder(column: $table.focusDay, builder: (column) => column);
 
+  GeneratedColumn<String> get frogDay => $composableBuilder(column: $table.frogDay, builder: (column) => column);
+
+  GeneratedColumn<String> get cue => $composableBuilder(column: $table.cue, builder: (column) => column);
+
   GeneratedColumn<int> get postponeCount => $composableBuilder(column: $table.postponeCount, builder: (column) => column);
 
   GeneratedColumn<int> get stuckHandledAt => $composableBuilder(column: $table.stuckHandledAt, builder: (column) => column);
@@ -17281,6 +18351,8 @@ class $$TaskRowsTableTableManager
                 Value<List<String>> tags = const Value.absent(),
                 Value<List<String>> blockedBy = const Value.absent(),
                 Value<String?> focusDay = const Value.absent(),
+                Value<String?> frogDay = const Value.absent(),
+                Value<String?> cue = const Value.absent(),
                 Value<int> postponeCount = const Value.absent(),
                 Value<int> stuckHandledAt = const Value.absent(),
                 Value<int?> completedAt = const Value.absent(),
@@ -17312,6 +18384,8 @@ class $$TaskRowsTableTableManager
                 tags: tags,
                 blockedBy: blockedBy,
                 focusDay: focusDay,
+                frogDay: frogDay,
+                cue: cue,
                 postponeCount: postponeCount,
                 stuckHandledAt: stuckHandledAt,
                 completedAt: completedAt,
@@ -17345,6 +18419,8 @@ class $$TaskRowsTableTableManager
                 required List<String> tags,
                 required List<String> blockedBy,
                 Value<String?> focusDay = const Value.absent(),
+                Value<String?> frogDay = const Value.absent(),
+                Value<String?> cue = const Value.absent(),
                 required int postponeCount,
                 required int stuckHandledAt,
                 Value<int?> completedAt = const Value.absent(),
@@ -17376,6 +18452,8 @@ class $$TaskRowsTableTableManager
                 tags: tags,
                 blockedBy: blockedBy,
                 focusDay: focusDay,
+                frogDay: frogDay,
+                cue: cue,
                 postponeCount: postponeCount,
                 stuckHandledAt: stuckHandledAt,
                 completedAt: completedAt,
@@ -17890,6 +18968,7 @@ typedef $$HabitRowsTableCreateCompanionBuilder = HabitRowsCompanion Function({
   required List<int> days,
   required int perWeek,
   required String cue,
+  Value<String?> identity,
   required String unit,
   required double target,
   required double minTarget,
@@ -17918,6 +18997,7 @@ typedef $$HabitRowsTableUpdateCompanionBuilder = HabitRowsCompanion Function({
   Value<List<int>> days,
   Value<int> perWeek,
   Value<String> cue,
+  Value<String?> identity,
   Value<String> unit,
   Value<double> target,
   Value<double> minTarget,
@@ -17971,6 +19051,8 @@ class $$HabitRowsTableFilterComposer extends Composer<_$AppDatabase, $HabitRowsT
   ColumnFilters<int> get perWeek => $composableBuilder(column: $table.perWeek, builder: (column) => ColumnFilters(column));
 
   ColumnFilters<String> get cue => $composableBuilder(column: $table.cue, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get identity => $composableBuilder(column: $table.identity, builder: (column) => ColumnFilters(column));
 
   ColumnFilters<String> get unit => $composableBuilder(column: $table.unit, builder: (column) => ColumnFilters(column));
 
@@ -18032,6 +19114,8 @@ class $$HabitRowsTableOrderingComposer extends Composer<_$AppDatabase, $HabitRow
 
   ColumnOrderings<String> get cue => $composableBuilder(column: $table.cue, builder: (column) => ColumnOrderings(column));
 
+  ColumnOrderings<String> get identity => $composableBuilder(column: $table.identity, builder: (column) => ColumnOrderings(column));
+
   ColumnOrderings<String> get unit => $composableBuilder(column: $table.unit, builder: (column) => ColumnOrderings(column));
 
   ColumnOrderings<double> get target => $composableBuilder(column: $table.target, builder: (column) => ColumnOrderings(column));
@@ -18091,6 +19175,8 @@ class $$HabitRowsTableAnnotationComposer extends Composer<_$AppDatabase, $HabitR
   GeneratedColumn<int> get perWeek => $composableBuilder(column: $table.perWeek, builder: (column) => column);
 
   GeneratedColumn<String> get cue => $composableBuilder(column: $table.cue, builder: (column) => column);
+
+  GeneratedColumn<String> get identity => $composableBuilder(column: $table.identity, builder: (column) => column);
 
   GeneratedColumn<String> get unit => $composableBuilder(column: $table.unit, builder: (column) => column);
 
@@ -18154,6 +19240,7 @@ class $$HabitRowsTableTableManager
                 Value<List<int>> days = const Value.absent(),
                 Value<int> perWeek = const Value.absent(),
                 Value<String> cue = const Value.absent(),
+                Value<String?> identity = const Value.absent(),
                 Value<String> unit = const Value.absent(),
                 Value<double> target = const Value.absent(),
                 Value<double> minTarget = const Value.absent(),
@@ -18181,6 +19268,7 @@ class $$HabitRowsTableTableManager
                 days: days,
                 perWeek: perWeek,
                 cue: cue,
+                identity: identity,
                 unit: unit,
                 target: target,
                 minTarget: minTarget,
@@ -18210,6 +19298,7 @@ class $$HabitRowsTableTableManager
                 required List<int> days,
                 required int perWeek,
                 required String cue,
+                Value<String?> identity = const Value.absent(),
                 required String unit,
                 required double target,
                 required double minTarget,
@@ -18237,6 +19326,7 @@ class $$HabitRowsTableTableManager
                 days: days,
                 perWeek: perWeek,
                 cue: cue,
+                identity: identity,
                 unit: unit,
                 target: target,
                 minTarget: minTarget,
@@ -20922,6 +22012,217 @@ typedef $$ScreenPassRowsTableProcessedTableManager =
       $$ScreenPassRowsTableUpdateCompanionBuilder,
       (ScreenPass, BaseReferences<_$AppDatabase, $ScreenPassRowsTable, ScreenPass>),
       ScreenPass,
+      PrefetchHooks Function()
+    >;
+typedef $$UrgeRowsTableCreateCompanionBuilder = UrgeRowsCompanion Function({
+  required String id,
+  required int createdAt,
+  required int updatedAt,
+  required int revision,
+  Value<int?> deletedAt,
+  Value<String?> groupId,
+  required String logicalDay,
+  required String feeling,
+  required bool opened,
+  required int at,
+  Value<int> rowid,
+});
+typedef $$UrgeRowsTableUpdateCompanionBuilder = UrgeRowsCompanion Function({
+  Value<String> id,
+  Value<int> createdAt,
+  Value<int> updatedAt,
+  Value<int> revision,
+  Value<int?> deletedAt,
+  Value<String?> groupId,
+  Value<String> logicalDay,
+  Value<String> feeling,
+  Value<bool> opened,
+  Value<int> at,
+  Value<int> rowid,
+});
+
+class $$UrgeRowsTableFilterComposer extends Composer<_$AppDatabase, $UrgeRowsTable> {
+  $$UrgeRowsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(column: $table.id, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get createdAt => $composableBuilder(column: $table.createdAt, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get updatedAt => $composableBuilder(column: $table.updatedAt, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get revision => $composableBuilder(column: $table.revision, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get deletedAt => $composableBuilder(column: $table.deletedAt, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get groupId => $composableBuilder(column: $table.groupId, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get logicalDay => $composableBuilder(column: $table.logicalDay, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get feeling => $composableBuilder(column: $table.feeling, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<bool> get opened => $composableBuilder(column: $table.opened, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get at => $composableBuilder(column: $table.at, builder: (column) => ColumnFilters(column));
+}
+
+class $$UrgeRowsTableOrderingComposer extends Composer<_$AppDatabase, $UrgeRowsTable> {
+  $$UrgeRowsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(column: $table.id, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get createdAt => $composableBuilder(column: $table.createdAt, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get updatedAt => $composableBuilder(column: $table.updatedAt, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get revision => $composableBuilder(column: $table.revision, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get deletedAt => $composableBuilder(column: $table.deletedAt, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get groupId => $composableBuilder(column: $table.groupId, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get logicalDay => $composableBuilder(column: $table.logicalDay, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get feeling => $composableBuilder(column: $table.feeling, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<bool> get opened => $composableBuilder(column: $table.opened, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get at => $composableBuilder(column: $table.at, builder: (column) => ColumnOrderings(column));
+}
+
+class $$UrgeRowsTableAnnotationComposer extends Composer<_$AppDatabase, $UrgeRowsTable> {
+  $$UrgeRowsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id => $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<int> get createdAt => $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<int> get updatedAt => $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  GeneratedColumn<int> get revision => $composableBuilder(column: $table.revision, builder: (column) => column);
+
+  GeneratedColumn<int> get deletedAt => $composableBuilder(column: $table.deletedAt, builder: (column) => column);
+
+  GeneratedColumn<String> get groupId => $composableBuilder(column: $table.groupId, builder: (column) => column);
+
+  GeneratedColumn<String> get logicalDay => $composableBuilder(column: $table.logicalDay, builder: (column) => column);
+
+  GeneratedColumn<String> get feeling => $composableBuilder(column: $table.feeling, builder: (column) => column);
+
+  GeneratedColumn<bool> get opened => $composableBuilder(column: $table.opened, builder: (column) => column);
+
+  GeneratedColumn<int> get at => $composableBuilder(column: $table.at, builder: (column) => column);
+}
+
+class $$UrgeRowsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $UrgeRowsTable,
+          Urge,
+          $$UrgeRowsTableFilterComposer,
+          $$UrgeRowsTableOrderingComposer,
+          $$UrgeRowsTableAnnotationComposer,
+          $$UrgeRowsTableCreateCompanionBuilder,
+          $$UrgeRowsTableUpdateCompanionBuilder,
+          (Urge, BaseReferences<_$AppDatabase, $UrgeRowsTable, Urge>),
+          Urge,
+          PrefetchHooks Function()
+        > {
+  $$UrgeRowsTableTableManager(_$AppDatabase db, $UrgeRowsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () => $$UrgeRowsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () => $$UrgeRowsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () => $$UrgeRowsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<int> createdAt = const Value.absent(),
+                Value<int> updatedAt = const Value.absent(),
+                Value<int> revision = const Value.absent(),
+                Value<int?> deletedAt = const Value.absent(),
+                Value<String?> groupId = const Value.absent(),
+                Value<String> logicalDay = const Value.absent(),
+                Value<String> feeling = const Value.absent(),
+                Value<bool> opened = const Value.absent(),
+                Value<int> at = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => UrgeRowsCompanion(
+                id: id,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                revision: revision,
+                deletedAt: deletedAt,
+                groupId: groupId,
+                logicalDay: logicalDay,
+                feeling: feeling,
+                opened: opened,
+                at: at,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required int createdAt,
+                required int updatedAt,
+                required int revision,
+                Value<int?> deletedAt = const Value.absent(),
+                Value<String?> groupId = const Value.absent(),
+                required String logicalDay,
+                required String feeling,
+                required bool opened,
+                required int at,
+                Value<int> rowid = const Value.absent(),
+              }) => UrgeRowsCompanion.insert(
+                id: id,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                revision: revision,
+                deletedAt: deletedAt,
+                groupId: groupId,
+                logicalDay: logicalDay,
+                feeling: feeling,
+                opened: opened,
+                at: at,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable<$UrgeRowsTable, Urge>(table), BaseReferences<_$AppDatabase, $UrgeRowsTable, Urge>(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$UrgeRowsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $UrgeRowsTable,
+      Urge,
+      $$UrgeRowsTableFilterComposer,
+      $$UrgeRowsTableOrderingComposer,
+      $$UrgeRowsTableAnnotationComposer,
+      $$UrgeRowsTableCreateCompanionBuilder,
+      $$UrgeRowsTableUpdateCompanionBuilder,
+      (Urge, BaseReferences<_$AppDatabase, $UrgeRowsTable, Urge>),
+      Urge,
       PrefetchHooks Function()
     >;
 typedef $$BookRowsTableCreateCompanionBuilder = BookRowsCompanion Function({
@@ -25174,6 +26475,7 @@ class $AppDatabaseManager {
   $$SettingRowsTableTableManager get settingRows => $$SettingRowsTableTableManager(_db, _db.settingRows);
   $$AreaRowsTableTableManager get areaRows => $$AreaRowsTableTableManager(_db, _db.areaRows);
   $$GoalRowsTableTableManager get goalRows => $$GoalRowsTableTableManager(_db, _db.goalRows);
+  $$SeasonRowsTableTableManager get seasonRows => $$SeasonRowsTableTableManager(_db, _db.seasonRows);
   $$MilestoneRowsTableTableManager get milestoneRows => $$MilestoneRowsTableTableManager(_db, _db.milestoneRows);
   $$ProjectRowsTableTableManager get projectRows => $$ProjectRowsTableTableManager(_db, _db.projectRows);
   $$TaskRowsTableTableManager get taskRows => $$TaskRowsTableTableManager(_db, _db.taskRows);
@@ -25190,6 +26492,7 @@ class $AppDatabaseManager {
   $$ScreenGroupRowsTableTableManager get screenGroupRows => $$ScreenGroupRowsTableTableManager(_db, _db.screenGroupRows);
   $$ScreenSampleRowsTableTableManager get screenSampleRows => $$ScreenSampleRowsTableTableManager(_db, _db.screenSampleRows);
   $$ScreenPassRowsTableTableManager get screenPassRows => $$ScreenPassRowsTableTableManager(_db, _db.screenPassRows);
+  $$UrgeRowsTableTableManager get urgeRows => $$UrgeRowsTableTableManager(_db, _db.urgeRows);
   $$BookRowsTableTableManager get bookRows => $$BookRowsTableTableManager(_db, _db.bookRows);
   $$BookNoteRowsTableTableManager get bookNoteRows => $$BookNoteRowsTableTableManager(_db, _db.bookNoteRows);
   $$ReadingSessionRowsTableTableManager get readingSessionRows => $$ReadingSessionRowsTableTableManager(_db, _db.readingSessionRows);

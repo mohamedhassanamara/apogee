@@ -8,6 +8,8 @@ import '../../core/ui.dart';
 import '../../data/read/views.dart';
 import '../../domain/entities/entities.dart';
 import '../../domain/time/day.dart';
+import '../../domain/goals/season.dart';
+import '../season/season_page.dart';
 import '../today/launch.dart';
 
 final weekProvider = FutureProvider.autoDispose.family<WeekView, String>((ref, week) {
@@ -101,7 +103,11 @@ class _ReviewPageState extends ConsumerState<ReviewPage> {
       ],
     );
     final (String title, String subtitle, Widget child) = switch (step) {
-      0 => (tr('Your week'), '${dayMini(week)} – ${dayMini(Day.add(week, 6))}', v == null ? const Skeleton(height: 280) : _Numbers(v)),
+      0 => (
+        tr('Your week'),
+        '${dayMini(week)} – ${dayMini(Day.add(week, 6))}',
+        v == null ? const Skeleton(height: 280) : _Numbers(v, week),
+      ),
       1 => (tr('What went well?'), tr('Small things count.'), write(wins, tr('Wins'), tr('I am glad that…'), v?.wins ?? const [])),
       2 => (
         tr('What did not work?'),
@@ -145,11 +151,13 @@ class _ReviewPageState extends ConsumerState<ReviewPage> {
 }
 
 class _Numbers extends ConsumerWidget {
-  const _Numbers(this.v);
+  const _Numbers(this.v, this.week);
   final WeekView v;
+  final String week;
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final names = ref.watch(areaMapProvider);
+    final names = ref.watch(areaMapProvider), season = ref.watch(seasonProvider).value;
+    final n = season == null ? 0 : SeasonEngine.weekOf(season.season, week), score = season?.scores[n];
     String mins(num m) => durationText(m.round());
     String? compare(String k, String Function(num) f) => v.before == null ? null : tr('{v} the week before', {'v': f(v.before![k]!)});
     final tiles = [
@@ -183,6 +191,14 @@ class _Numbers extends ConsumerWidget {
                 Expanded(child: AppCard(child: tiles[i + 1])),
               ],
             ),
+          ),
+        ],
+        if (score != null && score.planned > 0) ...[
+          const SizedBox(height: Space.md),
+          Notice(
+            tr('Season, week {n}: {score}, {p}%.', {'n': n, 'score': scoreText(score), 'p': (score.share! * 100).round()}),
+            tone: score.strong ? NoticeTone.success : NoticeTone.calm,
+            icon: score.strong ? LucideIcons.star : LucideIcons.orbit,
           ),
         ],
         if (v.reclaimedMin >= 1) ...[

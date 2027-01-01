@@ -22,22 +22,25 @@ class AppShell extends ConsumerWidget {
     ];
     return Scaffold(
       body: shell,
-      floatingActionButton: Pressable(
-        onTap: () {
-          Feedbacks.light();
-          showCapture(context);
-        },
-        semanticLabel: tr('Quick capture'),
-        scale: 0.92,
-        child: Container(
-          width: 58,
-          height: 58,
-          decoration: BoxDecoration(
-            color: c.primary,
-            borderRadius: BorderRadius.circular(Radii.lg),
-            boxShadow: [BoxShadow(color: c.scrim.withValues(alpha: 0.28), blurRadius: 16, offset: const Offset(0, 5))],
+      floatingActionButton: Anchor(
+        'shell.plus',
+        child: Pressable(
+          onTap: () {
+            Feedbacks.light();
+            showCapture(context);
+          },
+          semanticLabel: tr('Quick capture'),
+          scale: 0.92,
+          child: Container(
+            width: 58,
+            height: 58,
+            decoration: BoxDecoration(
+              color: c.primary,
+              borderRadius: BorderRadius.circular(Radii.lg),
+              boxShadow: [BoxShadow(color: c.scrim.withValues(alpha: 0.28), blurRadius: 16, offset: const Offset(0, 5))],
+            ),
+            child: Icon(LucideIcons.plus, color: c.onPrimary, size: 26),
           ),
-          child: Icon(LucideIcons.plus, color: c.onPrimary, size: 26),
         ),
       ),
       bottomNavigationBar: Column(

@@ -425,6 +425,8 @@ class MissionServer {
   Map<String, Object?>? visible(String type, Map<String, Object?> json) {
     final spec = entitySpecs[type]!;
     if (spec.internal) return null;
+    // What was behind an urge is nobody else's business, not even that there was one.
+    if (type == 'urge') return null;
     if (!showHealth && (type == 'sleepLog' || type == 'workout') && json['source'] == DataSource.health.name) return null;
     return showNotes ? json : publicJson(json, spec);
   }

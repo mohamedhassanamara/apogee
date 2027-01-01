@@ -17,9 +17,11 @@ import 'entity_commands.dart';
 import 'game_commands.dart';
 import 'habit_commands.dart';
 import 'import_commands.dart';
+import 'learn_commands.dart';
 import 'calendar_commands.dart';
 import 'rule_commands.dart';
 import 'screen_commands.dart';
+import 'season_commands.dart';
 import 'server_commands.dart';
 import 'session_commands.dart';
 import 'setup_commands.dart';
@@ -76,10 +78,12 @@ class AppCommands {
       registerSessions,
       registerBody,
       registerScreen,
+      registerSeasons,
       registerGame,
       registerImport,
       registerServer,
       registerSetup,
+      registerLearn,
       registerRules,
       registerCalendar,
     ]) {

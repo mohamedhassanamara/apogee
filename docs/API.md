@@ -35,9 +35,9 @@ All paths start with `/api/v1`.
 | GET | `/pair/<id>` | Has the phone answered? Public |
 | GET | `/live` | WebSocket with every change |
 | DELETE | `/session` | Disconnect this browser for good |
-| POST | `/stop` | End Mission Control, so the phone may be locked while the Focus Wall carries on alone |
+| POST | `/stop` | End Mission Control, so the phone may be locked while a session on the laptop carries on alone |
 | GET | `/bootstrap` | Everything the dashboard needs at the start |
-| GET | `/state` | Day, settings, station, sleep average |
+| GET | `/state` | Day, settings (with the finished practices and the usual focus length), station, the running season, identities, sleep average |
 | GET | `/entities/<type>` | All entries of one type |
 | GET | `/entities/<type>/<id>` | One entry |
 | POST | `/entities/<type>` | Create: `{data, id?, opId?}` |
@@ -71,14 +71,15 @@ The answer holds `opId`, `value`, `label` (what happened, in words), `changes`, 
 
 | Area | Commands |
 |---|---|
-| Tasks and plan | `task.create`, `task.capture`, `task.paste`, `task.complete`, `task.drop`, `task.reopen`, `task.schedule`, `task.duplicate`, `task.status`, `task.focus`, `task.stuck`, `plan.apply`, `calendar.import` |
+| Tasks and plan | `task.create`, `task.capture`, `task.paste`, `task.complete`, `task.drop`, `task.reopen`, `task.schedule`, `task.duplicate`, `task.status`, `task.focus`, `task.frog`, `task.prepare`, `task.stuck`, `plan.apply`, `calendar.import` |
 | Goals | `goal.create`, `goal.status`, `milestone.set` |
 | Habits | `habit.create`, `habit.update`, `habit.log`, `habit.skip`, `habit.clear`, `habit.archive` |
 | Routines | `routine.save`, `routine.start`, `routine.pause`, `routine.resume`, `routine.extend`, `routine.next`, `routine.abandon` |
 | Focus and work | `focus.start`, `focus.pause`, `focus.resume`, `focus.extend`, `focus.finish`, `focus.cancel`, `focus.sync`, `work.start`, `work.stop`, `work.log` |
 | Screen time without measuring | `screen.manual` |
 | Body and books | `sleep.plan`, `sleep.shift`, `sleep.stopShift`, `sleep.log`, `workout.log`, `book.create`, `book.status`, `reading.log` |
-| Day and review | `checkin.morning`, `checkin.evening`, `day.lowPower`, `review.save` |
+| Day and review | `learn.done`, `learn.offer`, `checkin.morning`, `checkin.evening`, `day.lowPower`, `review.save` |
+| Seasons | `season.start`, `season.update`, `season.finish`, `season.end` |
 | Game | `shop.buy`, `shop.equip`, `reward.save`, `reward.delete`, `station.arrange` |
 | Rules and import | `rule.save`, `ai.import` |
 | General | `entity.create`, `entity.update`, `entity.updateMany`, `entity.delete`, `entity.restore`, `settings.set`, `undo` |

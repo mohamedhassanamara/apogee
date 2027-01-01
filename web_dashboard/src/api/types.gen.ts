@@ -6,6 +6,8 @@ export type Energy = 'low' | 'medium' | 'high';
 export const energyValues: Energy[] = ['low', 'medium', 'high'];
 export type GoalStatus = 'active' | 'paused' | 'done' | 'dropped';
 export const goalStatusValues: GoalStatus[] = ['active', 'paused', 'done', 'dropped'];
+export type SeasonStatus = 'active' | 'done' | 'ended';
+export const seasonStatusValues: SeasonStatus[] = ['active', 'done', 'ended'];
 export type GoalMode = 'manual' | 'milestones' | 'tasks';
 export const goalModeValues: GoalMode[] = ['manual', 'milestones', 'tasks'];
 export type ProjectStatus = 'active' | 'paused' | 'done';
@@ -68,6 +70,7 @@ export interface Goal extends Base {
   areaId: string | null;
   title: string;
   why: string;
+  identity: string | null;
   unit: string;
   mode: GoalMode;
   startValue: number;
@@ -78,6 +81,14 @@ export interface Goal extends Base {
   status: GoalStatus;
   completedAt: number | null;
   sortOrder: number;
+}
+export interface Season extends Base {
+  title: string;
+  startDay: string;
+  status: SeasonStatus;
+  goalIds: string[];
+  weeks: Record<string, unknown> | null;
+  completedAt: number | null;
 }
 export interface Milestone extends Base {
   goalId: string;
@@ -116,6 +127,8 @@ export interface Task extends Base {
   tags: string[];
   blockedBy: string[];
   focusDay: string | null;
+  frogDay: string | null;
+  cue: string | null;
   postponeCount: number;
   stuckHandledAt: number;
   completedAt: number | null;
@@ -150,6 +163,7 @@ export interface Habit extends Base {
   days: number[];
   perWeek: number;
   cue: string;
+  identity: string | null;
   unit: string;
   target: number;
   minTarget: number;
@@ -269,6 +283,13 @@ export interface ScreenPass extends Base {
   minutes: number;
   reason: string;
   grantedAt: number;
+}
+export interface Urge extends Base {
+  groupId: string | null;
+  logicalDay: string;
+  feeling: string;
+  opened: boolean;
+  at: number;
 }
 export interface Book extends Base {
   title: string;
@@ -412,6 +433,7 @@ export interface LedgerEntry extends Base {
 export interface EntityMap {
   area: Area;
   goal: Goal;
+  season: Season;
   milestone: Milestone;
   project: Project;
   task: Task;
@@ -428,6 +450,7 @@ export interface EntityMap {
   screenGroup: ScreenGroup;
   screenSample: ScreenSample;
   screenPass: ScreenPass;
+  urge: Urge;
   book: Book;
   bookNote: BookNote;
   readingSession: ReadingSession;
@@ -446,4 +469,4 @@ export interface EntityMap {
   ledgerEntry: LedgerEntry;
 }
 export type EntityName = keyof EntityMap;
-export const entityNames: EntityName[] = ['area', 'goal', 'milestone', 'project', 'task', 'subtask', 'timeBlock', 'habit', 'habitLog', 'routine', 'routineStep', 'routineRun', 'sleepPlan', 'sleepLog', 'focusSession', 'screenGroup', 'screenSample', 'screenPass', 'book', 'bookNote', 'readingSession', 'workout', 'workSession', 'checkIn', 'review', 'quest', 'stationModule', 'shopItem', 'achievement', 'daySummary', 'savedView', 'rule', 'ruleRun', 'ledgerEntry'];
+export const entityNames: EntityName[] = ['area', 'goal', 'season', 'milestone', 'project', 'task', 'subtask', 'timeBlock', 'habit', 'habitLog', 'routine', 'routineStep', 'routineRun', 'sleepPlan', 'sleepLog', 'focusSession', 'screenGroup', 'screenSample', 'screenPass', 'urge', 'book', 'bookNote', 'readingSession', 'workout', 'workSession', 'checkIn', 'review', 'quest', 'stationModule', 'shopItem', 'achievement', 'daySummary', 'savedView', 'rule', 'ruleRun', 'ledgerEntry'];

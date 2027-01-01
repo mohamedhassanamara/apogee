@@ -17,7 +17,7 @@ class ShopPage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final items = ref.watch(shopProvider).value ?? const <ShopItem>[], coins = ref.watch(stationProvider).value?.coins ?? 0;
-    List<ShopItem> of(ShopKind k) => items.where((i) => i.kind == k).toList();
+    List<ShopItem> of(ShopKind k) => items.where((i) => i.kind == k && (i.custom || i.price > 0 || i.owned)).toList();
     final rewards = of(ShopKind.reward);
     return AppPage(
       title: tr('Shop'),

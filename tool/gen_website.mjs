@@ -1,6 +1,9 @@
 // Fills website/ from the sources of the app, so page and app never look different.
 //   node tool/gen_website.mjs                       drawings, colours, fonts, icon
-//   node tool/gen_website.mjs APP_SHOTS WEB_SHOTS    also the pictures (needs cwebp), see "App shots" and "Dashboard shots" in README
+//   node tool/gen_website.mjs APP WEB LEARN          also the pictures (needs cwebp). The folders come from:
+//     SHOTS=APP flutter test test/ui/screens/
+//     cd web_dashboard && SHOTS=WEB npx playwright test shots
+//     SHOTS=LEARN flutter test test/ui/tutorial_skip1_test.dart test/ui/tutorial_skip2_test.dart test/ui/tutorial_skip3_test.dart
 import { execFileSync } from 'node:child_process';
 import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 
@@ -40,7 +43,7 @@ copyFileSync('design/icon.svg', 'website/icon.svg');
 for (const f of ['bricolage-grotesque-latin-wght-normal', 'figtree-latin-wght-normal']) copyFileSync(`web_dashboard/public/fonts/${f}.woff2`, `website/fonts/${f}.woff2`);
 for (const f of ['BricolageGrotesque-OFL', 'Figtree-OFL']) copyFileSync(`docs/licenses/${f}.txt`, `website/fonts/${f}.txt`);
 
-const [app, web] = process.argv.slice(2);
+const [app, web, learn] = process.argv.slice(2);
 if (app && web) {
   mkdirSync('website/img', { recursive: true });
   const webp = (from, to, w, q) => execFileSync('cwebp', ['-quiet', '-q', String(q), '-resize', String(w), '0', from, '-o', `website/img/${to}.webp`]);
@@ -49,3 +52,4 @@ if (app && web) {
   webp(`${app}/entry-large-dark/m2-pair.png`, 'phone-pair', 600, 84);
   for (const n of ['planner', 'insights', 'goals', 'routines', 'station', 'wall-running', 'board']) webp(`${web}/desktop-1920-dark/${n}.png`, `desk-${n}`, 1600, 80);
 }
+if (learn) for (const [i, n] of ['flight-2', 'flight-3', 'station-1'].entries()) execFileSync('cwebp', ['-quiet', '-q', '84', '-resize', '600', '0', `${learn}/${n}.png`, '-o', `website/img/phone-learn-${i + 1}.webp`]);

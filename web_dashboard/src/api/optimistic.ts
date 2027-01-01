@@ -14,7 +14,7 @@ export const newTask = (id: string, d: Partial<Task>): Task => ({
   id, createdAt: Date.now(), updatedAt: Date.now(), revision: 0, deletedAt: null,
   title: '', notes: '', areaId: null, projectId: null, goalId: null, status: d.scheduledDay || d.projectId ? 'todo' : 'inbox', priority: 0,
   estimateMin: null, actualMin: 0, energy: null, dueDay: null, scheduledDay: null, scheduledMin: null, locked: false, recurrence: null, seriesId: null,
-  tags: [], blockedBy: [], focusDay: null, postponeCount: 0, stuckHandledAt: 0, completedAt: null, completedDay: null, sortOrder: Date.now() / 1000, ...d,
+  tags: [], blockedBy: [], focusDay: null, frogDay: null, cue: null, postponeCount: 0, stuckHandledAt: 0, completedAt: null, completedDay: null, sortOrder: Date.now() / 1000, ...d,
 });
 
 /**

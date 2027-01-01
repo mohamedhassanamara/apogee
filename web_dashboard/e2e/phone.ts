@@ -61,7 +61,7 @@ export async function pair(page: Page, phone: Phone, host = 'localhost', how: 'o
 export const test = base.extend<{ phone: Phone; options: string[]; problems: string[] }>({
   options: [[], { option: true }],
   phone: async ({ options }, use, info) => {
-    const phone = await Phone.start(21000 + info.parallelIndex * 100 + info.workerIndex * 7 + (info.retry ? 50 : 0), options);
+    const phone = await Phone.start(Number(process.env.E2E_PORT ?? 21000) + info.parallelIndex * 100 + info.workerIndex * 7 + (info.retry ? 50 : 0), options);
     await use(phone);
     phone.stop();
   },

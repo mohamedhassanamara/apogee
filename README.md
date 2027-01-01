@@ -6,6 +6,8 @@ by a calm space station that grows with what you finish.
 **Mission Control** is the special part. The iPhone serves a full desktop workspace to any laptop on the same network. There is no cloud,
 no account and no tracking. Everything stays on the phone.
 
+**Learn** explains the station by flying it: 25 practices on the phone and 12 on the laptop use the real screens with sample data.
+
 | | |
 |---|---|
 | ![Today](docs/screenshots/iphone-large-light/today.png) | ![Station](docs/screenshots/iphone-large-dark/station.png) |
@@ -103,7 +105,7 @@ dart run tool/dev_server.dart --demo
 Browser tests run against that server:
 
 ```bash
-cd web_dashboard && npm install && npx playwright install chromium && npx playwright test connection workspaces plus
+cd web_dashboard && npm install && npx playwright install chromium && npx playwright test
 ```
 
 After changing the dashboard, `tool/build_dashboard.sh` puts the finished files into the app.
@@ -126,4 +128,5 @@ repository on GitHub and choose Settings › Pages › Source › **GitHub Actio
 | [docs/SCREEN_TIME.md](docs/SCREEN_TIME.md) | Full and Lite, Apple's approval, what iOS allows |
 | [docs/API.md](docs/API.md) | The API between phone and laptop |
 | [docs/DECISIONS.md](docs/DECISIONS.md) | Why things are the way they are |
+| [docs/WORDS.md](docs/WORDS.md) | One name per thing |
 | [docs/screenshots](docs/screenshots) | App and dashboard in light and dark |

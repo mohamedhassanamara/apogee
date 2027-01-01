@@ -384,13 +384,22 @@ class Notice extends StatelessWidget {
 
 enum NoticeTone { calm, warning, success, danger }
 
+/// The navigator that full pages and sheets open on. A tutorial has its own, so nothing it opens can reach the real app.
+class AppRoot extends InheritedWidget {
+  const AppRoot({super.key, required this.navigator, required super.child});
+  final GlobalKey<NavigatorState> navigator;
+  static BuildContext of(BuildContext context) =>
+      context.getInheritedWidgetOfExactType<AppRoot>()?.navigator.currentContext ?? Navigator.of(context, rootNavigator: true).context;
+  @override
+  bool updateShouldNotify(AppRoot old) => old.navigator != navigator;
+}
+
 /// Bottom sheet with a grabber, title and keyboard padding.
 Future<T?> showAppSheet<T>(BuildContext context, {String? title, required WidgetBuilder builder, bool scroll = true}) =>
     showModalBottomSheet<T>(
-      context: context,
+      context: AppRoot.of(context),
       isScrollControlled: true,
       useSafeArea: true,
-      useRootNavigator: true,
       sheetAnimationStyle: AnimationStyle(duration: Motion.emphasized, reverseDuration: Motion.standard, curve: Motion.curveEmphasized),
       builder: (context) {
         final body = Padding(
@@ -459,9 +468,12 @@ Future<bool> confirm(
 
 final GlobalKey<ScaffoldMessengerState> messengerKey = GlobalKey();
 
+/// Messages of a tutorial stay inside it, and disappear with it.
+final GlobalKey<ScaffoldMessengerState> practiceMessengerKey = GlobalKey();
+
 /// Short message with an optional action (usually Undo).
 void toast(String message, {String? action, VoidCallback? onAction}) {
-  final m = messengerKey.currentState;
+  final m = practiceMessengerKey.currentState ?? messengerKey.currentState;
   if (m == null) return;
   final context = m.context;
   m

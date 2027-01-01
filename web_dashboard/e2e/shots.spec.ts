@@ -4,6 +4,7 @@ import { pair, test } from './phone';
 const places = ['bridge', 'planner', 'tasks', 'routines', 'insights', 'goals', 'review', 'wall', 'station', 'rules', 'import', 'print', 'data'];
 test.skip(!process.env.SHOTS, 'only on request');
 test.use({ options: ['--demo'] });
+test.setTimeout(120000);
 for (const [w, h] of [[1280, 800], [1920, 1080]] as const) {
   for (const theme of ['dark', 'light'] as const) {
     test(`${w} ${theme}`, async ({ page, phone }) => {

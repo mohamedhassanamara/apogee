@@ -45,6 +45,10 @@ enum Metric {
   rewardsBought,
   perfectDays,
   tasksPlanned,
+  frogs,
+  steps,
+  seasons,
+  comebackDays,
 }
 
 class QuestContext {
@@ -178,6 +182,15 @@ abstract final class QuestMaker {
     ];
     return options[_seed(weekStart) % options.length];
   }
+
+  static const comeback = QuestDraft(
+    'comeback',
+    Metric.steps,
+    1,
+    Msg('One small thing today'),
+    xp: Economy.comebackXp,
+    kind: QuestKind.comeback,
+  );
 
   /// The Drift has 15% of a baseline week as health. Without screen data The Backlog takes its place.
   static QuestDraft boss(QuestContext c) {

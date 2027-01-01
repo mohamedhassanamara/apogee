@@ -5,7 +5,8 @@ import { tr } from '../i18n';
 import { isOpen } from '../lib/plan';
 import { Dialog } from '../ui';
 import { habitDue } from '../workspaces/Bridge';
-import type { PlaceInfo } from './App';
+import { Shortcuts } from '../workspaces/Learn';
+import type { PlaceInfo } from './places';
 import { go, setUi, toggleTheme, useUi, wish } from './nav';
 
 interface Entry { id: string; group: string; title: string; icon: LucideIcon; hint?: string; run: () => void }
@@ -66,7 +67,7 @@ export function Palette({ places }: { places: PlaceInfo[] }) {
   useEffect(() => { list.current?.querySelector('[aria-selected=true]')?.scrollIntoView({ block: 'nearest' }); }, [i, shown]);
   const pick = (e: Entry | undefined) => { if (!e) return; close(); e.run(); };
   return (
-    <Dialog className="pal" onClose={close}>
+    <Dialog className="pal" tour="palette" onClose={close}>
       <input autoFocus role="combobox" aria-expanded aria-controls="pal" aria-activedescendant={shown[i] && `pal-${shown[i].id}`} aria-label={tr('Search and commands')} placeholder={tr('Search tasks or type a command')} value={q} onChange={(e) => { setQ(e.target.value); setAt(0); }}
         onKeyDown={(e) => { if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); setAt((i + (e.key === 'ArrowDown' ? 1 : -1) + shown.length) % Math.max(1, shown.length)); } if (e.key === 'Enter') { e.preventDefault(); pick(shown[i]); } }} />
       <ul id="pal" role="listbox" ref={list} aria-label={tr('Results')}>
@@ -80,17 +81,18 @@ export function Palette({ places }: { places: PlaceInfo[] }) {
   );
 }
 
-export function Keys() {
-  const groups: [string, [string, string][]][] = [
+export const shortcuts = (): [string, [string, string][]][] => [
     [tr('Everywhere'), [['⌘K / Ctrl K', tr('Search and commands')], ['N', tr('New task')], ['⌘Z / Ctrl Z', tr('Undo, up to 20 steps')], ['1 – 9, 0', tr('Switch workspace')], ['?', tr('This list')], ['Esc', tr('Close what is on top')]]],
     [tr('Task Workbench'), [['J / K', tr('Next and previous task')], ['Shift J / K', tr('Extend the selection')], ['Space', tr('Select')], ['⌘A / Ctrl A', tr('Select all')], ['Enter', tr('Open details')], ['E', tr('Rename')], ['X', tr('Complete')], ['T', tr('Plan for today')], ['/', tr('Search')], ['⌘V / Ctrl V', tr('Paste a list of tasks')], ['Delete', tr('Move to trash')]]],
     [tr('Week Planner, on a selected item'), [['↑ ↓', tr('Move by 15 minutes')], ['← →', tr('Move to another day')], ['Shift ↑ ↓', tr('Shorter or longer')], ['D', tr('Duplicate')], ['L', tr('Lock or unlock')], ['X', tr('Complete')], ['Enter', tr('Open details')], ['Delete', tr('Back to the backlog')], [tr('Alt and drag'), tr('Copy')], [tr('Double click'), tr('New at this time')]]],
     [tr('Goal Map, on a milestone'), [['← →', tr('Move by a day')], ['Shift ← →', tr('Move by a week')], ['Enter', tr('Open details')]]],
     [tr('Other'), [['Alt ↑ ↓', tr('Move a routine step')], ['← →', tr('Move a card on the board')]]],
-  ];
+];
+
+export function Keys() {
   return (
-    <Dialog title={tr('Keyboard shortcuts')} className="wide" onClose={() => setUi({ dialog: null })}>
-      <div className="keys">{groups.map(([g, l]) => <section key={g}><h3 className="muted">{g}</h3>{l.map(([k, t]) => <div key={k + t} className="row between"><span>{t}</span><kbd>{k}</kbd></div>)}</section>)}</div>
+    <Dialog tour="keys" title={tr('Keyboard shortcuts')} className="wide" onClose={() => setUi({ dialog: null })}>
+      <Shortcuts />
     </Dialog>
   );
 }

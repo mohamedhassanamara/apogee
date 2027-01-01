@@ -1,5 +1,5 @@
 import type { Msg } from '../i18n';
-import type { EntityMap, EntityName, Quest, StationModule } from './types.gen';
+import type { EntityMap, EntityName, Quest, Season, StationModule } from './types.gen';
 
 export interface Change {
   type: EntityName;
@@ -18,10 +18,13 @@ export interface StationState {
   modules: (StationModule & { level: number; dim: boolean; title: string; hint: string })[];
   quests: Quest[];
 }
+/** The running season. `week` is 0 before the start and 13 when the twelve weeks are over. */
+export interface SeasonState { season: Season; week: number; endDay: string; strong: number; strongNeeded: number; scores: Record<string, { planned: number; done: number; strong: boolean }> }
 export interface PhoneState {
   today: string; now: number; utcOffsetMin: number; dayStartMin: number;
-  settings: { peak: string; workStart: number; workEnd: number; workDays: number[]; bufferMin: number; dayStartMin: number; accent: string };
+  settings: { peak: string; workStart: number; workEnd: number; workDays: number[]; bufferMin: number; dayStartMin: number; accent: string; learned: string[]; offered: string[]; tipDay: string; firstDay: string; focusMin: number; openLimit: number; stepAsked: string[] };
   ageBand: string; notesVisible: boolean; healthVisible: boolean;
+  season: SeasonState | null; identities: { name: string; week: number; total: number }[];
   station: StationState; reclaimedWeekMin: number;
   sleep: { nights: number; averageMin: number; consistency: number | null; shortfallMin: number } | null;
 }
@@ -69,7 +72,12 @@ export class ApiError extends Error {
   }
 }
 
+/** Practices answer here themselves, so nothing they do can leave the browser. */
+let pretend: ((method: string, path: string, body: unknown) => Promise<unknown>) | null = null;
+export const pretendPhone = (f: typeof pretend) => { pretend = f; };
+
 export async function api<T>(method: string, path: string, body?: unknown, patience = 15000): Promise<T> {
+  if (pretend) return pretend(method, path, body) as Promise<T>;
   const stop = new AbortController();
   const timer = setTimeout(() => stop.abort(), patience);
   let r: Response;

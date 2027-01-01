@@ -90,21 +90,24 @@ class GoalPage extends ConsumerWidget {
         if (g.milestones.isEmpty)
           Text(tr('Milestones are the stops on the way. Three to five work well.'), style: context.t.secondary)
         else
-          RowGroup(
-            children: [
-              for (final m in g.milestones)
-                ListRow(
-                  leading: CheckCircle(
-                    done: m.doneAt != null,
-                    label: m.title,
-                    onTap: () => ref.act('milestone.set', {'id': m.id, 'done': m.doneAt == null}),
+          Anchor(
+            'goal.milestones',
+            child: RowGroup(
+              children: [
+                for (final m in g.milestones)
+                  ListRow(
+                    leading: CheckCircle(
+                      done: m.doneAt != null,
+                      label: m.title,
+                      onTap: () => ref.act('milestone.set', {'id': m.id, 'done': m.doneAt == null}),
+                    ),
+                    title: m.title,
+                    strike: m.doneAt != null,
+                    detail: m.dueDay == null ? null : dayMini(m.dueDay!),
+                    onTap: () => _milestone(context, ref, goal, m, 0),
                   ),
-                  title: m.title,
-                  strike: m.doneAt != null,
-                  detail: m.dueDay == null ? null : dayMini(m.dueDay!),
-                  onTap: () => _milestone(context, ref, goal, m, 0),
-                ),
-            ],
+              ],
+            ),
           ),
         if (projects.isNotEmpty) ...[
           SectionHeader(tr('Projects')),
@@ -308,6 +311,7 @@ class GoalEditPage extends ConsumerStatefulWidget {
 class _GoalEditPageState extends ConsumerState<GoalEditPage> {
   final title = TextEditingController(),
       why = TextEditingController(),
+      identity = TextEditingController(),
       start = TextEditingController(text: '0'),
       target = TextEditingController(),
       unit = TextEditingController();
@@ -324,6 +328,7 @@ class _GoalEditPageState extends ConsumerState<GoalEditPage> {
     if (g != null) {
       title.text = g.title;
       why.text = g.why;
+      identity.text = g.identity ?? '';
       unit.text = g.unit;
       start.text = plain(g.startValue).replaceAll(',', '');
       target.text = plain(g.targetValue).replaceAll(',', '');
@@ -335,7 +340,7 @@ class _GoalEditPageState extends ConsumerState<GoalEditPage> {
 
   @override
   void dispose() {
-    for (final c in [title, why, start, target, unit, ...stops]) {
+    for (final c in [title, why, identity, start, target, unit, ...stops]) {
       c.dispose();
     }
     super.dispose();
@@ -348,7 +353,12 @@ class _GoalEditPageState extends ConsumerState<GoalEditPage> {
       return toastError(tr('Enter a start and a different target number'));
     final router = GoRouter.of(context);
     final data = {
-      'title': title.text.trim(), 'why': why.text.trim(), 'mode': mode.name, 'deadline': deadline, 'areaId': area, //
+      'title': title.text.trim(),
+      'why': why.text.trim(),
+      'identity': identity.text.trim().isEmpty ? null : identity.text.trim(),
+      'mode': mode.name,
+      'deadline': deadline,
+      'areaId': area, //
       if (mode == GoalMode.manual) ...{'startValue': num0(start), 'targetValue': num0(target), 'unit': unit.text.trim()},
     };
     final r = old != null
@@ -393,6 +403,8 @@ class _GoalEditPageState extends ConsumerState<GoalEditPage> {
           maxLines: 3,
           minLines: 1,
         ),
+        const SizedBox(height: Space.md),
+        AppField(controller: identity, label: tr('Who does it make you?'), hint: tr('I am a runner'), maxLength: 80),
         SectionHeader(tr('How do you measure it?')),
         SegmentedTabs<GoalMode>(
           options: {GoalMode.milestones: tr('Milestones'), GoalMode.manual: tr('Number'), GoalMode.tasks: tr('Tasks')},

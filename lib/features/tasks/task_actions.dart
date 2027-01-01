@@ -1,12 +1,14 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 
 import '../../app/actions.dart';
 import '../../app/providers.dart';
 import '../../core/ui.dart';
 import '../../domain/entities/entities.dart';
 import '../../domain/time/day.dart';
+import '../focus/start.dart';
+import '../today/ready.dart' show frogIcon, isFrog;
 import 'pickers.dart';
+import 'stuck.dart';
 
 Future<void> showReschedule(BuildContext context, WidgetRef ref, Task t) async {
   final app = ref.app;
@@ -35,7 +37,14 @@ Future<void> showTaskMenu(BuildContext context, WidgetRef ref, Task t) {
       );
       return RowGroup(
         children: [
-          if (open) row(LucideIcons.timer, tr('Focus on this'), () => context.go('/focus?task=${t.id}')),
+          if (open)
+            row(
+              LucideIcons.play,
+              tr('Start, {time}', {'time': durationText(focusLength(ref, t))}),
+              () => startFocusOn(context, ref, task: t),
+            ),
+          if (open) row(LucideIcons.feather, tr('Just 5 minutes'), () => startFocusOn(context, ref, task: t, min: smallStart)),
+          if (open) row(LucideIcons.lifeBuoy, tr('I\'m stuck'), () => showStuck(context, ref, t)),
           if (open)
             row(
               LucideIcons.star,
@@ -47,6 +56,12 @@ Future<void> showTaskMenu(BuildContext context, WidgetRef ref, Task t) {
                   if (!isFocus) t.id,
                 ],
               }),
+            ),
+          if (open)
+            row(
+              frogIcon,
+              isFrog(t, today) ? tr('Not the frog any more') : tr('Make it the frog today'),
+              () => act(app, 'task.frog', {'id': t.id, 'on': !isFrog(t, today)}),
             ),
           if (open && t.scheduledDay != today)
             row(LucideIcons.sun, tr('Do it today'), () => act(app, 'task.schedule', {'id': t.id, 'day': today})),

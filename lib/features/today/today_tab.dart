@@ -3,7 +3,6 @@ import 'package:go_router/go_router.dart';
 
 import '../../app/actions.dart';
 import '../../app/format.dart';
-import '../../app/introduction.dart';
 import '../../app/providers.dart';
 import '../../core/ui.dart';
 import '../../data/commands/task_commands.dart' show maxPriorities;
@@ -11,13 +10,19 @@ import '../../data/read/now.dart';
 import '../../domain/entities/entities.dart';
 import '../../domain/time/day.dart';
 import '../game/juno.dart';
+import '../focus/start.dart';
 import '../habits/habits_view.dart';
+import '../learn/training_card.dart';
 import '../routines/routine_pages.dart';
 import '../settings/notifications_page.dart';
 import '../tasks/capture.dart';
 import '../tasks/day_view.dart';
 import '../tasks/plan_tab.dart';
+import '../season/season_page.dart';
 import '../tasks/task_row.dart';
+import 'comeback.dart';
+import 'heavy_week.dart';
+import 'ready.dart';
 
 String greeting(int minute) => minute < 720 ? tr('Good morning') : (minute < 1080 ? tr('Good afternoon') : tr('Good evening'));
 
@@ -59,6 +64,12 @@ class TodayTab extends ConsumerWidget {
                     onTap: () => context.go('/station'),
                   ),
                 AppIconButton(
+                  LucideIcons.graduationCap,
+                  color: context.c.textMuted,
+                  label: tr('Learn'),
+                  onTap: () => context.push('/learn'),
+                ),
+                AppIconButton(
                   low ? LucideIcons.batteryLow : LucideIcons.batteryMedium,
                   color: low ? context.c.warningText : context.c.textMuted,
                   label: low ? tr('Low-power day is on') : tr('Low-power day'),
@@ -67,17 +78,20 @@ class TodayTab extends ConsumerWidget {
               ],
             ),
             const SizedBox(height: Space.lg),
-            const NowCard(),
+            const Anchor('today.card', child: NowCard()),
+            const ComebackCard(),
+            const SeasonCard(onlyWhenOver: true),
             const JunoCard(),
             const HeavyWeekCard(),
-            const IntroductionCard(),
+            const TrainingCard(),
             if (low)
               Padding(
                 padding: const EdgeInsets.only(top: Space.md),
                 child: Notice(tr('Low-power day: minimum versions count in full for your streak.'), icon: LucideIcons.batteryLow),
               ),
             const IgnoredReminder(),
-            const Priorities(),
+            const Anchor('today.priorities', child: Priorities()),
+            const AlsoToday(),
             if (plan != null) ...[
               SectionHeader(
                 tr('Coming up'),
@@ -87,7 +101,7 @@ class TodayTab extends ConsumerWidget {
                   context.go('/plan');
                 },
               ),
-              Timeline(plan, showNow: true, compact: true),
+              Anchor('today.coming', child: Timeline(plan, showNow: true, compact: true)),
               if (plan.capacity.overMin > 0) ...[const SizedBox(height: Space.md), CapacityCard(plan)],
             ],
             if (due.isNotEmpty) ...[
@@ -99,8 +113,9 @@ class TodayTab extends ConsumerWidget {
                   context.go('/plan');
                 },
               ),
-              HabitGroup(due),
+              Anchor('today.habits', child: HabitGroup(due)),
             ],
+            const InboxPeek(),
             if (groups.isNotEmpty) ...[
               SectionHeader(tr('Social media today'), action: tr('Details'), onAction: () => context.push('/screentime')),
               BudgetCard(groups),
@@ -142,7 +157,14 @@ class NowCard extends ConsumerWidget {
     final focusTask = n.focus?.taskId == null ? null : ref.watch(taskProvider(n.focus!.taskId!)).value;
     Widget button(String l, IconData i, VoidCallback f, {bool tonal = false}) =>
         AppButton(l, icon: i, onTap: f, kind: tonal ? ButtonKind.tonal : ButtonKind.primary);
-    Widget focusOn(Task t) => button(tr('Start'), LucideIcons.play, () => context.go('/focus?task=${t.id}'));
+    Widget focusOn(Task t) => Anchor(
+      'today.start',
+      child: button(
+        tr('Start, {time}', {'time': durationText(focusLength(ref, t))}),
+        LucideIcons.play,
+        () => startFocusOn(context, ref, task: t),
+      ),
+    );
     Widget done(Task t) => button(tr('Done'), LucideIcons.check, () => act(app, 'task.complete', {'id': t.id}), tonal: true);
     final (String label, String title, String detail, List<Widget> actions) = switch (n.kind) {
       NowKind.focus => (
@@ -211,6 +233,8 @@ class NowCard extends ConsumerWidget {
       ),
     };
     final c = context.c;
+    final doing = t != null && const {NowKind.task, NowKind.suggestion, NowKind.later}.contains(n.kind);
+    final frog = doing && isFrog(t, ref.watch(todayProvider));
     return AnimatedContainer(
       duration: Motion.of(context, Motion.standard),
       padding: const EdgeInsets.all(Space.xl),
@@ -225,7 +249,14 @@ class NowCard extends ConsumerWidget {
             key: ValueKey('${n.kind}-${t?.id}-${s?.id}-${n.run?.id}'),
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text(label, style: context.t.label.copyWith(color: c.primaryText)),
+              Row(
+                children: [
+                  if (frog) ...[Icon(frogIcon, size: 17, color: c.primaryText), const SizedBox(width: Space.xs)],
+                  Expanded(
+                    child: Text(frog ? tr('Your frog, first thing') : label, style: context.t.label.copyWith(color: c.primaryText)),
+                  ),
+                ],
+              ),
               const SizedBox(height: Space.sm),
               Text(title, style: context.t.headline.copyWith(fontSize: 26), maxLines: 3, overflow: TextOverflow.ellipsis),
               if (detail.isNotEmpty)
@@ -233,12 +264,14 @@ class NowCard extends ConsumerWidget {
                   padding: const EdgeInsets.only(top: Space.xs),
                   child: Text(detail, style: context.t.secondary),
                 ),
+              if (doing) NextStepLines(t),
               const SizedBox(height: Space.xl),
               Row(
                 children: [
                   for (final (i, a) in actions.indexed) ...[if (i > 0) const SizedBox(width: Space.sm), Expanded(child: a)],
                 ],
               ),
+              if (doing) ...[const SizedBox(height: Space.md), HardStart(t)],
             ],
           ),
         ),
@@ -271,10 +304,63 @@ class Priorities extends ConsumerWidget {
         if (list.isEmpty)
           AppCard(
             onTap: () => choosePriorities(context, ref),
-            child: Text(tr('Pick up to three things that would make today a good day.'), style: context.t.secondary),
+            child: Text(
+              tr('Pick up to three things that would make today a good day. One of them is your frog: it goes first.'),
+              style: context.t.secondary,
+            ),
           )
         else
           TaskGroup(list),
+      ],
+    );
+  }
+}
+
+/// Planned for today without a time and not a priority. A new task for today is visible the moment it is saved.
+class AlsoToday extends ConsumerWidget {
+  const AlsoToday({super.key});
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final today = ref.watch(todayProvider);
+    final list = [
+      for (final t in ref.watch(dayPlanProvider(today)).value?.untimed ?? const <Task>[])
+        if (t.focusDay == null && t.status == TaskStatus.todo) t,
+    ];
+    if (list.isEmpty) return const SizedBox();
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        SectionHeader(
+          tr('Also today'),
+          action: list.length > 5 ? tr('All {n}', {'n': list.length}) : null,
+          onAction: list.length > 5 ? () => context.go('/plan?view=today') : null,
+        ),
+        TaskGroup(list.take(5).toList()),
+      ],
+    );
+  }
+}
+
+/// The newest things that were only written down, so nothing seems to vanish after saving.
+class InboxPeek extends ConsumerWidget {
+  const InboxPeek({super.key});
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final list = ref.watch(taskListProvider(TaskFilter.inbox)).value ?? const <Task>[];
+    if (list.isEmpty) return const SizedBox();
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        SectionHeader(
+          tr('Inbox {n}', {'n': list.length}),
+          action: tr('Sort'),
+          onAction: () {
+            ref.read(planSectionProvider.notifier).go(PlanSection.tasks);
+            ref.read(taskFilterProvider.notifier).go(TaskFilter.inbox);
+            context.go('/plan');
+          },
+        ),
+        Anchor('today.inbox', child: TaskGroup(list.take(3).toList())),
       ],
     );
   }
@@ -294,16 +380,16 @@ Future<void> choosePriorities(BuildContext context, WidgetRef ref) => showAppShe
   context,
   title: tr('Up to three priorities'),
   builder: (sheet) => _PriorityPicker(
-    onSave: (ids) {
+    onSave: (ids, frog) {
       Navigator.pop(sheet);
-      ref.act('task.focus', {'ids': ids});
+      ref.act('task.focus', {'ids': ids, 'frog': frog});
     },
   ),
 );
 
 class _PriorityPicker extends ConsumerStatefulWidget {
   const _PriorityPicker({required this.onSave});
-  final ValueChanged<List<String>> onSave;
+  final void Function(List<String> ids, String? frog) onSave;
   @override
   ConsumerState<_PriorityPicker> createState() => _PriorityPickerState();
 }
@@ -313,19 +399,39 @@ class _PriorityPickerState extends ConsumerState<_PriorityPicker> {
     for (final t in ref.read(prioritiesProvider).value ?? const <Task>[])
       if (t.status != TaskStatus.done) t.id,
   ];
+  late String? frog = currentFrog(ref);
   @override
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
-      PriorityList(ids: ids, onChanged: (v) => setState(() => ids = v)),
+      PriorityList(
+        ids: ids,
+        frog: frog,
+        onFrog: (v) => setState(() => frog = v),
+        onChanged: (v) => setState(() {
+          ids = v;
+          frog = nextFrog(v, frog);
+        }),
+      ),
       const SizedBox(height: Space.lg),
-      AppButton(tr('Save'), onTap: () => widget.onSave(ids)),
+      AppButton(tr('Save'), onTap: () => widget.onSave(ids, frog)),
     ],
   );
 }
 
+String? currentFrog(WidgetRef ref) {
+  final today = ref.read(todayProvider);
+  return ref.read(prioritiesProvider).value?.where((t) => t.status != TaskStatus.done && isFrog(t, today)).firstOrNull?.id;
+}
+
+/// The first choice becomes the frog. When it leaves the list, the next one takes its place.
+String? nextFrog(List<String> ids, String? frog) => ids.contains(frog) ? frog : ids.firstOrNull;
+
+/// With [onFrog] every chosen task can be made the frog.
 class PriorityList extends ConsumerWidget {
-  const PriorityList({super.key, required this.ids, required this.onChanged, this.limit = 12});
+  const PriorityList({super.key, required this.ids, required this.onChanged, this.limit = 12, this.frog, this.onFrog});
+  final String? frog;
+  final ValueChanged<String>? onFrog;
   final List<String> ids;
   final ValueChanged<List<String>> onChanged;
   final int limit;
@@ -357,6 +463,23 @@ class PriorityList extends ConsumerWidget {
                     if (t.estimateMin != null) durationText(t.estimateMin!),
                     if (t.status == TaskStatus.inbox) tr('Inbox'),
                   ].join('  ·  '),
+                  trailing: onFrog == null || !ids.contains(t.id)
+                      ? null
+                      : Anchor(
+                          'priorities.frog',
+                          child: AppChip(
+                            tr('Frog'),
+                            icon: frogIcon,
+                            selected: t.id == frog,
+                            semanticLabel: t.id == frog
+                                ? tr('{title} is your frog', {'title': t.title})
+                                : tr('Make {title} the frog', {'title': t.title}),
+                            onTap: () {
+                              Feedbacks.select();
+                              onFrog!(t.id);
+                            },
+                          ),
+                        ),
                   onTap: () => flip(t),
                 ),
             ],

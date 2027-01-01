@@ -23,9 +23,9 @@ const open = async (page: Page) => { await page.evaluate(() => { location.hash =
 test('continue without the phone: timer, sound, break, a second session, then everything arrives', async ({ page, phone }) => {
   await pair(page, phone);
   const day = await page.evaluate(async () => (await (await fetch('/api/v1/state')).json()).today as string);
-  const t = await phone.run('task.create', { data: { title: 'Essay', scheduledDay: day } });
+  const t = await phone.run('task.create', { data: { title: 'Write the essay', scheduledDay: day } });
   const wall = await open(page);
-  await wall.getByLabel('Task').selectOption({ label: 'Essay' });
+  await wall.getByLabel('Task').selectOption({ label: 'Write the essay' });
   await wall.getByRole('button', { name: /^25/ }).click();
   await expect(wall.getByRole('timer')).toHaveText(/^(25:00|24:5\d)$/);
   await wall.getByRole('button', { name: 'Continue without phone' }).click();

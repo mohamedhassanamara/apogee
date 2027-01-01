@@ -1,47 +1,19 @@
-import { CalendarRange, ChartSpline, Command, Gauge, HardDriveDownload, Keyboard, ListChecks, Map as MapIcon, MoonStar, NotebookPen, Plus, Printer, Repeat, Satellite, Sparkles, Sun, Timer, Zap } from 'lucide-react';
-import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
+import { Command, Keyboard, MoonStar, Plus, Sun } from 'lucide-react';
+import { useEffect, useMemo, useState } from 'react';
 import { exportQueue, retryNow, undoLast, useApp } from '../api/store';
 import { tr } from '../i18n';
 import { downloadFile } from '../lib/id';
 import { layerOpen, typing } from '../ui';
-import { Bridge } from '../workspaces/Bridge';
-import { Data } from '../workspaces/Data';
-import { StationDesigner } from '../workspaces/Designer';
-import { GoalMap } from '../workspaces/GoalMap';
-import { Import } from '../workspaces/Import';
-import { Planner } from '../workspaces/Planner';
-import { PrintWeek } from '../workspaces/Print';
-import { Routines } from '../workspaces/Routines';
-import { RuleBuilder } from '../workspaces/Rules';
-import { Tasks } from '../workspaces/Tasks';
-import { FocusWall } from '../workspaces/Wall';
+import { Offer } from '../learn/Offer';
+import { Ask } from './Begin';
 import { Capture } from './Capture';
 import { Bell, Celebrations, Conflicts, Decision, Toasts } from './Layers';
-import { go, setUi, toggleTheme, usePlace, useUi, type Place } from './nav';
+import { go, setUi, toggleTheme, usePlace, useUi } from './nav';
 import { Pair } from './Pair';
+import { Stuck } from './Stuck';
+import { places } from './places';
 import { Keys, Palette } from './Palette';
 import { TaskDrawer } from './TaskDrawer';
-
-// The chart library is the largest part, so it only loads with its workspace.
-const ReviewWorkshop = lazy(() => import('../workspaces/Review').then((m) => ({ default: m.ReviewWorkshop })));
-const InsightsLab = lazy(() => import('../workspaces/Insights').then((m) => ({ default: m.InsightsLab })));
-
-export interface PlaceInfo { id: Place; title: string; icon: typeof Gauge; key?: string; flush?: boolean; gap?: boolean; view: () => React.ReactNode }
-export const places = (): PlaceInfo[] => [
-  { id: 'bridge', title: tr('Bridge'), icon: Gauge, key: '1', view: () => <Bridge /> },
-  { id: 'planner', title: tr('Week Planner'), icon: CalendarRange, key: '2', flush: true, view: () => <Planner /> },
-  { id: 'tasks', title: tr('Task Workbench'), icon: ListChecks, key: '3', flush: true, view: () => <Tasks /> },
-  { id: 'routines', title: tr('Routine Studio'), icon: Repeat, key: '4', view: () => <Routines /> },
-  { id: 'insights', title: tr('Insights Lab'), icon: ChartSpline, key: '5', view: () => <Suspense fallback={null}><InsightsLab /></Suspense> },
-  { id: 'goals', title: tr('Goal Map'), icon: MapIcon, key: '6', view: () => <GoalMap /> },
-  { id: 'review', title: tr('Review Workshop'), icon: NotebookPen, key: '7', view: () => <Suspense fallback={null}><ReviewWorkshop /></Suspense> },
-  { id: 'wall', title: tr('Focus Wall'), icon: Timer, key: '8', flush: true, view: () => <FocusWall /> },
-  { id: 'station', title: tr('Station Designer'), icon: Satellite, key: '9', view: () => <StationDesigner /> },
-  { id: 'rules', title: tr('Rule Builder'), icon: Zap, key: '0', gap: true, view: () => <RuleBuilder /> },
-  { id: 'import', title: tr('AI plan import'), icon: Sparkles, view: () => <Import /> },
-  { id: 'print', title: tr('Printable week'), icon: Printer, view: () => <PrintWeek /> },
-  { id: 'data', title: tr('Data and browser'), icon: HardDriveDownload, view: () => <Data /> },
-];
 
 export function App() {
   return <><Bell /><Workspace /></>;
@@ -83,7 +55,7 @@ function Workspace() {
       <nav className="rail" aria-label={tr('Workspaces')}>
         <div className="brand"><img src="./icon.svg" alt="" /><span>{tr('Mission Control')}</span></div>
         {all.map((p) => (
-          <button type="button" key={p.id} className={p.gap ? 'nav gap' : 'nav'} aria-current={p.id === here.id ? 'page' : undefined} onClick={() => go(p.id)} title={p.title}>
+          <button type="button" key={p.id} className={p.gap ? 'nav gap' : 'nav'} aria-current={p.id === here.id ? 'page' : undefined} onClick={() => go(p.id)} title={p.title} data-tour={`nav.${p.id}`}>
             <p.icon size={18} /><span>{p.title}</span>{p.key && <kbd>{p.key}</kbd>}
           </button>
         ))}
@@ -92,13 +64,14 @@ function Workspace() {
         <header className="top">
           <h1 className="grow">{here.title}</h1>
           <Status />
-          <button type="button" className="btn quiet icon" aria-label={tr('Search and commands')} title={tr('Search and commands')} onClick={() => setUi({ dialog: 'palette' })}><Command size={17} /></button>
-          <button type="button" className="btn quiet icon" aria-label={tr('Keyboard shortcuts')} title={tr('Keyboard shortcuts')} onClick={() => setUi({ dialog: 'keys' })}><Keyboard size={17} /></button>
+          <button type="button" className="btn quiet icon" aria-label={tr('Search and commands')} title={tr('Search and commands')} onClick={() => setUi({ dialog: 'palette' })} data-tour="top.search"><Command size={17} /></button>
+          <button type="button" className="btn quiet icon" data-tour="top.keys" aria-label={tr('Keyboard shortcuts')} title={tr('Keyboard shortcuts')} onClick={() => setUi({ dialog: 'keys' })}><Keyboard size={17} /></button>
           <button type="button" className="btn quiet icon" aria-label={tr('Change theme')} title={tr('Change theme')} onClick={toggleTheme}><Sun size={17} /></button>
-          <button type="button" className="btn primary" onClick={() => setUi({ dialog: 'capture' })}><Plus size={17} />{tr('New task')}</button>
+          <button type="button" className="btn primary" onClick={() => setUi({ dialog: 'capture' })} data-tour="top.new"><Plus size={17} />{tr('New task')}</button>
         </header>
         <div className="col" style={{ minHeight: 0, gap: 0 }}>
           <Offline onConnect={() => setDoor(true)} />
+          <Offer place={here.id} />
           <main className={here.flush ? 'page flush grow' : 'page grow'} key={here.id}>{here.view()}</main>
         </div>
       </div>
@@ -106,6 +79,8 @@ function Workspace() {
       {ui.dialog === 'palette' && <Palette places={all} />}
       {ui.dialog === 'keys' && <Keys />}
       {ui.task && <TaskDrawer id={ui.task} />}
+      {ui.stuck && <Stuck id={ui.stuck} />}
+      {ui.ask && <Ask key={ui.ask.task + ui.ask.why} a={ui.ask} />}
       <Conflicts /><Decision /><Toasts /><Celebrations />
     </div>
   );
@@ -121,7 +96,7 @@ function Offline({ onConnect }: { onConnect: () => void }) {
   const c = useApp((s) => s.connection), n = useApp((s) => s.pending.length + s.wall.length), trusted = useApp((s) => s.browser?.trusted);
   if (c === 'online' || c === 'starting') return null;
   return (
-    <div className="banner" role="status">
+    <div className="banner" role="status" data-tour="offline">
       <MoonStar size={18} />
       <span className="grow">
         {c === 'unpaired' ? tr('The phone is back. It has to allow this browser again.') : c === 'stopped' ? tr('Mission Control was closed on the phone. Launch it again to reconnect.') : tr('Phone is asleep, open Apogee to reconnect.')}{' '}

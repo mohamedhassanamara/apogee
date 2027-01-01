@@ -81,7 +81,10 @@ class SleepPage extends ConsumerWidget {
           ),
         ],
         if (shifting) ...[const SizedBox(height: Space.md), _ShiftCard(p, today)],
-        SectionHeader(tr('Last 14 nights'), action: tr('Log a night'), onAction: () => editNight(context, ref, today)),
+        Anchor(
+          'sleep.nights',
+          child: SectionHeader(tr('Last 14 nights'), action: tr('Log a night'), onAction: () => editNight(context, ref, today)),
+        ),
         AppCard(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -133,12 +136,15 @@ class SleepPage extends ConsumerWidget {
         SectionHeader(tr('Plan')),
         RowGroup(
           children: [
-            ListRow(
-              icon: LucideIcons.sun,
-              title: tr('Wake up'),
-              detail: shifting ? tr('Goal of the running shift') : tr('On workdays'),
-              trailing: _Value(hhmm(p.wakeMin)),
-              onTap: shifting ? null : () => _wake(context, ref, p),
+            Anchor(
+              'sleep.wake',
+              child: ListRow(
+                icon: LucideIcons.sun,
+                title: tr('Wake up'),
+                detail: shifting ? tr('Goal of the running shift') : tr('On workdays'),
+                trailing: _Value(hhmm(p.wakeMin)),
+                onTap: shifting ? null : () => _wake(context, ref, p),
+              ),
             ),
             ListRow(
               icon: LucideIcons.coffee,
@@ -189,7 +195,7 @@ class SleepPage extends ConsumerWidget {
           Notice(trMsg(warning), icon: LucideIcons.scale, tone: NoticeTone.warning),
         ],
         SectionHeader(tr('Alarm')),
-        const AlarmSection(),
+        const Anchor('sleep.alarm', child: AlarmSection()),
         const SizedBox(height: Space.lg),
         Text(
           tr('Apogee helps you keep regular hours. It does not diagnose anything and does not replace medical advice.'),

@@ -2,11 +2,10 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../app/actions.dart';
-import '../../app/introduction.dart';
 import '../../app/mission_service.dart';
 import '../../app/providers.dart';
 import '../../core/ui.dart';
+import '../../domain/content/tutorials.gen.dart';
 import '../../domain/time/day.dart';
 import '../../server/mission_server.dart';
 
@@ -14,7 +13,8 @@ class MeTab extends ConsumerWidget {
   const MeTab({super.key});
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final sleep = ref.watch(sleepStatsProvider).value, open = ref.watch(openPartsProvider);
+    final sleep = ref.watch(sleepStatsProvider).value, learned = ref.watch(settingsProvider).strings('learned');
+    final lessons = tutorials.where((t) => t.phone).toList();
     Widget row(IconData i, String t, String path, [String? d]) =>
         ListRow(icon: i, title: t, detail: d, chevron: true, onTap: () => context.push(path));
     return AppPage(
@@ -22,6 +22,20 @@ class MeTab extends ConsumerWidget {
       title: tr('Me'),
       children: [
         const _MissionCard(),
+        const SizedBox(height: Space.md),
+        RowGroup(
+          children: [
+            row(
+              LucideIcons.graduationCap,
+              tr('Learn'),
+              '/learn',
+              tr('{done} of {total} practices done', {
+                'done': lessons.where((t) => learned.contains(t.id)).length,
+                'total': lessons.length,
+              }),
+            ),
+          ],
+        ),
         SectionHeader(tr('Life')),
         RowGroup(
           children: [
@@ -31,38 +45,18 @@ class MeTab extends ConsumerWidget {
               '/sleep',
               sleep == null ? tr('Plan, alarm and nights') : tr('{time} on average', {'time': durationText(sleep.averageMin)}),
             ),
-            if (open.contains('books')) row(LucideIcons.bookOpen, tr('Reading'), '/books', tr('Library, pace and notes')),
-            if (open.contains('sport')) row(LucideIcons.dumbbell, tr('Sport'), '/sport', tr('Workouts and weekly target')),
-            if (open.contains('screentime'))
-              row(LucideIcons.smartphone, tr('Screen time'), '/screentime', tr('Budgets, blocks and time won back')),
-            if (open.contains('work')) row(LucideIcons.briefcase, tr('Work'), '/work', tr('Sessions, hours and shutdown')),
+            row(LucideIcons.bookOpen, tr('Reading'), '/books', tr('Library, pace and notes')),
+            row(LucideIcons.dumbbell, tr('Sport'), '/sport', tr('Workouts and weekly target')),
+            row(LucideIcons.smartphone, tr('Screen time'), '/screentime', tr('Social media limits, blocks and time won back')),
+            row(LucideIcons.briefcase, tr('Work'), '/work', tr('Sessions, hours and shutdown')),
           ],
         ),
-        if (open.contains('review') || open.contains('insights')) ...[
-          SectionHeader(tr('Look back')),
-          RowGroup(
-            children: [
-              if (open.contains('review')) row(LucideIcons.notebookPen, tr('Weekly review'), '/review', tr('Five minutes for the week')),
-              if (open.contains('insights')) row(LucideIcons.chartLine, tr('Insights'), '/insights', tr('What your days have in common')),
-            ],
-          ),
-        ],
-        Reveal(
-          visible: !const {'books', 'sport', 'screentime', 'work', 'review', 'insights'}.every(open.contains),
-          child: Padding(
-            padding: const EdgeInsets.only(top: Space.md),
-            child: RowGroup(
-              children: [
-                SwitchRow(
-                  icon: LucideIcons.layoutGrid,
-                  title: tr('Show everything now'),
-                  detail: tr('Otherwise a new part arrives every day or two'),
-                  value: false,
-                  onChanged: (_) => ref.set('showEverything', true),
-                ),
-              ],
-            ),
-          ),
+        SectionHeader(tr('Look back')),
+        RowGroup(
+          children: [
+            row(LucideIcons.notebookPen, tr('Weekly review'), '/review', tr('Five minutes for the week')),
+            row(LucideIcons.chartLine, tr('Insights'), '/insights', tr('What your days have in common')),
+          ],
         ),
         SectionHeader(tr('App')),
         RowGroup(

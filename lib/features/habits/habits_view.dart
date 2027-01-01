@@ -46,26 +46,38 @@ class HabitsView extends ConsumerWidget {
       padding: const EdgeInsets.fromLTRB(Space.lg, Space.xs, Space.lg, 120),
       children: [
         if (habits.isEmpty)
-          EmptyState(
-            icon: LucideIcons.sprout,
-            title: tr('Start with one habit'),
-            body: tr('Small and tied to something you already do. Up to three is a good beginning.'),
-            action: tr('Choose a habit'),
-            onAction: () => context.push('/habit-new'),
+          Anchor(
+            'habits.add',
+            child: EmptyState(
+              icon: LucideIcons.sprout,
+              title: tr('Start with one habit'),
+              body: tr('Small and tied to something you already do. Up to three is a good beginning.'),
+              action: tr('Choose a habit'),
+              onAction: () => context.push('/habit-new'),
+            ),
           )
         else ...[
-          if (due.isNotEmpty) HabitGroup(due),
+          if (due.isNotEmpty) Anchor('habits.today', child: HabitGroup(due)),
           if (rest.isNotEmpty) ...[SectionHeader(tr('Not due today')), HabitGroup(rest)],
           const SizedBox(height: Space.md),
           if (HabitEngine.readyForMore(habits))
-            AppButton(tr('Add a habit'), icon: LucideIcons.plus, kind: ButtonKind.tonal, onTap: () => context.push('/habit-new'))
+            Anchor(
+              'habits.add',
+              child: AppButton(tr('Add a habit'), icon: LucideIcons.plus, kind: ButtonKind.tonal, onTap: () => context.push('/habit-new')),
+            )
           else ...[
             Notice(tr('Your habits are still settling in. Adding the next one is easier once they feel automatic.')),
             const SizedBox(height: Space.sm),
-            AppButton(tr('Add one anyway'), kind: ButtonKind.ghost, onTap: () => context.push('/habit-new')),
+            Anchor(
+              'habits.add',
+              child: AppButton(tr('Add one anyway'), kind: ButtonKind.ghost, onTap: () => context.push('/habit-new')),
+            ),
           ],
         ],
-        SectionHeader(tr('Routines'), action: tr('New'), onAction: () => context.push('/routine-new')),
+        Anchor(
+          'routines.add',
+          child: SectionHeader(tr('Routines'), action: tr('New'), onAction: () => context.push('/routine-new')),
+        ),
         if (routines.isEmpty)
           AppCard(
             onTap: () => context.push('/routine-new'),
@@ -75,7 +87,7 @@ class HabitsView extends ConsumerWidget {
             ),
           )
         else
-          RoutineList(routines),
+          Anchor('routines.list', child: RoutineList(routines)),
       ],
     );
   }

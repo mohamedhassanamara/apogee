@@ -13,7 +13,8 @@ import '../../domain/time/day.dart';
 import '../../platform/device.dart';
 import '../../server/addresses.dart';
 import '../../server/mission_server.dart';
-import 'tour_page.dart';
+import '../game/celebration_plan.dart';
+import '../game/stage.dart';
 
 class MissionPage extends ConsumerWidget {
   const MissionPage({super.key});
@@ -46,11 +47,14 @@ class _Hangar extends ConsumerWidget {
       subtitle: tr(
         'Your whole workspace on a big screen. The laptop opens it straight from this iPhone, without an account or the internet.',
       ),
-      bottom: AppButton(
-        tr('Launch Mission Control'),
-        icon: LucideIcons.rocket,
-        busy: m.status == MissionStatus.starting,
-        onTap: () => _launch(context, ref),
+      bottom: Anchor(
+        'mission.start',
+        child: AppButton(
+          tr('Launch Mission Control'),
+          icon: LucideIcons.rocket,
+          busy: m.status == MissionStatus.starting,
+          onTap: () => _launch(context, ref),
+        ),
       ),
       children: [
         const DockPicture(),
@@ -272,23 +276,26 @@ class _LiveState extends ConsumerState<_Live> {
               else ...[
                 Text(tr('Open this address on your laptop'), style: t.secondary, textAlign: TextAlign.center),
                 const SizedBox(height: Space.md),
-                Pressable(
-                  semanticLabel: tr('{address}, tap to copy', {'address': url}),
-                  excludeChildSemantics: true,
-                  onTap: () {
-                    unawaited(Clipboard.setData(ClipboardData(text: url)));
-                    toast(tr('Address copied'));
-                  },
-                  child: FittedBox(
-                    child: Text.rich(
-                      TextSpan(
-                        children: [
-                          TextSpan(
-                            text: 'http://',
-                            style: t.number(20).copyWith(color: c.textFaint),
-                          ),
-                          TextSpan(text: '${a!.ip}:${m.port}', style: t.number(40)),
-                        ],
+                Anchor(
+                  'mission.address',
+                  child: Pressable(
+                    semanticLabel: tr('{address}, tap to copy', {'address': url}),
+                    excludeChildSemantics: true,
+                    onTap: () {
+                      unawaited(Clipboard.setData(ClipboardData(text: url)));
+                      toast(tr('Address copied'));
+                    },
+                    child: FittedBox(
+                      child: Text.rich(
+                        TextSpan(
+                          children: [
+                            TextSpan(
+                              text: 'http://',
+                              style: t.number(20).copyWith(color: c.textFaint),
+                            ),
+                            TextSpan(text: '${a!.ip}:${m.port}', style: t.number(40)),
+                          ],
+                        ),
                       ),
                     ),
                   ),
@@ -640,7 +647,7 @@ class _PairingState extends ConsumerState<_Pairing> {
         const SizedBox(height: Space.md),
         ProgressLine(value: left / 60, height: 4, color: context.c.calm, label: tr('Time left')),
         const SizedBox(height: Space.xl),
-        AppButton(tr('Trust this browser'), onTap: left == 0 ? null : () => answer(PairAnswer.trust)),
+        Anchor('mission.trust', child: AppButton(tr('Trust this browser'), onTap: left == 0 ? null : () => answer(PairAnswer.trust))),
         const SizedBox(height: Space.sm),
         AppButton(tr('Allow once'), kind: ButtonKind.tonal, onTap: left == 0 ? null : () => answer(PairAnswer.once)),
         const SizedBox(height: Space.sm),
@@ -781,3 +788,26 @@ void showConnectionHelp(BuildContext context) => unawaited(
     ),
   ),
 );
+
+/// A still of the docking sequence.
+class DockPicture extends StatelessWidget {
+  const DockPicture({super.key, this.progress = 1, this.height = 176});
+  final double progress, height;
+  @override
+  Widget build(BuildContext context) => ExcludeSemantics(
+    child: ClipRRect(
+      borderRadius: BorderRadius.circular(Radii.lg),
+      child: Container(
+        height: height,
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [context.c.skyTop, context.c.skyBottom],
+          ),
+        ),
+        child: CustomPaint(size: Size.infinite, painter: StagePainter(Show.dock, progress, const {}, context.c, context.t, still: true)),
+      ),
+    ),
+  );
+}

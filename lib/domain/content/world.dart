@@ -31,6 +31,8 @@ class CatalogItem {
   final String key;
   final ShopKind kind;
   final Msg title;
+
+  /// 0 for what is earned and never sold.
   final int price;
 }
 
@@ -45,6 +47,7 @@ const shopCatalog = <CatalogItem>[
   CatalogItem('decor.garden', ShopKind.decoration, Msg('Window garden'), 140),
   CatalogItem('decor.telescope', ShopKind.decoration, Msg('Telescope'), 190),
   CatalogItem('decor.kite', ShopKind.decoration, Msg('Solar kite'), 240),
+  CatalogItem('decor.beacon', ShopKind.decoration, Msg('Season beacon'), 0),
   CatalogItem('outfit.scarf', ShopKind.outfit, Msg('Red scarf'), 90),
   CatalogItem('outfit.cap', ShopKind.outfit, Msg('Captain cap'), 150),
   CatalogItem('outfit.headphones', ShopKind.outfit, Msg('Headphones'), 170),

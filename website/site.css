@@ -120,6 +120,7 @@ html:not(.js) .stage { padding: 80px var(--gut); } html:not(.js) .build, html:no
 .arc i::after { content: ''; position: absolute; inset: -4px; border-radius: 50%; background: #121829; transform: translate(calc(130% - var(--moon, 0) * 100%), -14%); opacity: var(--moon, 0); }
 .arc { --moon: 0; } .arc i { filter: saturate(calc(1 - var(--moon) * .75)); }
 .shots { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: clamp(18px, 2.6vw, 44px); max-width: 1240px; margin: 0 auto; text-align: left; }
+.learn .shots { grid-template-columns: repeat(3, 1fr); max-width: 920px; }
 .shots h3 { margin-top: 26px; }
 .shots time { color: var(--primary-text); font-variant-numeric: tabular-nums; margin-right: 6px; }
 .shots p { margin-top: 6px; color: var(--text-muted); font-size: 1rem; }

@@ -3,6 +3,8 @@ import 'dart:ui' show CheckedState, SemanticsAction, Tristate;
 import 'package:flutter/semantics.dart' show SemanticsNode;
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:apogee/app/router.dart' show tabPaths;
+
 import 'every_page.dart';
 import 'ui_harness.dart';
 
@@ -32,7 +34,7 @@ void main() {
       }
 
       look(t.binding.renderViews.first.owner!.semanticsOwner!.rootSemanticsNode!);
-      if (!tabPaths.contains(p)) await u.back();
+      if (!tabPaths.contains(Uri.parse(p).path)) await u.back();
     }
     handle.dispose();
     await u.end();

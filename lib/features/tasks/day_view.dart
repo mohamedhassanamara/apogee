@@ -50,7 +50,7 @@ class DayView extends ConsumerWidget {
                   },
                   child: AnimatedContainer(
                     duration: Motion.of(context, Motion.quick),
-                    height: 56,
+                    constraints: const BoxConstraints(minHeight: 56),
                     decoration: BoxDecoration(
                       color: d == day ? context.c.primary : context.c.primary.withValues(alpha: 0),
                       borderRadius: BorderRadius.circular(Radii.md),
@@ -84,17 +84,20 @@ class DayView extends ConsumerWidget {
         if (plan != null) ...[
           Text(dayLong(day), style: context.t.headline),
           const SizedBox(height: Space.md),
-          CapacityCard(plan),
+          Anchor('day.capacity', child: CapacityCard(plan)),
           const SizedBox(height: Space.md),
           if (day.compareTo(today) >= 0)
             Row(
               children: [
                 Expanded(
-                  child: AppButton(
-                    tr('Auto-plan'),
-                    icon: LucideIcons.wandSparkles,
-                    kind: ButtonKind.tonal,
-                    onTap: () => showAutoPlan(context, ref, day),
+                  child: Anchor(
+                    'day.auto',
+                    child: AppButton(
+                      tr('Auto-plan'),
+                      icon: LucideIcons.wandSparkles,
+                      kind: ButtonKind.tonal,
+                      onTap: () => showAutoPlan(context, ref, day),
+                    ),
                   ),
                 ),
                 const SizedBox(width: Space.sm),
@@ -109,7 +112,7 @@ class DayView extends ConsumerWidget {
               ],
             ),
           SectionHeader(tr('Timeline')),
-          Timeline(plan, showNow: day == today),
+          Anchor('day.timeline', child: Timeline(plan, showNow: day == today)),
           if (plan.untimed.isNotEmpty) ...[SectionHeader(tr('Any time')), TaskGroup(plan.untimed)],
         ],
       ],
@@ -483,17 +486,20 @@ class _AutoPlanPreviewState extends State<AutoPlanPreview> {
           ),
       ],
       const SizedBox(height: Space.lg),
-      AppButton(
-        tr('Use this plan'),
-        onTap: keep.isEmpty
-            ? null
-            : () {
-                Navigator.pop(context);
-                widget.onUse([
-                  for (final p in widget.plan.placed)
-                    if (keep.contains(p.taskId)) p,
-                ]);
-              },
+      Anchor(
+        'auto.accept',
+        child: AppButton(
+          tr('Use this plan'),
+          onTap: keep.isEmpty
+              ? null
+              : () {
+                  Navigator.pop(context);
+                  widget.onUse([
+                    for (final p in widget.plan.placed)
+                      if (keep.contains(p.taskId)) p,
+                  ]);
+                },
+        ),
       ),
     ],
   );

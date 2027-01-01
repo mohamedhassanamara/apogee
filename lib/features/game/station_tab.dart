@@ -12,6 +12,7 @@ import '../../domain/entities/entities.dart';
 import '../../domain/game/economy.dart';
 import '../../domain/game/streak.dart';
 import '../../domain/time/day.dart';
+import '../season/season_page.dart';
 import '../tasks/plan_tab.dart';
 import 'art.dart';
 import 'art.gen.dart';
@@ -38,6 +39,7 @@ class StationTab extends ConsumerWidget {
     if (s == null) return const Scaffold();
     final boss = s.quests.where((q) => q.kind == QuestKind.boss).firstOrNull;
     final daily = s.quests.where((q) => q.kind == QuestKind.daily).toList(), weekly = s.quests.where((q) => q.kind == QuestKind.weekly);
+    final back = s.quests.where((q) => q.kind == QuestKind.comeback);
     final done = ref.watch(achievementsProvider).value?.where((a) => a.unlockedDay != null).length;
     final mood = ref.watch(junoSaysProvider)?.topic.mood ?? JunoMood.idle;
     return Scaffold(
@@ -52,12 +54,15 @@ class StationTab extends ConsumerWidget {
                     color: context.c.skyTop,
                     child: SizedBox(height: MediaQuery.paddingOf(context).top + 84, width: double.infinity),
                   ),
-                  StationScene(
-                    modules: sceneOf(s, decorInUse(shop)),
-                    altitude: s.altitude,
-                    decorations: decorInUse(shop),
-                    semantic: (m) => tr('{name}, level {n}', {'name': trMsg(World.modules[m.key]!), 'n': m.level}),
-                    onModule: (k) => _module(context, ref, k),
+                  Anchor(
+                    'station.scene',
+                    child: StationScene(
+                      modules: sceneOf(s, decorInUse(shop)),
+                      altitude: s.altitude,
+                      decorations: decorInUse(shop),
+                      semantic: (m) => tr('{name}, level {n}', {'name': trMsg(World.modules[m.key]!), 'n': m.level}),
+                      onModule: (k) => _module(context, ref, k),
+                    ),
                   ),
                 ],
               ),
@@ -74,14 +79,26 @@ class StationTab extends ConsumerWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                _StreakCard(s.streak),
+                Anchor('station.streak', child: _StreakCard(s.streak)),
                 const SizedBox(height: Space.md),
                 _RankCard(s),
+                const SizedBox(height: Space.md),
+                const SeasonCard(),
                 if (boss != null) ...[const SizedBox(height: Space.md), BossCard(boss)],
-                if (daily.isNotEmpty || weekly.isNotEmpty) ...[
+                if (daily.isNotEmpty || weekly.isNotEmpty || back.isNotEmpty) ...[
                   SectionHeader(tr('Quests')),
-                  RowGroup(children: [for (final q in daily) QuestRow(q), for (final q in weekly) QuestRow(q)]),
+                  Anchor(
+                    'station.quests',
+                    child: RowGroup(
+                      children: [
+                        for (final q in back) QuestRow(q),
+                        for (final q in daily) QuestRow(q),
+                        for (final q in weekly) QuestRow(q),
+                      ],
+                    ),
+                  ),
                 ],
+                const IdentityCard(),
                 SectionHeader(tr('More')),
                 RowGroup(
                   children: [
@@ -298,12 +315,12 @@ class _StreakCard extends StatelessWidget {
             const SizedBox(height: Space.lg),
             Row(
               children: [
-                Expanded(child: Text(tr('Comeback mission'), style: t.label)),
+                Expanded(child: Text(tr('Streak repair'), style: t.label)),
                 Text(tr('{n} of {total} days', {'n': k.comebackDone, 'total': Economy.comebackDays}), style: t.secondary),
               ],
             ),
             const SizedBox(height: Space.sm),
-            ProgressLine(value: k.comebackDone / Economy.comebackDays, color: c.calm, label: tr('Comeback mission')),
+            ProgressLine(value: k.comebackDone / Economy.comebackDays, color: c.calm, label: tr('Streak repair')),
             const SizedBox(height: Space.sm),
             Text(
               tr('Three good days in a row bring back {n, plural, one{# day} other{# days}} of your last streak.', {'n': k.comebackReward}),

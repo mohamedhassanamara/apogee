@@ -80,6 +80,35 @@ const iconMap = <String, IconData>{
   'circle': LucideIcons.circle,
   'sprout': LucideIcons.sprout,
 };
+
+/// Icons of the tutorials.
+const _lineIcons = <String, IconData>{
+  'radar': LucideIcons.radar,
+  'pencil': LucideIcons.pencil,
+  'sunrise': LucideIcons.sunrise,
+  'timer': LucideIcons.timer,
+  'crown': LucideIcons.crown,
+  'star': LucideIcons.star,
+  'rocket': LucideIcons.rocket,
+  'layers': LucideIcons.layers,
+  'wind': LucideIcons.wind,
+  'life-buoy': LucideIcons.lifeBuoy,
+  'moon': LucideIcons.moon,
+  'calendar-range': LucideIcons.calendarRange,
+  'flag': LucideIcons.flag,
+  'repeat-2': LucideIcons.repeat2,
+  'list-ordered': LucideIcons.listOrdered,
+  'bed': LucideIcons.bed,
+  'smartphone': LucideIcons.smartphone,
+  'book-open': LucideIcons.bookOpen,
+  'dumbbell': LucideIcons.dumbbell,
+  'briefcase': LucideIcons.briefcase,
+  'satellite': LucideIcons.satellite,
+  'notebook-pen': LucideIcons.notebookPen,
+  'laptop': LucideIcons.laptop,
+};
+IconData lineIcon(String key) => _lineIcons[key] ?? LucideIcons.circle;
+
 IconData iconOf(String key) => iconMap[key] ?? LucideIcons.circle;
 
 /// 12,480 in the way of the language.

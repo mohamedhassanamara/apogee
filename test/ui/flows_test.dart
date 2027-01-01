@@ -36,10 +36,17 @@ void main() {
     await u.tap(find.text('Next'));
     await u.tap(find.text('Write the offer'));
     await u.tap(find.text('Next'));
+    expect(find.text('How will you start?'), findsOneWidget);
+    await t.enterText(find.byType(TextField).at(0), 'Open the last offer');
+    await u.settle(1);
+    await u.tap(find.text('After breakfast'));
+    expect(find.text('After breakfast, then: Open the last offer'), findsOneWidget);
+    await u.tap(find.text('Next'));
     expect(find.text('Your day'), findsOneWidget);
     await u.tap(find.text('Use this plan'));
     final task = (await all<Task>(t, u)).single;
-    expect(task.focusDay, '2026-07-15');
+    expect((task.focusDay, task.frogDay, task.cue), ('2026-07-15', '2026-07-15', 'After breakfast'));
+    expect((await all<Subtask>(t, u)).single.title, 'Open the last offer');
     expect(task.scheduledMin, isNotNull);
     expect((await all<SleepLog>(t, u)).single.logicalDay, '2026-07-15');
     expect((await all<CheckIn>(t, u)).single.energy, 4);
@@ -105,9 +112,15 @@ void main() {
     await t.enterText(find.byType(TextField), 'Good day');
     await u.tap(find.text('Next'));
     await u.tap(find.text('Sort photos'));
+    await u.tap(find.text('Next'));
+    await t.enterText(find.byType(TextField).at(0), 'Open the first album');
+    await t.enterText(find.byType(TextField).at(1), 'When the coffee is ready');
+    await u.settle(1);
     await u.tap(find.text('Land the day'));
     final task = (await all<Task>(t, u)).single;
-    expect((task.scheduledDay, task.focusDay), ('2026-07-16', '2026-07-16'));
+    expect((task.scheduledDay, task.focusDay, task.frogDay), ('2026-07-16', '2026-07-16', '2026-07-16'));
+    expect(task.cue, 'When the coffee is ready');
+    expect((await all<Subtask>(t, u)).single.title, 'Open the first album');
     expect((await all<CheckIn>(t, u)).single.note, 'Good day');
     await u.end();
   });
@@ -125,13 +138,70 @@ void main() {
     await u.restart();
     await u.go('/plan');
     await u.tap(find.byIcon(LucideIcons.lifeBuoy));
-    await u.tap(find.text('Split it'));
+    await u.tap(find.text('It is too big'));
     await t.enterText(find.byType(TextField).at(0), 'Find the folder');
     await t.enterText(find.byType(TextField).at(1), 'Fill page one');
     await u.settle(1);
-    await u.tap(find.text('Split'));
+    await u.tap(find.text('Split it'));
     final open = await all<Task>(t, u, where: "status IN ('todo','inbox')");
     expect(open.map((e) => e.title), containsAll(['Find the folder', 'Fill page one']));
+    await u.end();
+  });
+
+  testWidgets('one tap on Start runs the timer, and finishing leads to the next priority', (t) async {
+    final u = await UiHarness.start(t, min: 15 * 60);
+    for (final x in ['Write the offer', 'Call Sam']) {
+      await u.run('task.create', {
+        'data': {'title': x, 'estimateMin': 20},
+      });
+    }
+    final tasks = await all<Task>(t, u),
+        ids = [
+          for (final x in ['Write the offer', 'Call Sam']) tasks.singleWhere((t) => t.title == x).id,
+        ];
+    await u.run('task.focus', {'ids': ids});
+    await u.tap(find.text('Start, 20m'));
+    expect(find.text('20:00'), findsOneWidget);
+    await u.tap(find.text('Finish now'));
+    await u.tap(find.text('Finished, complete the task'));
+    // The first finished task of the day is celebrated. One tap goes on.
+    await t.tapAt(const Offset(200, 300));
+    await u.settle(20);
+    // Not the finished task again: the next one, ready to start.
+    expect(find.text('Start focus'), findsOneWidget);
+    expect(find.text('Call Sam'), findsOneWidget);
+    await u.tap(find.text('Start focus'));
+    expect((await all<FocusSession>(t, u, where: "status = 'running'")).single.taskId, ids[1]);
+    await u.end();
+  });
+
+  testWidgets('just 5 minutes, from the big card', (t) async {
+    final u = await UiHarness.start(t, min: 15 * 60);
+    await u.run('task.create', {
+      'data': {'title': 'Tidy up', 'scheduledDay': '2026-07-15'},
+    });
+    await u.tap(find.text('Just 5 minutes'));
+    expect(find.text('5:00'), findsOneWidget);
+    await u.end();
+  });
+
+  testWidgets('a new task is on Today the moment it is saved', (t) async {
+    final u = await UiHarness.start(t, min: 15 * 60);
+    Future<void> add(String s) async {
+      await u.tap(find.bySemanticsLabel('Quick capture'));
+      await t.enterText(find.byType(TextField).last, s);
+      await u.settle(2);
+      await u.tap(find.text('Save'));
+      await u.settle(3);
+    }
+
+    await add('Buy stamps');
+    expect(find.text('Buy stamps'), findsOneWidget);
+    expect(find.text('Inbox 1'), findsOneWidget);
+    await add('Water the plants today');
+    expect(find.text('Water the plants'), findsWidgets);
+    await add('One\nTwo\nThree');
+    expect(await all<Task>(t, u), hasLength(5));
     await u.end();
   });
 

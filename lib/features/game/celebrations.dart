@@ -19,10 +19,12 @@ class Celebrations extends Notifier<Celebration?> {
   final _events = <GameEvent>[];
   final _queue = <Celebration>[];
   Timer? _collect;
-  static const _quiet = {'/player', '/wake', '/launch', '/landing', '/welcome', '/review', '/mission-tour'};
+  static const _quiet = {'/player', '/wake', '/launch', '/landing', '/welcome', '/review'};
 
   @override
   Celebration? build() {
+    // A practice goes straight on to its next step.
+    if (ref.watch(practiceProvider)) return null;
     final sub = ref.watch(appProvider).live.listen((u) {
       if (u.events.any((e) => const {'undone', 'restored', 'wiped'}.contains(e.kind))) {
         _events.clear();
@@ -50,6 +52,7 @@ class Celebrations extends Notifier<Celebration?> {
   }
 
   void add(Celebration c) {
+    if (ref.read(practiceProvider)) return;
     _queue.add(c);
     _next();
   }

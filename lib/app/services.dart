@@ -89,7 +89,7 @@ class AppServices {
   void _open(String path) {
     final r = ref.read(routerProvider);
     if (r.state.uri.path == path) return;
-    if (const {'/today', '/plan', '/focus', '/station', '/me'}.contains(path)) {
+    if (tabPaths.contains(Uri.parse(path).path)) {
       r.go(path);
     } else {
       unawaited(r.push(path));
