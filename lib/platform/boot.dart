@@ -10,6 +10,7 @@ import 'package:timezone/data/latest.dart' as tzdata;
 import 'package:timezone/timezone.dart' as tz;
 
 import '../app/widget_service.dart' show applyWidgetTaps;
+import '../core/i18n/tr.dart';
 import '../data/commands/commands.dart';
 import '../data/db/database.dart';
 import '../data/db/safety.dart';
@@ -17,6 +18,7 @@ import '../data/settings.dart';
 import '../data/store.dart';
 import '../domain/time/day.dart';
 import '../server/assets.dart';
+import 'device.dart';
 
 /// Dashboard files from the app bundle, so Mission Control needs no internet.
 class BundleAssets implements AssetSource {
@@ -30,6 +32,13 @@ class BundleAssets implements AssetSource {
     }
   }
 }
+
+/// The texts, with the words of Android where they differ.
+Future<void> loadTexts() async => I18n.load(
+  'en',
+  await rootBundle.loadString('assets/i18n/en.json'),
+  system: Device.android ? await rootBundle.loadString('assets/i18n/en.android.json') : null,
+);
 
 Future<tz.Location> _zone() async {
   try {

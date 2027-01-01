@@ -38,7 +38,7 @@ export function RuleBuilder() {
           ))}
         </Card>
         {rules.length < 2 && <Card title={tr('Ideas')}>{ideas.map(([t, d]) => <button type="button" key={t} className="li" disabled={!online} onClick={() => setDraft(d)}><Zap size={15} className="hot" /><span className="grow">{t}</span><ArrowRight size={14} className="faint" /></button>)}</Card>}
-        <p className="faint small">{tr('Rules run on the phone, at the moment something happens in Apogee. iOS wakes no app for a clock time, so there are no timed rules. For fixed times use routines and their reminders.')}</p>
+        <p className="faint small">{tr('Rules run on the phone, at the moment something happens in Apogee. The phone wakes no app for a clock time, so there are no timed rules. For fixed times use routines and their reminders.')}</p>
       </div>
       <div className="col" style={{ gap: 14 }}>
         {draft ? <Editor key={draft.id ?? draft.name} draft={draft} onClose={() => setDraft(null)} /> : rules.length > 0 && <Card><Empty title={tr('Choose a rule to change it')} /></Card>}

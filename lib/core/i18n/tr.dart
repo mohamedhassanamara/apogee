@@ -8,9 +8,13 @@ class I18n {
   static Map<String, String> _catalog = const {};
   static final _formats = <String, MessageFormat>{};
 
-  static void load(String loc, String json) {
+  /// [system] holds only the sentences that differ on this system, for example the names of its settings.
+  static void load(String loc, String json, {String? system}) {
     locale = loc;
-    _catalog = (jsonDecode(json) as Map).cast<String, String>();
+    _catalog = {
+      ...(jsonDecode(json) as Map).cast<String, String>(),
+      if (system != null) ...(jsonDecode(system) as Map).cast<String, String>(),
+    };
     _formats.clear();
   }
 

@@ -7,6 +7,7 @@ import '../../core/ui.dart';
 import '../../domain/entities/entities.dart';
 import '../../domain/time/day.dart';
 import '../../platform/health.dart';
+import '../../platform/device.dart';
 import '../settings/health_row.dart';
 
 const workoutKinds = <String, IconData>{
@@ -109,7 +110,7 @@ class SportPage extends ConsumerWidget {
                 ),
               ),
             ),
-            const HealthRow(),
+            if (!Device.android) const HealthRow(),
           ],
         ),
         if (list.isEmpty)

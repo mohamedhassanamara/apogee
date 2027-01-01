@@ -14,7 +14,7 @@ import 'router.dart';
 import 'screen_service.dart';
 import 'widget_service.dart';
 
-final noteGatewayProvider = Provider<NoteGateway>((_) => IosNotes());
+final noteGatewayProvider = Provider<NoteGateway>((_) => PhoneNotes());
 final wakeServiceProvider = Provider((ref) {
   final s = WakeService(ref.watch(appProvider));
   ref.onDispose(s.dispose);

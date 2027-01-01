@@ -115,13 +115,14 @@ class _Hangar extends ConsumerWidget {
               value: s.flag('notesToLaptop'),
               onChanged: (v) => ref.set('notesToLaptop', v),
             ),
-            SwitchRow(
-              icon: LucideIcons.heartPulse,
-              title: tr('Data from Apple Health'),
-              detail: tr('Off: it stays on the phone'),
-              value: s.flag('healthToLaptop'),
-              onChanged: (v) => ref.set('healthToLaptop', v),
-            ),
+            if (!Device.android)
+              SwitchRow(
+                icon: LucideIcons.heartPulse,
+                title: tr('Data from Apple Health'),
+                detail: tr('Off: it stays on the phone'),
+                value: s.flag('healthToLaptop'),
+                onChanged: (v) => ref.set('healthToLaptop', v),
+              ),
           ],
         ),
         const SizedBox(height: Space.md),
@@ -756,11 +757,12 @@ void showConnectionHelp(BuildContext context) => unawaited(
               'Open iOS Settings, Personal Hotspot, and turn on Allow Others to Join. Connect the laptop to it, then use the address marked Hotspot.',
             ),
           ),
-          (
-            LucideIcons.shieldCheck,
-            tr('Local Network permission'),
-            tr('If iOS Settings, Apogee shows a Local Network switch, it must be on.'),
-          ),
+          if (!Device.android)
+            (
+              LucideIcons.shieldCheck,
+              tr('Local Network permission'),
+              tr('If iOS Settings, Apogee shows a Local Network switch, it must be on.'),
+            ),
           (LucideIcons.sun, tr('Keep Apogee open'), tr('iOS stops apps in the background. The laptop reconnects when you return.')),
         ])
           Padding(

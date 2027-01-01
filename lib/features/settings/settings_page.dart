@@ -6,6 +6,7 @@ import '../../app/lock.dart';
 import '../../app/providers.dart';
 import '../../core/ui.dart';
 import '../../domain/time/day.dart';
+import '../../platform/device.dart';
 import 'health_row.dart';
 
 const appVersion = '1.0.0';
@@ -136,7 +137,7 @@ class SettingsPage extends ConsumerWidget {
                 await act(app, 'settings.set', {'key': 'faceId', 'value': v}, true);
               },
             ),
-            const HealthRow(),
+            if (!Device.android) const HealthRow(),
             ListRow(icon: LucideIcons.shieldCheck, title: tr('Privacy and data'), chevron: true, onTap: () => context.push('/data')),
           ],
         ),

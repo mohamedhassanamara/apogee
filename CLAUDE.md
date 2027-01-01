@@ -1,6 +1,6 @@
 # Apogee: rules for whoever works here
 
-iPhone app (Flutter) that organises a life through a calm space-station game. **Mission Control** = the phone serves a
+iPhone and Android app (Flutter) that organises a life through a calm space-station game. **Mission Control** = the phone serves a
 desktop web workspace (`web_dashboard/`) on the local network. No cloud, no account, no analytics.
 
 **Look and structure:** Apogee is a control station, not a to-do list with three buttons. Five tabs on the phone (Today, Plan, Focus,
@@ -19,6 +19,7 @@ If your context was reset: read this file, then `PROGRESS.md`, then `docs/DECISI
 - UTC epoch ms for instants, `YYYY-MM-DD` logical day strings for days, minutes from midnight for clock times.
 - No raw colours, durations or curves in widgets: use `context.c`, `Space`, `Motion`.
 - No raw user-facing strings: `tr('English source')`; catalogue in `assets/i18n/en.json`, regenerate with `dart run tool/i18n.dart`.
+- A sentence that names the iPhone, iOS or its settings also needs an entry in `assets/i18n/en.android.json`.
 - Directional insets/alignments only (RTL ready). 44 pt targets. Never colour alone.
 - Material lives in `package:material_ui/material_ui.dart`; `package:flutter/material.dart` is deprecated.
 - A new feature needs a tutorial in `design/tutorials.json`; steps point at `Anchor('id')` on the phone and `data-tour` on the laptop.
@@ -28,8 +29,8 @@ If your context was reset: read this file, then `PROGRESS.md`, then `docs/DECISI
 ## Generated files (do not edit by hand)
 | Source | Command | Output |
 |---|---|---|
-| `design/tokens.json` | `dart run tool/gen_tokens.dart` | `lib/core/design/tokens.gen.dart`, `web_dashboard/src/theme/tokens.css`, `ios/ApogeeWidgets/Tokens.gen.swift` |
-| `design/icon.svg` | `node tool/gen_icon.mjs` | app icon, `web_dashboard/public/icon.svg` |
+| `design/tokens.json` | `dart run tool/gen_tokens.dart` | `lib/core/design/tokens.gen.dart`, `web_dashboard/src/theme/tokens.css`, `ios/ApogeeWidgets/Tokens.gen.swift`, `android/app/src/main/res/values*/tokens.xml` |
+| `design/icon.svg` | `node tool/gen_icon.mjs` | app icons (iOS, Android), `web_dashboard/public/icon.svg` |
 | `schema/schema.json` | `dart run tool/gen_schema.dart` | `lib/domain/entities/entities.gen.dart`, `lib/data/db/tables.gen.dart`, `web_dashboard/src/api/types.gen.ts` |
 | `design/tutorials.json` | `dart run tool/gen_tutorials.dart`, then `dart run tool/i18n.dart` | `lib/domain/content/tutorials.gen.dart`, `web_dashboard/src/learn/tutorials.gen.json` |
 | practice data of the laptop | `dart run tool/gen_practice.dart` | `web_dashboard/src/learn/practice.gen.json` |
@@ -41,6 +42,7 @@ If your context was reset: read this file, then `PROGRESS.md`, then `docs/DECISI
 ## Commands
 - `tool/check.sh` : format check, analyze, tests, dashboard type-check
 - `flutter run --flavor Lite` (simulator, free signing) / `--flavor Full` (Screen Time)
+- `flutter build apk --flavor Lite` : Android (there is no Full on Android)
 - `dart run tool/dev_server.dart` : whole backend on the Mac with auto-approval off by default (dashboard development, Playwright)
 
 ## Simulator

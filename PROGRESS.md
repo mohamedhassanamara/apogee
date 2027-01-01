@@ -40,4 +40,13 @@ The three-tab version on `feature/clarity-redesign` was rejected (decision 56). 
 - [x] 12-week season with map, weekly score and beacon, identity votes, Big rocks in the Week Planner
 - [x] Optional limit for tasks begun at once
 - [x] Tutorials: 25 on the phone, 12 on the laptop
+
+## Android (same branch)
+- [x] Android project, icon, alarms, reminders, focus timer with sound, lock, Mission Control
+- [x] Android wording, iPhone-only rows hidden
+- [x] Website: coming soon to the App Store and Google Play
+- [ ] On a real Android phone, by hand: the alarm over a whole night, sounds by ear, Mission Control from a laptop over Wi-Fi and hotspot
+- [ ] Before Google Play: upload key, store entry, declarations for exact alarms, full-screen alarm and foreground services
+
+## Still open
 - [ ] On a real iPhone, by hand: the urge check inside a pass of the Full version, real alarms
