@@ -1,9 +1,9 @@
 # Apogee
 
-An iPhone app that organises a life: tasks, goals, habits, routines, sleep, focus, reading, sport, work and screen time, held together
+An app for iPhone and Android that organises a life: tasks, goals, habits, routines, sleep, focus, reading, sport, work and screen time, held together
 by a calm space station that grows with what you finish.
 
-**Mission Control** is the special part. The iPhone serves a full desktop workspace to any laptop on the same network. There is no cloud,
+**Mission Control** is the special part. The phone serves a full desktop workspace to any laptop on the same network. There is no cloud,
 no account and no tracking. Everything stays on the phone.
 
 **Learn** explains the station by flying it: 25 practices on the phone and 12 on the laptop use the real screens with sample data.
@@ -55,6 +55,23 @@ Start with Lite.
 
 If Xcode says the identifier is not available, choose another one in step 2. Changing it later makes a new app with empty data, so export a
 backup first (Me › Settings › Privacy and data › Save a full backup).
+
+## Put it on an Android phone
+
+Android 8 or newer. There is one version, and it matches Lite. You need the Android SDK (Android Studio installs it), no account.
+
+1. Switch on USB debugging on the phone and connect it by cable.
+2. Run it:
+   ```bash
+   flutter run --release --flavor Lite
+   ```
+
+For Google Play, make an upload key, describe it in `android/key.properties` (`storeFile`, `storePassword`, `keyAlias`, `keyPassword`; the
+file stays out of the repository) and run `flutter build appbundle --flavor Lite`. Without that file a release build is signed with the
+debug key, which is fine for your own phone but not for the store.
+
+What differs on Android: no import from Apple Health, no measuring or closing of apps, no home screen widgets. The focus timer is a
+notification. The wake alarm needs the permissions *Notifications* and *Alarms & reminders*; Apogee asks for both when you switch it on.
 
 ## Permissions
 

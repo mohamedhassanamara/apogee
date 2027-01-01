@@ -131,8 +131,10 @@ class SleepPage extends ConsumerWidget {
             ],
           ),
         ],
-        const SizedBox(height: Space.md),
-        RowGroup(children: [const HealthRow()]),
+        if (!Device.android) ...[
+          const SizedBox(height: Space.md),
+          RowGroup(children: [const HealthRow()]),
+        ],
         SectionHeader(tr('Plan')),
         RowGroup(
           children: [

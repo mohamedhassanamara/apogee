@@ -8,6 +8,7 @@ analyzer:
     - build/**
     - ios/**
     - web_dashboard/**
+    - android/**
   language:
     strict-casts: true
 

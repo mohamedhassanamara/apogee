@@ -13,7 +13,7 @@ import 'platform/screen_time.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  I18n.load('en', await rootBundle.loadString('assets/i18n/en.json'));
+  await loadTexts();
   LicenseRegistry.addLicense(() async* {
     yield LicenseEntryWithLineBreaks(const ['Figtree', 'Bricolage Grotesque'], await rootBundle.loadString('assets/licenses/fonts.txt'));
   });

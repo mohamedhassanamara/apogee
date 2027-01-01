@@ -1,8 +1,14 @@
+import 'dart:io';
+
 import 'package:flutter/services.dart';
 
-/// Small things only iOS can do. Every call is safe where the native side is missing (tests, other platforms).
+/// Small things only the phone's own system can do. Every call is safe where the native side is missing (tests), or where
+/// one system cannot do it.
 abstract final class Device {
   static const _ch = MethodChannel('apogee/device');
+
+  /// Tests set it to see the other system.
+  static bool android = Platform.isAndroid;
 
   static Future<T?> call<T>(String m, [Object? args]) async {
     try {

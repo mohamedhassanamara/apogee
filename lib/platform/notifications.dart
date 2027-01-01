@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:ui' show DartPluginRegistrant;
 
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
@@ -14,12 +15,13 @@ import '../domain/msg.dart';
 import '../domain/notify/planner.dart';
 import '../domain/routines/player.dart';
 import 'boot.dart';
+import 'device.dart';
 
 const _snoozeMs = 10 * 60000;
 
-/// What the scheduler needs from iOS. Tests use a fake.
+/// What the scheduler needs from the phone. Tests use a fake.
 abstract interface class NoteGateway {
-  /// Whether iOS currently lets the app send notifications. Null when unknown.
+  /// Whether the phone currently lets the app send notifications. Null when unknown.
   Future<bool?> allowed();
   Future<void> init(void Function(String payload, String? action) onOpen);
   Future<bool> request();
@@ -45,20 +47,20 @@ class ScheduledNote {
   final bool timeSensitive, alarm;
 }
 
-class IosNotes implements NoteGateway {
+class PhoneNotes implements NoteGateway {
   final _plugin = FlutterLocalNotificationsPlugin();
 
-  static DarwinNotificationCategory _category(String id, List<String> actions) => DarwinNotificationCategory(
-    id,
-    actions: [
-      for (final a in actions)
-        DarwinNotificationAction.plain(a, switch (a) {
-          'done' => tr('Done'),
-          'minimum' => tr('Minimum version'),
-          _ => tr('Snooze 10 minutes'),
-        }),
-    ],
-  );
+  static String _label(String action) => switch (action) {
+    'done' => tr('Done'),
+    'minimum' => tr('Minimum version'),
+    _ => tr('Snooze 10 minutes'),
+  };
+
+  AndroidFlutterLocalNotificationsPlugin? get _android =>
+      _plugin.resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>();
+
+  static DarwinNotificationCategory _category(String id, List<String> actions) =>
+      DarwinNotificationCategory(id, actions: [for (final a in actions) DarwinNotificationAction.plain(a, _label(a))]);
 
   static const sets = {
     'done.snooze': ['done', 'snooze'],
@@ -71,6 +73,7 @@ class IosNotes implements NoteGateway {
     try {
       await _plugin.initialize(
         settings: InitializationSettings(
+          android: const AndroidInitializationSettings(_icon),
           iOS: DarwinInitializationSettings(
             requestAlertPermission: false,
             requestBadgePermission: false,
@@ -90,37 +93,72 @@ class IosNotes implements NoteGateway {
   }
 
   @override
-  Future<bool?> allowed() async =>
-      (await _plugin.resolvePlatformSpecificImplementation<IOSFlutterLocalNotificationsPlugin>()?.checkPermissions())?.isEnabled;
+  Future<bool?> allowed() async => Device.android
+      ? await _android?.areNotificationsEnabled()
+      : (await _plugin.resolvePlatformSpecificImplementation<IOSFlutterLocalNotificationsPlugin>()?.checkPermissions())?.isEnabled;
 
   @override
-  Future<bool> request() async =>
-      await _plugin.resolvePlatformSpecificImplementation<IOSFlutterLocalNotificationsPlugin>()?.requestPermissions(
-        alert: true,
-        sound: true,
-        badge: false,
-      ) ??
-      false;
+  Future<bool> request() async => Device.android
+      ? await _android?.requestNotificationsPermission() ?? false
+      : await _plugin.resolvePlatformSpecificImplementation<IOSFlutterLocalNotificationsPlugin>()?.requestPermissions(
+              alert: true,
+              sound: true,
+              badge: false,
+            ) ??
+            false;
+
+  /// Without the right to exact alarms, Android may bring a note a few minutes late.
+  static Future<AndroidScheduleMode> _mode(FlutterLocalNotificationsPlugin p) async =>
+      Device.android &&
+          (await p.resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>()?.canScheduleExactNotifications() ??
+              false)
+      ? AndroidScheduleMode.exactAllowWhileIdle
+      : AndroidScheduleMode.inexactAllowWhileIdle;
+
+  /// Three channels, so the system settings can treat a reminder, a timer and the wake-up differently.
+  static AndroidNotificationDetails _androidDetails(ScheduledNote n) {
+    final (id, name) = n.alarm
+        ? ('wake', tr('Wake-up'))
+        : n.timeSensitive
+        ? ('timers', tr('Timers'))
+        : ('reminders', tr('Reminders'));
+    final loud = n.alarm || n.timeSensitive;
+    return AndroidNotificationDetails(
+      id,
+      name,
+      icon: _icon,
+      importance: loud ? Importance.high : Importance.defaultImportance,
+      priority: loud ? Priority.high : Priority.defaultPriority,
+      category: n.alarm ? AndroidNotificationCategory.alarm : AndroidNotificationCategory.reminder,
+      sound: n.alarm ? const UriAndroidNotificationSound('content://settings/system/alarm_alert') : null,
+      audioAttributesUsage: n.alarm ? AudioAttributesUsage.alarm : AudioAttributesUsage.notification,
+      actions: [for (final a in n.actions) AndroidNotificationAction(a, _label(a))],
+    );
+  }
+
+  static const _icon = 'ic_notify';
 
   @override
   Future<void> replaceAll(List<ScheduledNote> notes) async {
     await _plugin.cancelAllPendingNotifications();
+    final mode = await _mode(_plugin);
     for (final n in notes) {
-      await _schedule(_plugin, n);
+      await _schedule(_plugin, n, mode);
     }
   }
 
   @override
-  Future<void> add(ScheduledNote note) => _schedule(_plugin, note);
+  Future<void> add(ScheduledNote note) async => _schedule(_plugin, note, await _mode(_plugin));
 
-  static Future<void> _schedule(FlutterLocalNotificationsPlugin p, ScheduledNote n) => p.zonedSchedule(
+  static Future<void> _schedule(FlutterLocalNotificationsPlugin p, ScheduledNote n, AndroidScheduleMode mode) => p.zonedSchedule(
     id: n.id,
     scheduledDate: tz.TZDateTime.fromMillisecondsSinceEpoch(tz.UTC, n.at),
     title: n.title,
     body: n.body,
     payload: n.payload,
-    androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+    androidScheduleMode: mode,
     notificationDetails: NotificationDetails(
+      android: _androidDetails(n),
       iOS: DarwinNotificationDetails(
         categoryIdentifier: sets.containsKey(n.actions.join('.')) ? n.actions.join('.') : null,
         sound: n.alarm ? 'alarm.caf' : null,
@@ -134,11 +172,12 @@ class IosNotes implements NoteGateway {
 @pragma('vm:entry-point')
 Future<void> noteActionInBackground(NotificationResponse r) async {
   WidgetsFlutterBinding.ensureInitialized();
-  I18n.load('en', await rootBundle.loadString('assets/i18n/en.json'));
+  DartPluginRegistrant.ensureInitialized();
+  await loadTexts();
   final app = await openApp(roll: false);
   try {
     final snoozed = await applyNoteAction(app, r.payload ?? '', r.actionId);
-    if (snoozed != null) await IosNotes._schedule(FlutterLocalNotificationsPlugin(), snoozed);
+    if (snoozed != null) await PhoneNotes().add(snoozed);
   } finally {
     await app.store.db.close();
   }

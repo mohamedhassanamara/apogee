@@ -51,7 +51,7 @@ Choices made where the brief was open, newest last.
 47. **The Live Activity opens the timer, it has no buttons of its own.** iOS counts by itself and shows "Time is up" when the end has passed, so nothing has to run in the background.
 48. **The app icon comes from `design/icon.svg`** through `tool/gen_icon.mjs`, for the phone and the dashboard.
 49. **The website is plain files without a build step.** It uses the app's own drawings and tokens, so both always look the same. Scrolling is the climb: every module docks when its feature is told, and the altitude counts the same 100 to 2,800 km as the app.
-50. **The website promises only what exists.** It says that Apogee is not in the App Store and that Mission Control is not encrypted. The link to the source appears only when the repository is public.
+50. **The website promises only what exists.** It says "coming soon" for the App Store and Google Play, without links, and that Mission Control is not encrypted. The link to the source appears only when the repository is public.
 51. **The Focus Wall runs without the phone.** The laptop keeps the session with its real times and sends its state with `focus.sync`. A state can be sent twice without harm, a list of button presses could not. Routines stay on the phone.
 52. **When both sides changed a session**, a finish beats a pause and the earlier of two finishes counts. Two different sessions at the same time are never merged: the person chooses. A session that is set aside loses its minutes and XP.
 53. **A late session belongs to the day it began.** A closed day gets its altitude, kept count and quests worked out again. Rules only react when the session ended within the last five minutes.
@@ -75,3 +75,10 @@ Choices made where the brief was open, newest last.
 71. **The urge check cannot see an app being opened in Lite**, so there it is a button the person presses. In Full it is also part of the pass for a closed app. The answers stay on the phone: Mission Control refuses to read or write them.
 72. **Database version 2 only adds** columns and two tables. Before the upgrade the old file is copied next to the database (`.v1`).
 73. **Practice data can let days go by** (`practice.wait`), because some things show up only on the next day. It starts in the past, so it always ends today.
+74. **Android is one version, named Lite like on the iPhone.** Apple Health, Screen Time and widgets have no Android side yet, so their rows are hidden instead of failing. Everything else is the same Dart code.
+75. **The Android words live in `assets/i18n/en.android.json`**, only for sentences that differ. A test fails when a new sentence names the iPhone without an Android version.
+76. **The Android alarm is an alarm clock of the system** with a page over the lock screen. It is kept in storage that is readable before the first unlock, so it survives a restart at night. It stops by itself after ten minutes.
+77. **Notifications belong to the alarm access on Android**, because an alarm nobody can see cannot be stopped.
+78. **Android reads the same `.caf` sounds** with a small decoder (`Sounds.kt`), so there is no second copy. Loops have no gap.
+79. **No Android backup.** Copying data to a Google account or a new phone is switched off, because Apogee promises no cloud. The export is the way to move.
+80. **Android was checked on one emulator** (Android 17, read-only copy of an existing one), with the user's permission. The rule about the iPhone 17 Pro simulator still holds for iOS.

@@ -932,7 +932,7 @@
   "Rule Builder": "Rule Builder",
   "Rule saved": "Rule saved",
   "Rules": "Rules",
-  "Rules run on the phone, at the moment something happens in Apogee. iOS wakes no app for a clock time, so there are no timed rules. For fixed times use routines and their reminders.": "Rules run on the phone, at the moment something happens in Apogee. iOS wakes no app for a clock time, so there are no timed rules. For fixed times use routines and their reminders.",
+  "Rules run on the phone, at the moment something happens in Apogee. The phone wakes no app for a clock time, so there are no timed rules. For fixed times use routines and their reminders.": "Rules run on the phone, at the moment something happens in Apogee. The phone wakes no app for a clock time, so there are no timed rules. For fixed times use routines and their reminders.",
   "Run 200 routines": "Run 200 routines",
   "Run 5 km without stopping": "Run 5 km without stopping",
   "Run 5 routines": "Run 5 routines",

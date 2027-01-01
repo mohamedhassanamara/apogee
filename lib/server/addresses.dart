@@ -16,8 +16,9 @@ List<LocalAddress> rankAddresses(Iterable<(String interface, String ip)> found) 
   final out = <LocalAddress>[];
   for (final (name, ip) in found) {
     if (ip.contains(':') || ip.startsWith('127.') || ip.startsWith('169.254.') || ip == '0.0.0.0') continue;
-    if (RegExp(r'^(lo|pdp_ip|utun|ipsec|awdl|llw|ap|gif|stf|XHC)').hasMatch(name)) continue;
-    final kind = name.startsWith('bridge') || ip.startsWith('172.20.10.')
+    if (RegExp(r'^(lo|pdp_ip|utun|ipsec|awdl|llw|gif|stf|XHC|rmnet|ccmni|v4-|tun|ppp|dummy|p2p)').hasMatch(name)) continue;
+    // Android names its own hotspot ap0, swlan0 or ap_br_wlan0, depending on the maker.
+    final kind = RegExp('^(bridge|ap|swlan|softap)').hasMatch(name) || ip.startsWith('172.20.10.')
         ? NetworkKind.hotspot
         : name.startsWith('en') || name.startsWith('wl') || name.startsWith('eth')
         ? NetworkKind.wifi
