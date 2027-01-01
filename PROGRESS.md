@@ -45,8 +45,12 @@ The three-tab version on `feature/clarity-redesign` was rejected (decision 56). 
 - [x] Android project, icon, alarms, reminders, focus timer with sound, lock, Mission Control
 - [x] Android wording, iPhone-only rows hidden
 - [x] Website: coming soon to the App Store and Google Play
+- [x] Home screen widgets: Next Action, Today, Habits, Streak
+- [x] Screen time measured by Android, apps chosen in Apogee. Health import and closing apps stay iPhone only
+- [x] Website: all features, iOS-only ones marked with *
+- [ ] Later, before each store entry: text and pictures per store. Google Play: no Health import, no closing of apps
 - [ ] On a real Android phone, by hand: the alarm over a whole night, sounds by ear, Mission Control from a laptop over Wi-Fi and hotspot
-- [ ] Before Google Play: upload key, store entry, declarations for exact alarms, full-screen alarm and foreground services
+- [ ] Before Google Play: upload key, store entry, declarations for exact alarms, full-screen alarm, foreground services and usage access
 
 ## Still open
 - [ ] On a real iPhone, by hand: the urge check inside a pass of the Full version, real alarms

@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Only for the widget gallery of Android. What a widget shows comes from the catalogue, through the snapshot. -->
+    <string name="widget_next">Next Action</string>
+    <string name="widget_next_about">The one thing that comes next.</string>
+    <string name="widget_today">Today</string>
+    <string name="widget_today_about">Your plan, priorities and habits at a glance.</string>
+    <string name="widget_habits">Habits</string>
+    <string name="widget_habits_about">Keep a habit without opening Apogee.</string>
+    <string name="widget_streak">Streak</string>
+    <string name="widget_streak_about">Days in a row that counted.</string>
+    <string name="widget_empty">Open Apogee to see your day</string>
+    <string name="sample_now">Now</string>
+    <string name="sample_task">Write the outline</string>
+    <string name="sample_until">until 11:00</string>
+    <string name="sample_lunch">Lunch</string>
+    <string name="sample_bank">Call the bank</string>
+    <string name="sample_read">Read</string>
+    <string name="sample_move">Move</string>
+    <string name="sample_water">Drink water</string>
+    <string name="sample_days">days streak</string>
+    <string name="sample_counts">Today counts</string>
+</resources>
