@@ -208,11 +208,10 @@ dd { margin: 0; color: var(--text-muted); }
 .stores li { display: flex; min-width: 226px; align-items: center; gap: 14px; min-height: 64px; padding: 10px 24px; border: 1px solid var(--line-strong); border-radius: 18px; background: var(--glass); text-align: left; }
 .stores svg { width: 28px; height: 28px; fill: none; stroke: var(--primary-text); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .stores span { color: var(--text-muted); font-size: .9rem; } .stores b { display: block; color: var(--text); font-size: 1.15rem; }
-.versions { display: grid; grid-template-columns: 1fr 1fr; max-width: 860px; margin: 60px auto 0; text-align: left; background: var(--glass); border-radius: 28px; }
-.versions div { padding: 28px 32px; } .versions div + div { border-left: 1px solid var(--line); }
-.versions p { margin-top: 6px; color: var(--text-muted); }
-footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px 40px; padding: 28px var(--gut) 36px; color: var(--text-muted); font-size: 1rem; }
+.star { color: inherit; text-decoration: none; }
+footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px 40px; padding: 28px var(--gut) 36px; color: var(--text); font-size: 1rem; }
 footer p { display: flex; align-items: center; gap: 10px; } footer img { border-radius: 7px; }
+footer .fine { flex-basis: 100%; font-size: .85rem; }
 
 /* ---- smaller screens ---- */
 @media (max-width: 1339px) { .gauge { display: none; } .js .stage { padding-right: var(--gut); } }
@@ -237,7 +236,7 @@ footer p { display: flex; align-items: center; gap: 10px; } footer img { border-
   .desk-phone { width: 27%; right: -3%; bottom: -14%; }
   .tabs { flex-wrap: nowrap; justify-content: flex-start; overflow-x: auto; margin: 70px calc(var(--gut) * -1) 0; padding: 4px var(--gut); scrollbar-width: none; } .tabs button { flex: none; }
   dl div { grid-template-columns: 1fr; gap: 4px; }
-  .private-copy, .versions { grid-template-columns: 1fr; gap: 22px; } .versions { gap: 0; } .versions div + div { border-left: 0; border-top: 1px solid var(--line); }
+  .private-copy { grid-template-columns: 1fr; gap: 22px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

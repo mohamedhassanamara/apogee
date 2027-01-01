@@ -154,5 +154,6 @@ class AlarmReceiver : BroadcastReceiver() {
 class AlarmRestorer : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         WakeAlarms(context).arm()
+        Widgets.refresh(context)
     }
 }

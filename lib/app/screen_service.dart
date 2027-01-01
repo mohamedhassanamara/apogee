@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:math' as math;
 
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -11,6 +12,7 @@ import '../domain/entities/entities.dart';
 import '../domain/routines/player.dart';
 import '../domain/screentime/screentime.dart';
 import '../domain/screentime/shield_plan.dart';
+import '../domain/time/day.dart';
 import '../platform/screen_time.dart';
 import 'providers.dart';
 
@@ -23,6 +25,9 @@ class ScreenStatus {
   final bool allowed;
   final List<String> failed;
   bool get measuring => mode != ScreenMode.manual && allowed;
+
+  /// Android only counts. Closing apps is left to the iPhone.
+  bool get closes => measuring && mode != ScreenMode.android;
 }
 
 /// One real alternative of similar length.
@@ -63,7 +68,7 @@ class _Status extends Notifier<ScreenStatus> {
   }
 }
 
-/// Keeps what iOS watches and blocks equal to the plan in the database, and brings measurements in.
+/// Keeps what the phone watches and blocks equal to the plan in the database, and brings measurements in.
 class ScreenService {
   ScreenService(this.app, this.provider) : state = ValueNotifier(ScreenStatus(provider.mode));
   final AppCommands app;
@@ -105,7 +110,13 @@ class ScreenService {
   Future<void> _sync() async {
     final allowed = await provider.allowed();
     var failed = state.value.failed;
-    if (allowed) {
+    if (provider case final AndroidScreenTime android when allowed) {
+      // After a restored backup or an undone removal the apps of a group are no longer known.
+      final chosen = await android.chosen();
+      for (final g in await app.store.list<ScreenGroup>(where: 'has_selection = 1')) {
+        if (!chosen.containsKey(g.id)) await app.run('screen.group', {'id': g.id, 'hasSelection': false});
+      }
+    } else if (allowed) {
       final plan = await _plan(), key = jsonEncode(plan);
       if (key != _last) {
         failed = await provider.apply(plan);
@@ -163,7 +174,22 @@ class ScreenService {
   }
 
   Future<void> collect() async {
-    final raw = await provider.samples();
+    final clock = app.clock, now = clock.now(), today = clock.today;
+    final raw = await provider.samples([
+      for (var i = 6; i >= 0; i--)
+        if (Day.add(today, -i) case final d) (clock.startOf(d), math.min(clock.startOf(Day.add(d, 1)) - 1, now)),
+    ]);
+    if (provider.mode == ScreenMode.android) {
+      // Asked again and again, so only what grew is news.
+      final known = {
+        for (final r in await app.store.rows(
+          'SELECT group_id, logical_day, MAX(minutes) m FROM screen_samples WHERE accepted = 1 AND deleted_at IS NULL AND logical_day >= ? GROUP BY group_id, logical_day',
+          [Day.add(today, -6)],
+        ))
+          (r['group_id'], r['logical_day']): r['m']! as int,
+      };
+      raw.removeWhere((s) => s.minutes <= (known[(s.groupId, clock.dayOf(s.at))] ?? 0));
+    }
     if (raw.isEmpty) return;
     await app.run('screen.samples', {
       'samples': [
@@ -172,11 +198,22 @@ class ScreenService {
             'groupId': s.groupId,
             'minutes': s.minutes,
             'at': s.at,
+            'exact': provider.mode == ScreenMode.android,
             'source': (provider.mode == ScreenMode.fake ? DataSource.simulated : DataSource.ladder).name,
           },
       ],
     });
     await provider.ack();
+  }
+
+  /// Android only. What the old apps added up to until now is kept.
+  Future<void> choose(String groupId, Set<String> apps) async {
+    if (provider case final AndroidScreenTime android) {
+      await collect();
+      await android.choose(groupId, apps, now: app.clock.now());
+      await app.run('screen.group', {'id': groupId, 'hasSelection': apps.isNotEmpty});
+      await collect();
+    }
   }
 
   Future<String?> request() async {

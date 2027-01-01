@@ -3,6 +3,22 @@
 <resources>
     <color name="bg">#F7F5F0</color>
     <color name="primary">#FF8A4C</color>
+    <color name="surface">#FFFFFF</color>
+    <color name="surfaceSunken">#EFECE4</color>
+    <color name="line">#E2DED3</color>
+    <color name="text">#182033</color>
+    <color name="textMuted">#545C6E</color>
+    <color name="primaryText">#A8430F</color>
+    <color name="success">#5CC8A1</color>
+    <color name="successText">#1B7253</color>
+    <color name="area1">#E96F2E</color>
+    <color name="area2">#4F83BF</color>
+    <color name="area3">#2F9B75</color>
+    <color name="area4">#C08F14</color>
+    <color name="area5">#C95F5D</color>
+    <color name="area6">#7C6BB8</color>
+    <color name="area7">#2B8E9A</color>
+    <color name="area8">#96774D</color>
     <color name="night">#0F1422</color>
     <color name="nightText">#F2F4F8</color>
     <color name="nightMuted">#B0B9CC</color>

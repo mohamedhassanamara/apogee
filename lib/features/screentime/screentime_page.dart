@@ -8,6 +8,7 @@ import '../../app/providers.dart';
 import '../../app/screen_service.dart';
 import '../../app/services.dart';
 import '../../core/ui.dart';
+import '../../data/commands/commands.dart' show AppCommands;
 import '../../domain/entities/entities.dart';
 import '../../domain/reading/reading.dart';
 import '../../domain/screentime/screentime.dart';
@@ -33,7 +34,7 @@ class ScreenTimePage extends ConsumerWidget {
       actions: [AppIconButton(LucideIcons.info, label: tr('How it works'), onTap: () => _about(context, st.mode))],
       bottomPadding: Space.xxxl,
       children: [
-        if (st.mode != ScreenMode.manual && !st.allowed) const _Permission(),
+        if (st.mode != ScreenMode.manual && !st.allowed) _Permission(android: st.mode == ScreenMode.android),
         if (st.failed.isNotEmpty)
           Padding(
             padding: const EdgeInsets.only(bottom: Space.md),
@@ -89,7 +90,7 @@ class ScreenTimePage extends ConsumerWidget {
             ),
           ],
           if (st.mode == ScreenMode.ios && st.allowed) const _Exact(),
-          if (!manual) const _Blocks(),
+          if (st.closes) const _Blocks(),
         ],
         const UrgeCard(),
         if (kDebugMode && st.mode == ScreenMode.fake && groups.isNotEmpty) _Simulate(groups),
@@ -105,7 +106,17 @@ void _about(BuildContext context, ScreenMode mode) => showAppSheet<void>(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
       for (final (icon, text)
-          in mode == ScreenMode.manual
+          in mode == ScreenMode.android
+              ? [
+                  (
+                    LucideIcons.eye,
+                    tr('Android notes when each app is open. Apogee reads that only for the apps you choose, never what you do in them.'),
+                  ),
+                  (LucideIcons.gauge, tr('The minutes are brought in whenever you open Apogee.')),
+                  (LucideIcons.hand, tr('A limit here shows how much of today is left. Apogee does not close apps.')),
+                  (LucideIcons.laptop, tr('Which apps are in a group stays on this phone. Mission Control only gets the minutes.')),
+                ]
+              : mode == ScreenMode.manual
               ? [
                   (
                     LucideIcons.pencil,
@@ -145,7 +156,8 @@ void _about(BuildContext context, ScreenMode mode) => showAppSheet<void>(
 );
 
 class _Permission extends ConsumerWidget {
-  const _Permission();
+  const _Permission({required this.android});
+  final bool android;
   @override
   Widget build(BuildContext context, WidgetRef ref) => Padding(
     padding: const EdgeInsets.only(bottom: Space.lg),
@@ -153,21 +165,25 @@ class _Permission extends ConsumerWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(tr('Let iOS do the counting'), style: context.t.section),
+          Text(android ? tr('Let Android do the counting') : tr('Let iOS do the counting'), style: context.t.section),
           const SizedBox(height: Space.sm),
           Text(
-            tr(
-              'With Screen Time, iOS counts the minutes and closes the apps you choose when your limit is reached. Apogee never learns which apps they are. You can take the permission back in iOS Settings at any time.',
-            ),
+            android
+                ? tr(
+                    'Android already knows how long each app is open. With usage access, Apogee reads it for the apps you choose. It stays on this phone, and you can take the access back at any time.',
+                  )
+                : tr(
+                    'With Screen Time, iOS counts the minutes and closes the apps you choose when your limit is reached. Apogee never learns which apps they are. You can take the permission back in iOS Settings at any time.',
+                  ),
             style: context.t.secondary,
           ),
           const SizedBox(height: Space.lg),
           AppButton(
-            tr('Turn on Screen Time'),
+            android ? tr('Allow usage access') : tr('Turn on Screen Time'),
             onTap: () async {
               final e = await ref.read(screenServiceProvider).request();
               if (e == null) {
-                toast(tr('Screen Time is on'));
+                toast(android ? tr('Usage access is on') : tr('Screen Time is on'));
               } else if (e != 'canceled') {
                 toastError(switch (e) {
                   'passcode' => tr('Set a passcode on this iPhone first. iOS asks for it.'),
@@ -180,7 +196,13 @@ class _Permission extends ConsumerWidget {
             },
           ),
           const SizedBox(height: Space.xs),
-          Text(tr('Without it, you can enter minutes by hand.'), style: context.t.caption, textAlign: TextAlign.center),
+          Text(
+            android
+                ? tr('Android opens its settings. Switch on Apogee there. Without it, you can enter minutes by hand.')
+                : tr('Without it, you can enter minutes by hand.'),
+            style: context.t.caption,
+            textAlign: TextAlign.center,
+          ),
         ],
       ),
     ),
@@ -305,7 +327,7 @@ class GroupCard extends ConsumerWidget {
           ] else if (!x.hasSelection)
             Padding(
               padding: const EdgeInsets.only(top: Space.md),
-              child: AppButton(tr('Choose apps'), kind: ButtonKind.tonal, compact: true, onTap: () => chooseApps(ref, x)),
+              child: AppButton(tr('Choose apps'), kind: ButtonKind.tonal, compact: true, onTap: () => chooseApps(context, ref, x.id)),
             ),
         ],
       ),
@@ -313,12 +335,97 @@ class GroupCard extends ConsumerWidget {
   }
 }
 
-Future<void> chooseApps(WidgetRef ref, ScreenGroup g) async {
-  final app = ref.app, service = ref.read(screenServiceProvider);
-  final n = await service.provider.pick(g.id);
+Future<void> chooseApps(BuildContext context, WidgetRef ref, String id) => _choose(context, ref.app, ref.read(screenServiceProvider), id);
+
+Future<void> _choose(BuildContext context, AppCommands app, ScreenService service, String id) async {
+  if (service.provider case final AndroidScreenTime android) {
+    final now = (await android.chosen())[id]?.apps ?? const {};
+    if (!context.mounted) return;
+    final apps = await showAppSheet<Set<String>>(context, title: tr('Choose apps'), builder: (_) => _AppList(android.apps(), now));
+    if (apps != null) await service.choose(id, apps);
+    return;
+  }
+  final n = await service.provider.pick(id);
   if (n == null) return;
-  await act(app, 'screen.group', {'id': g.id, 'hasSelection': n > 0}, true);
+  await act(app, 'screen.group', {'id': id, 'hasSelection': n > 0}, true);
   await service.sync();
+}
+
+/// The apps of this phone, the most used first.
+class _AppList extends StatefulWidget {
+  const _AppList(this.apps, this.chosen);
+  final Future<List<PhoneApp>> apps;
+  final Set<String> chosen;
+  @override
+  State<_AppList> createState() => _AppListState();
+}
+
+class _AppListState extends State<_AppList> {
+  final search = TextEditingController();
+  late final chosen = {...widget.chosen};
+
+  @override
+  void dispose() {
+    search.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final media = MediaQuery.of(context), wanted = search.text.trim().toLowerCase();
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        AppField(controller: search, hint: tr('Search'), onChanged: (_) => setState(() {})),
+        const SizedBox(height: Space.sm),
+        SizedBox(
+          // What is left above the keyboard.
+          height: ((media.size.height - media.viewInsets.bottom) * 0.5).clamp(160, 520),
+          child: FutureBuilder(
+            future: widget.apps,
+            builder: (context, all) {
+              if (all.data == null) return const Skeleton(height: 160);
+              final shown = [
+                for (final a in all.data!)
+                  if (a.name.toLowerCase().contains(wanted)) a,
+              ];
+              if (shown.isEmpty) return Center(child: Text(tr('No app with this name'), style: context.t.secondary));
+              return ListView.builder(
+                itemCount: shown.length,
+                itemBuilder: (context, i) {
+                  final a = shown[i], on = chosen.contains(a.id);
+                  return Semantics(
+                    container: true,
+                    excludeSemantics: true,
+                    checked: on,
+                    enabled: true,
+                    label: a.name,
+                    onTap: () => _flip(a.id),
+                    child: ListRow(
+                      leading: Padding(
+                        padding: const EdgeInsetsDirectional.only(end: Space.md),
+                        child: Image.memory(a.icon, width: 36, height: 36, gaplessPlayback: true),
+                      ),
+                      title: a.name,
+                      trailing: CheckCircle(done: on, square: true, label: a.name, onTap: () => _flip(a.id)),
+                      onTap: () => _flip(a.id),
+                    ),
+                  );
+                },
+              );
+            },
+          ),
+        ),
+        const SizedBox(height: Space.md),
+        AppButton(
+          chosen.isEmpty ? tr('Done') : tr('Use {n, plural, one{# app} other{# apps}}', {'n': chosen.length}),
+          onTap: () => Navigator.of(context).pop(chosen),
+        ),
+      ],
+    );
+  }
+
+  void _flip(String id) => setState(() => chosen.contains(id) ? chosen.remove(id) : chosen.add(id));
 }
 
 /// Starts on yesterday: only a finished day has its real number.
@@ -400,14 +507,13 @@ class _GroupFormState extends ConsumerState<_GroupForm> {
     if (r == null) return;
     nav.pop();
     if (g == null && measuring) {
-      final id = (r.value! as Map)['id']! as String, n = await service.provider.pick(id);
-      if (n != null) await act(app, 'screen.group', {'id': id, 'hasSelection': n > 0}, true);
+      if (nav.mounted) await _choose(nav.context, app, service, (r.value! as Map)['id']! as String);
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    final g = widget.g, measuring = ref.watch(screenStatusProvider).measuring;
+    final g = widget.g, status = ref.watch(screenStatusProvider), measuring = status.measuring;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -453,14 +559,15 @@ class _GroupFormState extends ConsumerState<_GroupForm> {
         ],
         if (measuring) ...[
           const SizedBox(height: Space.md),
-          SwitchRow(
-            title: tr('Close the apps at the limit'),
-            detail: tr('You can still open them for a few minutes, three times a day.'),
-            value: shield,
-            onChanged: (v) => setState(() => shield = v),
-          ),
+          if (status.closes)
+            SwitchRow(
+              title: tr('Close the apps at the limit'),
+              detail: tr('You can still open them for a few minutes, three times a day.'),
+              value: shield,
+              onChanged: (v) => setState(() => shield = v),
+            ),
           if (g != null)
-            AppButton(tr('Change apps'), kind: ButtonKind.tonal, icon: LucideIcons.layoutGrid, onTap: () => chooseApps(ref, g)),
+            AppButton(tr('Change apps'), kind: ButtonKind.tonal, icon: LucideIcons.layoutGrid, onTap: () => chooseApps(context, ref, g.id)),
         ],
         const SizedBox(height: Space.lg),
         Anchor(

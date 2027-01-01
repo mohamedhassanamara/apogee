@@ -70,8 +70,8 @@ For Google Play, make an upload key, describe it in `android/key.properties` (`s
 file stays out of the repository) and run `flutter build appbundle --flavor Lite`. Without that file a release build is signed with the
 debug key, which is fine for your own phone but not for the store.
 
-What differs on Android: no import from Apple Health, no measuring or closing of apps, no home screen widgets. The focus timer is a
-notification. The wake alarm needs the permissions *Notifications* and *Alarms & reminders*; Apogee asks for both when you switch it on.
+Only on the iPhone: the import from Apple Health and closing apps. Android measures screen time itself once you allow *usage access* (an
+app installed from a file may first need *Allow restricted settings* in its app info). The focus timer is a notification. The wake alarm needs the permissions *Notifications* and *Alarms & reminders*; Apogee asks for both when you switch it on.
 
 ## Permissions
 

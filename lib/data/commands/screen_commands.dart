@@ -30,13 +30,17 @@ Future<void> scoreBudget(Tx tx, String day) async {
   await pay(tx, 'budget:$day', ok ? Economy.underBudget : 0, day: day, reason: 'budget');
 }
 
+Future<double?> _baseline(Tx tx, ScreenGroup g) async {
+  final rows = await tx.store.rows(
+    'SELECT logical_day, MAX(minutes) m FROM screen_samples WHERE group_id = ? AND logical_day >= ? AND logical_day < ? AND accepted = 1 AND deleted_at IS NULL GROUP BY logical_day ORDER BY logical_day',
+    [g.id, g.baselineStart, tx.today],
+  );
+  return ScreenTimeEngine.baseline(rows.map((r) => r['m']! as int), daysElapsed: Day.diff(g.baselineStart, tx.today));
+}
+
 Future<void> updateBaselines(Tx tx) async {
   for (final g in await tx.store.list<ScreenGroup>(where: 'baseline_min IS NULL')) {
-    final rows = await tx.store.rows(
-      'SELECT logical_day, MAX(minutes) m FROM screen_samples WHERE group_id = ? AND logical_day >= ? AND logical_day < ? AND accepted = 1 AND deleted_at IS NULL GROUP BY logical_day ORDER BY logical_day',
-      [g.id, g.baselineStart, tx.today],
-    );
-    final b = ScreenTimeEngine.baseline(rows.map((r) => r['m']! as int), daysElapsed: Day.diff(g.baselineStart, tx.today));
+    final b = await _baseline(tx, g);
     if (b != null) {
       await tx.put(g.copyWith(baselineMin: b));
       tx.emit('baseline', {'groupId': g.id, 'name': g.name, 'minutes': b.round()});
@@ -95,8 +99,10 @@ void registerScreen(Map<String, CommandSpec> r) {
         UsageSample(minutes, at),
         dayStart: tx.clock.startOf(day),
         accepted: [
-          for (final k in known)
-            if (k.accepted) UsageSample(k.minutes, k.at),
+          // A measured total may jump, for example after one more app joined the group. Thresholds may not.
+          if (!x.flag('exact'))
+            for (final k in known)
+              if (k.accepted) UsageSample(k.minutes, k.at),
         ],
       );
       await tx.put(
@@ -114,6 +120,14 @@ void registerScreen(Map<String, CommandSpec> r) {
     }
     for (final d in days) {
       await scoreBudget(tx, d);
+    }
+    if (days.any((d) => d.compareTo(tx.today) < 0)) {
+      // The rest of a finished day arrives after the day changed. Until a limit is built on it, the normal week follows.
+      for (final g in await tx.store.list<ScreenGroup>(where: 'baseline_min IS NOT NULL AND limit_min IS NULL')) {
+        final b = await _baseline(tx, g);
+        if (b != null && b != g.baselineMin) await tx.put(g.copyWith(baselineMin: b));
+      }
+      await updateBaselines(tx);
     }
     return null;
   }, laptop: false);

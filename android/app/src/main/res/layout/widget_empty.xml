@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@android:id/background"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/widget_sky"
+    android:clipToOutline="true"
+    android:orientation="vertical"
+    android:padding="14dp">
+<TextView android:layout_width="match_parent" android:layout_height="match_parent" android:text="@string/widget_empty" android:textColor="@color/textMuted" android:textSize="14sp" android:gravity="center_vertical" />
+</LinearLayout>

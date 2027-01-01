@@ -36,6 +36,7 @@ If your context was reset: read this file, then `PROGRESS.md`, then `docs/DECISI
 | practice data of the laptop | `dart run tool/gen_practice.dart` | `web_dashboard/src/learn/practice.gen.json` |
 | Drift | `dart run build_runner build` | `*.g.dart` |
 | strings | `dart run tool/i18n.dart` | `assets/i18n/en.json`, `web_dashboard/src/i18n/en.json` |
+| Lucide | `node tool/gen_widget_icons.mjs` | `android/app/src/main/res/drawable/ic_w_*.xml`, `WidgetIcons.gen.kt` |
 | website art | `node tool/gen_website.mjs` | drawings inside `website/index.html`, `website/tokens.css`, fonts, icon |
 | dashboard | `tool/build_dashboard.sh` | `assets/dashboard/` (committed) |
 

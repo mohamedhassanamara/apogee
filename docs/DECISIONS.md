@@ -75,10 +75,14 @@ Choices made where the brief was open, newest last.
 71. **The urge check cannot see an app being opened in Lite**, so there it is a button the person presses. In Full it is also part of the pass for a closed app. The answers stay on the phone: Mission Control refuses to read or write them.
 72. **Database version 2 only adds** columns and two tables. Before the upgrade the old file is copied next to the database (`.v1`).
 73. **Practice data can let days go by** (`practice.wait`), because some things show up only on the next day. It starts in the past, so it always ends today.
-74. **Android is one version, named Lite like on the iPhone.** Apple Health, Screen Time and widgets have no Android side yet, so their rows are hidden instead of failing. Everything else is the same Dart code.
+74. **Android is one version, named Lite like on the iPhone.** Apple Health and closing apps stay on the iPhone, by the user's decision: many Android watches do not write to Google's Health Connect, and blockers on Android need permissions Google Play may refuse. Their rows are hidden. Everything else is the same Dart code.
 75. **The Android words live in `assets/i18n/en.android.json`**, only for sentences that differ. A test fails when a new sentence names the iPhone without an Android version.
 76. **The Android alarm is an alarm clock of the system** with a page over the lock screen. It is kept in storage that is readable before the first unlock, so it survives a restart at night. It stops by itself after ten minutes.
 77. **Notifications belong to the alarm access on Android**, because an alarm nobody can see cannot be stopped.
 78. **Android reads the same `.caf` sounds** with a small decoder (`Sounds.kt`), so there is no second copy. Loops have no gap.
 79. **No Android backup.** Copying data to a Google account or a new phone is switched off, because Apogee promises no cloud. The export is the way to move.
 80. **Android was checked on one emulator** (Android 17, read-only copy of an existing one), with the user's permission. The rule about the iPhone 17 Pro simulator still holds for iOS.
+81. **Android screen time asks the system instead of being told.** Apogee reads the usage events of the last seven days whenever it opens and adds them up in `UsageMeter`. Only growth is stored, and a change of apps never touches earlier days. Samples keep the source `ladder`, so there is no new database value.
+82. **Which apps are in a group never enters the database on Android.** The system side keeps it, so no export and no laptop sees it. After a restore the group asks for its apps again.
+83. **Android widgets are plain RemoteViews** drawn from the same snapshot as on the iPhone. They use the system font, because home screens do not load fonts of an app. They redraw at the next change without waking the phone, up to ten minutes late without the alarm permission.
+84. **The website names every feature.** What only iOS has carries a * that is explained at the end of the page. Store texts and pictures are written per store later and leave out what that store's version cannot do.
